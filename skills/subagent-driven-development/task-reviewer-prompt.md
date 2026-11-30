@@ -24,6 +24,8 @@ Subagent (verus-reviewer):
     If it is a pointer brief (a task over the 10 KB cap), open only the
     plan sections that state requirements you check — files, interfaces,
     expected behaviour and tests — not code listings the diff already shows.
+    Read a long plan by section (`doc-section` skill, when installed:
+    `md_section.py PLAN --outline`, then `md_section.py PLAN "Task N"`).
 
     Global constraints from the spec/design that bind this task:
     [GLOBAL_CONSTRAINTS]

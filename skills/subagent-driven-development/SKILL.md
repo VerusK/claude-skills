@@ -85,6 +85,9 @@ todo per task. If the plan names a Spec, read that too: the spec is the
 authority the plan argues from, and conflicts inside the plan resolve
 against it. A plan with no reachable spec gets a ledger note saying so —
 rulings made without one are provisional.
+A plan or spec longer than ~100 lines: when the `doc-section` skill is
+installed, take its outline first (`md_section.py FILE --outline`) and read
+what you need by heading (`md_section.py FILE "Task N" --with-header`).
 
 Before dispatching Task 1, scan the plan once for conflicts, writing down
 what you checked as you check it:
