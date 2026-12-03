@@ -86,8 +86,10 @@ test("SDD names the plugin form in both finishing-a-development-branch hand-offs
 });
 
 const RUNTIME_LINK = "../../references/runtime.md";
-const claudeLine = (tier) =>
-  `Claude Code: \`subagent_type\` = \`verus-${tier}\` (\`verus-skills:verus-${tier}\` when installed as a plugin), unnamed, in the background, no \`model\` parameter.`;
+const claudeLine = (tier, file) =>
+  `Claude Code: \`subagent_type\` = \`verus-${tier}\` (\`verus-skills:verus-${tier}\` when installed as a plugin), unnamed, in the background, ` +
+  // the scoped re-review is the one dispatch that passes a model: Sonnet (owner decision 2026-12-03)
+  (file === "subagent-driven-development/re-review-prompt.md" ? "`model` = `sonnet`" : "no `model` parameter.");
 // file (relative to skills/) → the tiers of its dispatch sites, one entry per site
 const DISPATCH_SITES = {
   "subagent-driven-development/implementer-prompt.md": ["worker"],
@@ -105,7 +107,7 @@ test("every dispatch site retains Claude roles and resolves the shared Codex run
   for (const [file, tiers] of Object.entries(DISPATCH_SITES)) {
     const body = readFileSync(path.join(root, file), "utf8");
     for (const tier of new Set(tiers)) {
-      const n = body.split(claudeLine(tier)).length - 1;
+      const n = body.split(claudeLine(tier, file)).length - 1;
       assert.equal(n, tiers.filter((t) => t === tier).length, `${file}: Claude Code line for verus-${tier}`);
     }
     assert.ok(body.includes(RUNTIME_LINK), `${file}: no runtime adapter`);
@@ -123,6 +125,29 @@ test("every dispatch site retains Claude roles and resolves the shared Codex run
     sites += tiers.length;
   }
   assert.equal(sites, 9);
+});
+
+test("verus-worker is always Sonnet and review rounds are capped (owner decision 2026-12-03)", () => {
+  const read = (f) => readFileSync(path.join(root, f), "utf8");
+  const agent = readFileSync(path.resolve(root, "..", "agents", "verus-worker.md"), "utf8");
+  assert.match(agent, /^model: sonnet$/m);
+  // no skill sends a worker to Opus or lets it inherit
+  for (const f of ["subagent-driven-development/SKILL.md", "subagent-driven-development/implementer-prompt.md", "review/SKILL.md"]) {
+    const body = read(f);
+    assert.doesNotMatch(body, /Hard tasks go to Opus/, f);
+    assert.doesNotMatch(body, /pass `model` = `opus`/, f);
+    assert.doesNotMatch(body, /add `model` = `opus`/, f);
+    assert.doesNotMatch(body, /dispatch the same `verus-worker` with `model` = `opus`/, f);
+  }
+  const runtime = readFileSync(path.resolve(root, "..", "references/runtime.md"), "utf8");
+  assert.doesNotMatch(runtime, /adding `model` = `opus`/);
+  assert.match(runtime, /`verus-worker` is always\s+Sonnet/);
+  const sdd = read("subagent-driven-development/SKILL.md");
+  assert.match(sdd, /One round per task/);
+  assert.doesNotMatch(sdd, /Five rounds maximum|Rounds 4-5|fix round <R>\/5/);
+  assert.match(sdd, /re-review is scoped and runs on Sonnet/);
+  assert.match(read("subagent-driven-development/re-review-prompt.md"), /`model` = `sonnet`/);
+  assert.match(read("review/SKILL.md"), /There is no second fix wave/);
 });
 
 test("the SDD model rule and the routing docs describe both hosts", () => {

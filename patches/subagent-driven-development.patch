@@ -1,6 +1,6 @@
 diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-development/SKILL.md
---- vendor/subagent-driven-development/SKILL.md	2026-11-30 12:04:21
-+++ skills/subagent-driven-development/SKILL.md	2026-11-30 12:04:25
+--- vendor/subagent-driven-development/SKILL.md	2026-12-03 14:13:06
++++ skills/subagent-driven-development/SKILL.md	2026-12-03 14:16:07
 @@ -32,99 +32,26 @@
  
  ## When to Use
@@ -118,6 +118,17 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  Never start implementation on a main/master branch without your human
  partner's explicit consent.
  
+@@ -141,8 +68,8 @@
+ - Check for this plan's ledger at `<workspace>/progress.md`. If its first
+   line names your plan file, tasks with a `Task <N>: complete` line are DONE
+   — do not re-dispatch them; resume at the first task without one. A task
+-  whose last line is a fix round is mid-loop: resume the loop at the next
+-  round. A ledger whose first line names a different plan file — or a stray
++  whose last line is a fix round is mid-loop: resume it at the re-review or,
++  if the fix round already has its re-review, at the breaker. A ledger whose first line names a different plan file — or a stray
+   ledger at the old flat path `.superpowers/sdd/progress.md` — is another
+   plan's progress: leave it in place and start your own, fresh.
+ - Create the ledger with its identity as the first line:
 @@ -158,6 +85,9 @@
  authority the plan argues from, and conflicts inside the plan resolve
  against it. A plan with no reachable spec gets a ledger note saying so —
@@ -128,7 +139,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  
  Before dispatching Task 1, scan the plan once for conflicts, writing down
  what you checked as you check it:
-@@ -183,41 +113,22 @@
+@@ -183,41 +113,21 @@
  
  ## Model Selection
  
@@ -137,8 +148,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 +Role bodies in `agents/verus-*.md` are shared by both hosts:
  
 -**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
-+- Claude Code: implementers use `verus-worker` (`verus-skills:verus-worker` when installed as a plugin); task reviewers and re-reviewers use `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), each as `subagent_type`. Defaults come from `config/models.json`: workers run on Sonnet at high effort, reviewers on Opus. Do not pass a `model` parameter for an ordinary task: it would override the agent's configured model. The one exception is below.
-+- **Hard tasks go to Opus.** The controller decides per task, when it writes the dispatch, and only for a task that is hard in one of these ways: architecture or a new abstraction other tasks build on; a data migration or schema change; security or access (auth, secrets, permissions, crypto); or a retry after a Sonnet implementer ended BLOCKED or failed its review twice on the same point. For those, dispatch the same `verus-worker` with `model` = `opus` (the agent keeps its effort setting) and record the reason in the ledger. Everything else stays on the default; do not upgrade a task just because it is long. Haiku and Fable never implement code.
++- Claude Code: implementers use `verus-worker` (`verus-skills:verus-worker` when installed as a plugin); task reviewers and re-reviewers use `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), each as `subagent_type`. Defaults come from `config/models.json`: workers run on Sonnet at high effort, reviewers on Opus. Do not pass a `model` parameter to a worker, ever: `verus-worker` is always Sonnet (owner decision 2026-12-03: Opus subagents inside workers were 43% of worker spend). Never `opus` or `inherit` on a worker dispatch, however hard the task looks. A task that Sonnet cannot do (it ended BLOCKED after a sharper brief, or failed its review) is not retried on Opus from here: stop, ledger it as `Task <N>: escalated`, and hand it to your coordinator or the owner in the report. The one `model` parameter you may pass is `sonnet` on a scoped re-review (see the fix loop). Haiku and Fable never implement code.
 +- Codex: prepend the role file body to the prompt and use `spawn_agent`
 +  with fresh context where supported (`fork_turns="none"`). Do not pass
 +  model/effort overrides unless requested; Codex host defaults apply.
@@ -183,7 +193,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  ## The Task Loop
  
  **Batch small same-shape work.** When the plan lists several tasks that are
-@@ -236,8 +147,7 @@
+@@ -236,8 +146,7 @@
  short timeouts, and never sit in one silent, open-ended wait either.
  While you have local work — ledger updates, packaging the next review,
  reading reports — keep working; child results arrive on their own.
@@ -193,7 +203,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  line of status and reconcile your live children: list them, and chase
  any that finished without reporting. A bounded stretch keeps nearly
  all of a long wait's efficiency while guaranteeing a stuck or lost
-@@ -249,10 +159,16 @@
+@@ -249,10 +158,16 @@
  and fix-round diffs need it.
  
  - **Task brief:** before dispatching an implementer, run this skill's
@@ -212,16 +222,18 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
    task fits in the project; (2) the brief path, introduced as "read this
    first — it is your requirements, with the exact values to use verbatim";
    (3) interfaces and decisions from earlier tasks that the brief cannot
-@@ -279,7 +195,7 @@
+@@ -278,8 +193,8 @@
+ - If an earlier task parked a finding in the area this task touches, carry
    a pointer to that ledger entry in the dispatch.
  - Record the implementer's agent identity from the dispatch result —
-   fix-loop rounds 1-3 resume this agent.
+-  fix-loop rounds 1-3 resume this agent.
 -- Never dispatch multiple implementation subagents in parallel (conflicts).
++  the fix round resumes this agent.
 +- Run implementers one at a time by default. Dispatch tasks in parallel only when they are independent (no shared files, no interface one needs from the other) and never more than 3 implementers at once. Give each its own file list and tell it to commit only those paths (`git commit -- <paths>`; no `git add -A`, stash or reset) and to run only its own tests; the full suite runs once per batch, from the controller. Their commits interleave in the history, so review each task with `review-package --commits` on that task's own commits. A task that depends on a running one waits for it.
  
  Template: [implementer-prompt.md](implementer-prompt.md)
  
-@@ -287,15 +203,17 @@
+@@ -287,19 +202,21 @@
  
  Implementer subagents report one of four statuses. Handle each appropriately:
  
@@ -237,11 +249,16 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  **BLOCKED:** The implementer cannot complete the task. Assess the blocker:
  1. If it's a context problem, provide more context and re-dispatch with the same model
 -2. If the task requires more reasoning, re-dispatch with a more capable model
-+2. If the task requires more reasoning, re-dispatch a fresh implementer with a sharper brief — on `model` = `opus` when the blocked one ran on the default Sonnet
++2. If the task requires more reasoning, re-dispatch a fresh implementer with a sharper brief, still on Sonnet (never `opus`); if that one is BLOCKED too, stop and hand the task to your coordinator or the owner (ledger `Task <N>: escalated — <why>`)
  3. If the task is too large, break it into smaller pieces
  4. If the plan itself is wrong, rule on the correction, ledger it, and re-dispatch with the ruling carried in the dispatch
  
-@@ -308,19 +226,29 @@
+-**Never** ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.
++**Never** ignore an escalation or force the same implementer to retry without changes. If the implementer said it's stuck, something needs to change.
+ 
+ If the implementer asks questions — before starting or mid-task — answer
+ clearly and completely, provide additional context if needed, and don't
+@@ -308,19 +225,29 @@
  ### 3. Review the task
  
  Per-task reviews are task-scoped gates. The broad review happens once, at the
@@ -276,9 +293,22 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
    dispatch a task reviewer without a diff file.
  - **Reviewer inputs:** the task reviewer gets three paths — the same brief
    file, the report file, and the review package — plus the global
-@@ -378,25 +306,28 @@
+@@ -370,46 +297,50 @@
+   the plan mandates it, and do not dispatch a fix that contradicts the plan
+   without a recorded ruling.
+ Everything else enters the loop. A fix round is one fix dispatch plus one
+-scoped re-review. Five rounds maximum per task:
++scoped re-review. **One round per task** (owner decision 2026-12-03: at most
++one review and one re-review per task):
+ 
+-**Rounds 1-3 — resume the original implementer.** Send it the open findings
++**The fix round — resume the original implementer.** Send it the open findings
+ verbatim. Its context is intact: it knows the task, the code, and its own
+ choices. If your harness cannot send another message to a live subagent,
  dispatch a fresh implementer carrying the brief path, the report-file path,
- and the findings — the report file is the persistent memory either way.
+-and the findings — the report file is the persistent memory either way.
++and the findings — the report file is the persistent memory either way. Either
++way it is a `verus-worker` on Sonnet.
  
 -**Rounds 4-5 — dispatch a fresh implementer on a more capable model** (per
 -Model Selection), with the brief path, the report-file path, the open
@@ -286,36 +316,80 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -[N] times; you own it now. Read the report file for what was tried." A loop
 -that survives three resumes usually means the implementer cannot see its
 -own problem — fresh eyes and a capability bump in one move.
-+**Rounds 4-5 — dispatch a fresh implementer**, with the brief path, the
-+report-file path, the open findings, and this framing: "A prior implementer
-+attempted this task [N] times; you own it now. Read the report file for what
-+was tried." A loop that survives three resumes usually means the implementer
-+cannot see its own problem — fresh eyes in one move.
- 
- **Every round, either way:** the implementer fixes, re-runs the tests
+-
+-**Every round, either way:** the implementer fixes, re-runs the tests
 -covering the amended code, appends its fix report to the same report file,
 -and returns the short contract. Before re-dispatching the reviewer, confirm
-+covering the amended code, appends its fix report to the same report file
-+under a `## Fix round <R>` heading, and returns the short contract.
-+Before re-dispatching the reviewer, confirm
++**The implementer:** fixes, re-runs the tests covering the amended code,
++appends its fix report to the same report file under a `## Fix round 1`
++heading, and returns the short contract.
++Before dispatching the re-reviewer, confirm
  the fix report contains the covering tests, the command run, and the
  output; dispatch the re-review once all three are present. Name the
  covering test files in the fix message — a one-line fix does not need the
  whole suite.
  
- **The re-review is scoped.** Run `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
+-**The re-review is scoped.** Run `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
 -where FIX_BASE is the head the previous review saw, and dispatch
++**The re-review is scoped and runs on Sonnet.** Run `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
 +where FIX_BASE is the head the previous review saw (with `--commits` and
 +the fix commits when other tasks' commits are interleaved), and dispatch
  [re-review-prompt.md](re-review-prompt.md) with the findings list, the
 -brief, the report file, and the printed diff path. The re-reviewer verdicts
 +printed diff path, and the report file, of which it reads only the latest
-+`## Fix round` section. It does not re-read the brief or the first review
++`## Fix round` section. Pass `model` = `sonnet` on this dispatch: the fixes
++are findings-driven edits, not a change of architecture, and a verdict on
++them does not need Opus. Keep the default Opus (no `model` parameter) only
++when the fix round changed the architecture or an interface other tasks
++build on. It does not re-read the brief or the first review
 +package: the findings carry what it verifies. The re-reviewer verdicts
  each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
  diff only. New Critical/Important breakage in the fix diff joins the open
  findings list. Out-of-scope observations go to the ledger as deferred
-@@ -444,30 +375,16 @@
+ minors — they never extend the loop.
+ 
+-**After each round,** append to the ledger:
+-`Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
++**After the round,** append to the ledger:
++`Task <N>: fix round 1/1 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
+ 
+ Never fix findings yourself in the controller session — your context stays
+ clean for coordination, and controller fixes skip review.
+ 
+-**The breaker.** When round 5's re-review still leaves findings open, stop
+-dispatching. Adjudicate each open finding yourself — you hold the plan and
++**The breaker.** There is no second review round. When the re-review leaves
++findings open, stop dispatching: no third review, no second fix, no «until the
++reviewer is satisfied». Adjudicate each open finding yourself — you hold the plan and
+ the cross-task context the reviewer lacks:
+ 
+ - **The reviewer is wrong, or the point is contestable:** park it —
+@@ -424,14 +355,16 @@
+   silently lets every dependent task build on it. Stop only when the defect
+   leaves every path forward a guess.
+ 
+-Adjudicate only at the cap. Adjudicating earlier to end a loop is
++Adjudicate only after the re-review. Adjudicating earlier to end a loop is
+ pre-judging with a different name. Every adjudication is a ledger entry —
+-a silent discard is forbidden.
++a silent discard is forbidden. Whatever stays open after the re-review —
++parked, ruled or deferred — is listed in your final report to the coordinator
++or owner (see "Rulings I made"), who decides what happens to it.
+ 
+ ### 5. Complete the task
+ 
+ When the review comes back clean — or every open finding is parked with a
+-ruling at the cap — append the completion line to the ledger in the same
++ruling after the re-review — append the completion line to the ledger in the same
+ message as your other bookkeeping:
+ 
+ - `Task <N>: complete (commits <base7>..<head7>, review clean)`
+@@ -440,34 +373,20 @@
+ 
+ Then mark the todo complete and move on. Never move to the next task while
+ the review has open Critical/Important issues that are neither fixed nor
+-parked-with-ruling at the cap.
++parked-with-ruling after the re-review.
  
  ## Final Review
  
@@ -354,7 +428,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  ## Finish
  
  Before you delete anything, collect every ledger line containing `Ruling:` —
-@@ -479,12 +396,20 @@
+@@ -479,90 +398,31 @@
  whatever you got wrong. A ruling that dies with the workspace was a decision
  made in secret.
  
@@ -379,7 +453,18 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  
  ## Common Rationalizations
  
-@@ -499,70 +424,3 @@
+ | Excuse | Reality |
+ |--------|---------|
+-| "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix or hit the cap and adjudicate — those are the only exits. |
++| "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix, or adjudicate after the one re-review — those are the only exits. |
+ | "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Resume the implementer. |
+-| "One more round will converge" | Past the cap, rounds don't converge — the failure is structural. Adjudicate and route. |
++| "One more round will converge" | There is one fix round and one re-review per task. Past it, rounds don't converge — the failure is structural. Adjudicate and route to the coordinator/owner. |
+ | "The reviewer will just find something new anyway" | Scoped re-reviews verify fixes; they cannot wander. New findings on untouched code go to the ledger, not the loop. |
+-| "This finding is obviously wrong, I'll drop it" | You adjudicate only at the cap, and every ruling is a ledger entry. Silent discards are forbidden. |
+-| "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every round ends with a scoped re-review. |
++| "This finding is obviously wrong, I'll drop it" | You adjudicate only after the re-review, and every ruling is a ledger entry. Silent discards are forbidden. |
++| "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every fix round ends with a scoped re-review (on Sonnet). |
  | "Reviews slow the loop down" | The loop without reviews is just unverified churn. Reviews are the loop's brakes and steering. |
  | "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
  | "The implementer spawned its own reviewer — free extra assurance" | It's a duplicate seat reviewing the same diff; the task review is the gate. A worker-spawned reviewer is a defect to flag, not rigor. |
@@ -451,15 +536,15 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -Done! Using superpowers:finishing-a-development-branch.
 -```
 diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subagent-driven-development/implementer-prompt.md
---- vendor/subagent-driven-development/implementer-prompt.md	2026-11-30 12:04:21
-+++ skills/subagent-driven-development/implementer-prompt.md	2026-11-30 12:04:22
+--- vendor/subagent-driven-development/implementer-prompt.md	2026-12-03 14:13:06
++++ skills/subagent-driven-development/implementer-prompt.md	2026-12-03 14:16:35
 @@ -2,18 +2,22 @@
  
  Use this template when dispatching an implementer subagent.
  
 +**Dispatch.** Claude Code: `subagent_type` = `verus-worker` (`verus-skills:verus-worker` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool.
 +
-+The agent defaults to Sonnet (high effort). For a task the controller marked hard (architecture, migration, security, retry after a failed Sonnet attempt — see Model Selection in the skill), add `model` = `opus` to the Claude Code dispatch; otherwise pass none.
++The agent is always Sonnet (high effort): never pass `model` (no `opus`, no `inherit`), however hard the task. A task Sonnet cannot do goes back to the coordinator or owner — see Model Selection in the skill.
 +
  ```
 -Subagent (general-purpose):
@@ -555,13 +640,13 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      - The report file path
  
 diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent-driven-development/re-review-prompt.md
---- vendor/subagent-driven-development/re-review-prompt.md	2026-11-30 12:04:21
-+++ skills/subagent-driven-development/re-review-prompt.md	2026-11-30 12:04:22
+--- vendor/subagent-driven-development/re-review-prompt.md	2026-12-03 14:13:06
++++ skills/subagent-driven-development/re-review-prompt.md	2026-12-03 14:16:35
 @@ -7,35 +7,37 @@
  **Purpose:** Verify each finding from the previous review was addressed, and
  that the fix itself broke nothing.
  
-+**Dispatch.** Claude Code: `subagent_type` = `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool.
++**Dispatch.** Claude Code: `subagent_type` = `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), unnamed, in the background, `model` = `sonnet` (the fix round is findings-driven, so the re-review does not need Opus; omit `model` only when the fix round changed the architecture or an interface other tasks build on). For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool.
 +
  ```
 -Subagent (general-purpose):
@@ -640,8 +725,8 @@ diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent
  - `[HEAD_SHA]` — current commit
  - `[DIFF_FILE]` — the path `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` printed
 diff -ruN vendor/subagent-driven-development/scripts/review-package skills/subagent-driven-development/scripts/review-package
---- vendor/subagent-driven-development/scripts/review-package	2026-11-30 12:04:21
-+++ skills/subagent-driven-development/scripts/review-package	2026-11-30 12:04:22
+--- vendor/subagent-driven-development/scripts/review-package	2026-12-03 14:13:06
++++ skills/subagent-driven-development/scripts/review-package	2026-12-03 14:13:06
 @@ -1,17 +1,33 @@
  #!/usr/bin/env bash
 -# Generate a review package: commit list, stat summary, and the net
@@ -774,8 +859,8 @@ diff -ruN vendor/subagent-driven-development/scripts/review-package skills/subag
 +fi
 +echo "wrote ${out}: ${n} commit(s), $(wc -c < "$out" | tr -d ' ') bytes${kind}"
 diff -ruN vendor/subagent-driven-development/scripts/sdd-workspace skills/subagent-driven-development/scripts/sdd-workspace
---- vendor/subagent-driven-development/scripts/sdd-workspace	2026-11-30 12:04:21
-+++ skills/subagent-driven-development/scripts/sdd-workspace	2026-11-30 12:04:21
+--- vendor/subagent-driven-development/scripts/sdd-workspace	2026-12-03 14:13:06
++++ skills/subagent-driven-development/scripts/sdd-workspace	2026-12-03 14:13:06
 @@ -27,11 +27,21 @@
  # Single source of truth for the workspace location, so task-brief and
  # review-package cannot drift to different directories.
@@ -829,8 +914,8 @@ diff -ruN vendor/subagent-driven-development/scripts/sdd-workspace skills/subage
  # True when the workspace at $1 is (or becomes) this plan's: an existing
  # marker must name this plan; a missing marker means a new workspace or a
 diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-driven-development/scripts/task-brief
---- vendor/subagent-driven-development/scripts/task-brief	2026-11-30 12:04:21
-+++ skills/subagent-driven-development/scripts/task-brief	2026-11-30 12:04:21
+--- vendor/subagent-driven-development/scripts/task-brief	2026-12-03 14:13:06
++++ skills/subagent-driven-development/scripts/task-brief	2026-12-03 14:13:06
 @@ -1,14 +1,23 @@
  #!/usr/bin/env bash
 -# Extract one task's full text from an implementation plan into a file the
@@ -945,8 +1030,8 @@ diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-
 +
 +echo "wrote ${out}: pointer brief, $(wc -c < "$out" | tr -d ' ') bytes (task text ${size} bytes in ${plan} lines ${first}-${last})"
 diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/subagent-driven-development/task-reviewer-prompt.md
---- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-11-30 12:04:21
-+++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-11-30 12:04:25
+--- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-12-03 14:13:06
++++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-03 14:13:06
 @@ -7,11 +7,11 @@
  **Purpose:** Verify one task's implementation matches its requirements (nothing
  more, nothing less) and is well-built (clean, tested, maintainable)
@@ -1037,8 +1122,8 @@ diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/suba
  - `[GLOBAL_CONSTRAINTS]` — the binding requirements copied verbatim from
 diff -ruN vendor/subagent-driven-development/workflow-examples.md skills/subagent-driven-development/workflow-examples.md
 --- vendor/subagent-driven-development/workflow-examples.md	1970-01-01 03:00:00
-+++ skills/subagent-driven-development/workflow-examples.md	2026-11-30 12:04:21
-@@ -0,0 +1,152 @@
++++ skills/subagent-driven-development/workflow-examples.md	2026-12-03 14:16:35
+@@ -0,0 +1,149 @@
 +# SDD illustrations
 +
 +Optional illustrations for the execution contract in [SKILL.md](SKILL.md).
@@ -1073,10 +1158,9 @@ diff -ruN vendor/subagent-driven-development/workflow-examples.md skills/subagen
 +        "Spec ✅ and quality approved?" [shape=diamond];
 +        "Finding conflicts with plan text?" [shape=diamond];
 +        "Rule on the conflict, ledger the ruling" [shape=box];
-+        "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer" [shape=box];
-+        "Dispatch scoped re-review (./re-review-prompt.md)" [shape=box];
++        "Fix round: resume implementer (Sonnet)" [shape=box];
++        "Dispatch scoped re-review on Sonnet (./re-review-prompt.md)" [shape=box];
 +        "All findings addressed?" [shape=diamond];
-+        "R = 5?" [shape=diamond];
 +        "Adjudicate each open finding" [shape=box];
 +        "Any load-bearing finding?" [shape=diamond];
 +        "Rule and continue; stop only if every path forward is a guess" [shape=box];
@@ -1104,14 +1188,12 @@ diff -ruN vendor/subagent-driven-development/workflow-examples.md skills/subagen
 +    "Spec ✅ and quality approved?" -> "Append completion to ledger, mark todo complete" [label="yes"];
 +    "Spec ✅ and quality approved?" -> "Finding conflicts with plan text?" [label="no"];
 +    "Finding conflicts with plan text?" -> "Rule on the conflict, ledger the ruling" [label="yes"];
-+    "Rule on the conflict, ledger the ruling" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer";
-+    "Finding conflicts with plan text?" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer" [label="no"];
-+    "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer" -> "Dispatch scoped re-review (./re-review-prompt.md)";
-+    "Dispatch scoped re-review (./re-review-prompt.md)" -> "All findings addressed?";
++    "Rule on the conflict, ledger the ruling" -> "Fix round: resume implementer (Sonnet)";
++    "Finding conflicts with plan text?" -> "Fix round: resume implementer (Sonnet)" [label="no"];
++    "Fix round: resume implementer (Sonnet)" -> "Dispatch scoped re-review on Sonnet (./re-review-prompt.md)";
++    "Dispatch scoped re-review on Sonnet (./re-review-prompt.md)" -> "All findings addressed?";
 +    "All findings addressed?" -> "Append completion to ledger, mark todo complete" [label="yes"];
-+    "All findings addressed?" -> "R = 5?" [label="no"];
-+    "R = 5?" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer" [label="no - next round"];
-+    "R = 5?" -> "Adjudicate each open finding" [label="yes - breaker trips"];
++    "All findings addressed?" -> "Adjudicate each open finding" [label="no - breaker trips, no second round"];
 +    "Adjudicate each open finding" -> "Any load-bearing finding?";
 +    "Any load-bearing finding?" -> "Rule and continue; stop only if every path forward is a guess" [label="yes"];
 +    "Any load-bearing finding?" -> "Park findings in ledger with rulings" [label="no"];
@@ -1178,7 +1260,7 @@ diff -ruN vendor/subagent-driven-development/workflow-examples.md skills/subagen
 +  Magic number — ADDRESSED (src/recovery.js:7). New breakage: none.
 +  Verdict: all findings addressed.
 +
-+[Ledger: Task 2: fix round 1/5 (2 addressed, 0 open; commits d4e5f6a..b7c8d9e)]
++[Ledger: Task 2: fix round 1/1 (2 addressed, 0 open; commits d4e5f6a..b7c8d9e)]
 +[Ledger: Task 2: complete (commits d4e5f6a..b7c8d9e, review clean)]
 +
 +...

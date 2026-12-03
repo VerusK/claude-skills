@@ -68,8 +68,8 @@ a ledger file, not only in todos.
 - Check for this plan's ledger at `<workspace>/progress.md`. If its first
   line names your plan file, tasks with a `Task <N>: complete` line are DONE
   — do not re-dispatch them; resume at the first task without one. A task
-  whose last line is a fix round is mid-loop: resume the loop at the next
-  round. A ledger whose first line names a different plan file — or a stray
+  whose last line is a fix round is mid-loop: resume it at the re-review or,
+  if the fix round already has its re-review, at the breaker. A ledger whose first line names a different plan file — or a stray
   ledger at the old flat path `.superpowers/sdd/progress.md` — is another
   plan's progress: leave it in place and start your own, fresh.
 - Create the ledger with its identity as the first line:
@@ -116,8 +116,7 @@ implementation.
 Before dispatching, read [the runtime adapter](../../references/runtime.md).
 Role bodies in `agents/verus-*.md` are shared by both hosts:
 
-- Claude Code: implementers use `verus-worker` (`verus-skills:verus-worker` when installed as a plugin); task reviewers and re-reviewers use `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), each as `subagent_type`. Defaults come from `config/models.json`: workers run on Sonnet at high effort, reviewers on Opus. Do not pass a `model` parameter for an ordinary task: it would override the agent's configured model. The one exception is below.
-- **Hard tasks go to Opus.** The controller decides per task, when it writes the dispatch, and only for a task that is hard in one of these ways: architecture or a new abstraction other tasks build on; a data migration or schema change; security or access (auth, secrets, permissions, crypto); or a retry after a Sonnet implementer ended BLOCKED or failed its review twice on the same point. For those, dispatch the same `verus-worker` with `model` = `opus` (the agent keeps its effort setting) and record the reason in the ledger. Everything else stays on the default; do not upgrade a task just because it is long. Haiku and Fable never implement code.
+- Claude Code: implementers use `verus-worker` (`verus-skills:verus-worker` when installed as a plugin); task reviewers and re-reviewers use `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), each as `subagent_type`. Defaults come from `config/models.json`: workers run on Sonnet at high effort, reviewers on Opus. Do not pass a `model` parameter to a worker, ever: `verus-worker` is always Sonnet (owner decision 2026-12-03: Opus subagents inside workers were 43% of worker spend). Never `opus` or `inherit` on a worker dispatch, however hard the task looks. A task that Sonnet cannot do (it ended BLOCKED after a sharper brief, or failed its review) is not retried on Opus from here: stop, ledger it as `Task <N>: escalated`, and hand it to your coordinator or the owner in the report. The one `model` parameter you may pass is `sonnet` on a scoped re-review (see the fix loop). Haiku and Fable never implement code.
 - Codex: prepend the role file body to the prompt and use `spawn_agent`
   with fresh context where supported (`fork_turns="none"`). Do not pass
   model/effort overrides unless requested; Codex host defaults apply.
@@ -194,7 +193,7 @@ and fix-round diffs need it.
 - If an earlier task parked a finding in the area this task touches, carry
   a pointer to that ledger entry in the dispatch.
 - Record the implementer's agent identity from the dispatch result —
-  fix-loop rounds 1-3 resume this agent.
+  the fix round resumes this agent.
 - Run implementers one at a time by default. Dispatch tasks in parallel only when they are independent (no shared files, no interface one needs from the other) and never more than 3 implementers at once. Give each its own file list and tell it to commit only those paths (`git commit -- <paths>`; no `git add -A`, stash or reset) and to run only its own tests; the full suite runs once per batch, from the controller. Their commits interleave in the history, so review each task with `review-package --commits` on that task's own commits. A task that depends on a running one waits for it.
 
 Template: [implementer-prompt.md](implementer-prompt.md)
@@ -213,11 +212,11 @@ Every report has a **Not verified and why** part. A report without it is incompl
 
 **BLOCKED:** The implementer cannot complete the task. Assess the blocker:
 1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch a fresh implementer with a sharper brief — on `model` = `opus` when the blocked one ran on the default Sonnet
+2. If the task requires more reasoning, re-dispatch a fresh implementer with a sharper brief, still on Sonnet (never `opus`); if that one is BLOCKED too, stop and hand the task to your coordinator or the owner (ledger `Task <N>: escalated — <why>`)
 3. If the task is too large, break it into smaller pieces
 4. If the plan itself is wrong, rule on the correction, ledger it, and re-dispatch with the ruling carried in the dispatch
 
-**Never** ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.
+**Never** ignore an escalation or force the same implementer to retry without changes. If the implementer said it's stuck, something needs to change.
 
 If the implementer asks questions — before starting or mid-task — answer
 clearly and completely, provide additional context if needed, and don't
@@ -298,49 +297,50 @@ Before the loop starts, two routes leave it immediately:
   the plan mandates it, and do not dispatch a fix that contradicts the plan
   without a recorded ruling.
 Everything else enters the loop. A fix round is one fix dispatch plus one
-scoped re-review. Five rounds maximum per task:
+scoped re-review. **One round per task** (owner decision 2026-12-03: at most
+one review and one re-review per task):
 
-**Rounds 1-3 — resume the original implementer.** Send it the open findings
+**The fix round — resume the original implementer.** Send it the open findings
 verbatim. Its context is intact: it knows the task, the code, and its own
 choices. If your harness cannot send another message to a live subagent,
 dispatch a fresh implementer carrying the brief path, the report-file path,
-and the findings — the report file is the persistent memory either way.
+and the findings — the report file is the persistent memory either way. Either
+way it is a `verus-worker` on Sonnet.
 
-**Rounds 4-5 — dispatch a fresh implementer**, with the brief path, the
-report-file path, the open findings, and this framing: "A prior implementer
-attempted this task [N] times; you own it now. Read the report file for what
-was tried." A loop that survives three resumes usually means the implementer
-cannot see its own problem — fresh eyes in one move.
-
-**Every round, either way:** the implementer fixes, re-runs the tests
-covering the amended code, appends its fix report to the same report file
-under a `## Fix round <R>` heading, and returns the short contract.
-Before re-dispatching the reviewer, confirm
+**The implementer:** fixes, re-runs the tests covering the amended code,
+appends its fix report to the same report file under a `## Fix round 1`
+heading, and returns the short contract.
+Before dispatching the re-reviewer, confirm
 the fix report contains the covering tests, the command run, and the
 output; dispatch the re-review once all three are present. Name the
 covering test files in the fix message — a one-line fix does not need the
 whole suite.
 
-**The re-review is scoped.** Run `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
+**The re-review is scoped and runs on Sonnet.** Run `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
 where FIX_BASE is the head the previous review saw (with `--commits` and
 the fix commits when other tasks' commits are interleaved), and dispatch
 [re-review-prompt.md](re-review-prompt.md) with the findings list, the
 printed diff path, and the report file, of which it reads only the latest
-`## Fix round` section. It does not re-read the brief or the first review
+`## Fix round` section. Pass `model` = `sonnet` on this dispatch: the fixes
+are findings-driven edits, not a change of architecture, and a verdict on
+them does not need Opus. Keep the default Opus (no `model` parameter) only
+when the fix round changed the architecture or an interface other tasks
+build on. It does not re-read the brief or the first review
 package: the findings carry what it verifies. The re-reviewer verdicts
 each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
 diff only. New Critical/Important breakage in the fix diff joins the open
 findings list. Out-of-scope observations go to the ledger as deferred
 minors — they never extend the loop.
 
-**After each round,** append to the ledger:
-`Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
+**After the round,** append to the ledger:
+`Task <N>: fix round 1/1 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
 
 Never fix findings yourself in the controller session — your context stays
 clean for coordination, and controller fixes skip review.
 
-**The breaker.** When round 5's re-review still leaves findings open, stop
-dispatching. Adjudicate each open finding yourself — you hold the plan and
+**The breaker.** There is no second review round. When the re-review leaves
+findings open, stop dispatching: no third review, no second fix, no «until the
+reviewer is satisfied». Adjudicate each open finding yourself — you hold the plan and
 the cross-task context the reviewer lacks:
 
 - **The reviewer is wrong, or the point is contestable:** park it —
@@ -355,14 +355,16 @@ the cross-task context the reviewer lacks:
   silently lets every dependent task build on it. Stop only when the defect
   leaves every path forward a guess.
 
-Adjudicate only at the cap. Adjudicating earlier to end a loop is
+Adjudicate only after the re-review. Adjudicating earlier to end a loop is
 pre-judging with a different name. Every adjudication is a ledger entry —
-a silent discard is forbidden.
+a silent discard is forbidden. Whatever stays open after the re-review —
+parked, ruled or deferred — is listed in your final report to the coordinator
+or owner (see "Rulings I made"), who decides what happens to it.
 
 ### 5. Complete the task
 
 When the review comes back clean — or every open finding is parked with a
-ruling at the cap — append the completion line to the ledger in the same
+ruling after the re-review — append the completion line to the ledger in the same
 message as your other bookkeeping:
 
 - `Task <N>: complete (commits <base7>..<head7>, review clean)`
@@ -371,7 +373,7 @@ message as your other bookkeeping:
 
 Then mark the todo complete and move on. Never move to the next task while
 the review has open Critical/Important issues that are neither fixed nor
-parked-with-ruling at the cap.
+parked-with-ruling after the re-review.
 
 ## Final Review
 
@@ -415,12 +417,12 @@ plans.
 
 | Excuse | Reality |
 |--------|---------|
-| "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix or hit the cap and adjudicate — those are the only exits. |
+| "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix, or adjudicate after the one re-review — those are the only exits. |
 | "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Resume the implementer. |
-| "One more round will converge" | Past the cap, rounds don't converge — the failure is structural. Adjudicate and route. |
+| "One more round will converge" | There is one fix round and one re-review per task. Past it, rounds don't converge — the failure is structural. Adjudicate and route to the coordinator/owner. |
 | "The reviewer will just find something new anyway" | Scoped re-reviews verify fixes; they cannot wander. New findings on untouched code go to the ledger, not the loop. |
-| "This finding is obviously wrong, I'll drop it" | You adjudicate only at the cap, and every ruling is a ledger entry. Silent discards are forbidden. |
-| "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every round ends with a scoped re-review. |
+| "This finding is obviously wrong, I'll drop it" | You adjudicate only after the re-review, and every ruling is a ledger entry. Silent discards are forbidden. |
+| "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every fix round ends with a scoped re-review (on Sonnet). |
 | "Reviews slow the loop down" | The loop without reviews is just unverified churn. Reviews are the loop's brakes and steering. |
 | "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
 | "The implementer spawned its own reviewer — free extra assurance" | It's a duplicate seat reviewing the same diff; the task review is the gate. A worker-spawned reviewer is a defect to flag, not rigor. |

@@ -43,11 +43,14 @@ distro as the loaded skill. Roles are `worker`, `reviewer`, and `explorer`.
   disclose that isolation is limited and provide a self-contained brief.
 
 Claude Code model policy: `verus-worker` and `verus-explorer` run on Sonnet,
-`verus-reviewer` on Opus (see `config/models.json`). The controller sends a
-worker to Opus for one dispatch by adding `model` = `opus` to it, only for a
-hard task: architecture, migration, security, or a retry after a failed
-Sonnet attempt. Haiku and Fable never write code. Keep at most 3
-implementers running at once. Codex ignores all of this and uses host defaults.
+`verus-reviewer` on Opus (see `config/models.json`). `verus-worker` is always
+Sonnet: never pass `model` on a worker dispatch (no `opus`, no `inherit`); a
+task Sonnet cannot do goes back to the coordinator or owner. A task gets at
+most one review and one re-review; the re-review of findings-driven fixes
+(no change of architecture) is dispatched with `model` = `sonnet`, and what is
+still open after it goes to the coordinator or owner in the report. Haiku and
+Fable never write code. Keep at most 3 implementers running at once. Codex
+ignores all of this and uses host defaults (no Codex model is set here).
 
 Role instructions bind the child along with its task. Workers implement
 and self-review; reviewers write only the named report; explorers are
