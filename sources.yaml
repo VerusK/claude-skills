@@ -7,54 +7,54 @@
 sources:
   - name: writing-plans
     repo: obra/superpowers
-    ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71
+    ref: 22f0b463e7a5e579904dd6211a520321035526f7
     license: MIT
     path: skills/writing-plans
     patch: true
   - name: subagent-driven-development
     repo: obra/superpowers
-    ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71
+    ref: 22f0b463e7a5e579904dd6211a520321035526f7
     license: MIT
     path: skills/subagent-driven-development
     patch: true
   - name: finishing-a-development-branch
     repo: obra/superpowers
-    ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71
+    ref: 22f0b463e7a5e579904dd6211a520321035526f7
     license: MIT
     path: skills/finishing-a-development-branch
     patch: true
   - name: test-driven-development
     repo: obra/superpowers
-    ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71
+    ref: 22f0b463e7a5e579904dd6211a520321035526f7
     license: MIT
     path: skills/test-driven-development
     patch: true
   - name: verification-before-completion
     repo: obra/superpowers
-    ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71
+    ref: 22f0b463e7a5e579904dd6211a520321035526f7
     license: MIT
     path: skills/verification-before-completion
   - name: systematic-debugging
     repo: obra/superpowers
-    ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71
+    ref: 22f0b463e7a5e579904dd6211a520321035526f7
     license: MIT
     path: skills/systematic-debugging
     patch: true
   - name: typesafe-ai
     repo: typesafe-ai/skills
-    ref: 65a39f393687675ce170e6094757de20370365b9
+    ref: 302eea662c54bca6730873fe245bec1d69ebc23d
     license: MIT
     path: skills/typesafe-ai
   # Watch-only: sources our own prompts were derived from.
   - name: gstack-plan-eng-review
     repo: garrytan/gstack
-    ref: 35dd014c580037d1c009776d8b0584587c1bd42c
+    ref: 197eb19851a7ecd5a0b52e323210c2f8920214b5
     license: MIT
     path: plan-eng-review/SKILL.md.tmpl
     mode: watch
   - name: superpowers-code-reviewer
     repo: obra/superpowers
-    ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71
+    ref: 22f0b463e7a5e579904dd6211a520321035526f7
     license: MIT
     path: skills/requesting-code-review/code-reviewer.md
     mode: watch
