@@ -4,6 +4,6 @@
     "reviewer": { "model": "opus", "effort": "xhigh" },
     "explorer": { "model": "sonnet", "effort": "medium" }
   },
-  "codex": { "model": "default", "reasoning": "default" },
+  "codex": { "model": "gpt-6.3-astra", "reasoning": "medium" },
   "judge": { "model": "jev-latest" }
 }

@@ -263,20 +263,19 @@ function localConfig(dir, obj) {
   writeFileSync(path.join(dir, ".verus-skills/config.json"), typeof obj === "string" ? obj : JSON.stringify(obj));
 }
 
-test("under the shipped default, codex exec gets neither -m nor model_reasoning_effort", () => {
+test("under the shipped default, codex exec runs gpt-6.3-astra at medium effort", () => {
   const dir = repo();
   const r = run(dir, ["codex"]);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.log, /^codex exec /m);
-  assert.doesNotMatch(r.log, / -m /);
-  assert.doesNotMatch(r.log, /model_reasoning_effort/);
+  assert.match(r.log, /^codex exec .*-m gpt-6\.3-astra /m);
+  assert.match(r.log, /model_reasoning_effort=medium/);
 });
 
-test("under the shipped default, the Orca terminal command is codex with only the update check off", () => {
+test("under the shipped default, the Orca terminal command is codex -m gpt-6.3-astra at medium effort", () => {
   const dir = repo();
   const r = run(dir, ["orca", "codex"]);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.log, /terminal create .*--command codex -c check_for_update_on_startup=false --title/);
+  assert.match(r.log, /terminal create .*--command codex -c check_for_update_on_startup=false -m gpt-6\.3-astra -c model_reasoning_effort=medium --title/);
 });
 
 test("Codex's startup update screen does not push the review to codex exec", () => {
@@ -306,7 +305,7 @@ test("env overrides model and effort, each independently", () => {
   assert.match(r.log, /model_reasoning_effort=low/);
   const dir2 = repo();
   r = run(dir2, ["codex"], { env: { REVIEWER_CODEX_REASONING: "low" } });
-  assert.doesNotMatch(r.log, / -m /);
+  assert.match(r.log, /codex exec .*-m gpt-6\.3-astra /);
   assert.match(r.log, /model_reasoning_effort=low/);
 });
 
@@ -397,11 +396,13 @@ test("without node the config is ignored: env or default only", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /node not found; Orca path disabled, config ignored \(env or default only\)/);
   assert.doesNotMatch(r.log, /cfg-model|local-model|minimal|local-r/);
-  assert.doesNotMatch(r.log, / -m |model_reasoning_effort/);
+  assert.doesNotMatch(r.log, /cfg-model|local-model/);
+  assert.match(r.log, /codex exec .*-m gpt-6\.3-astra /);
+  assert.match(r.log, /model_reasoning_effort=medium/);
   const dir2 = repo();
   r = run(dir2, ["codex"], { script, env: { NODE: path.join(tmpdir(), "no-such-node-bin"), REVIEWER_CODEX_MODEL: "gpt-envonly" }, shims: { node: NODE_SHIM } });
   assert.match(r.log, /codex exec .*-m gpt-envonly/);
-  assert.doesNotMatch(r.log, /model_reasoning_effort/);
+  assert.match(r.log, /model_reasoning_effort=medium/);
 });
 
 test("a Codex value that is not a single token stops the run before any reviewer starts, with or without node", () => {
@@ -580,7 +581,7 @@ test("a later run without --session-file picks up changed settings", () => {
   run(dir, ["orca", "codex"], { env: { REVIEWER_CODEX_MODEL: "gpt-old" } });
   const r = run(dir, ["orca", "codex"]);
   assert.match(r.log, /terminal create .*--command codex -c check_for_update_on_startup=false -m gpt-old/);
-  assert.match(r.log, /terminal create .*--command codex -c check_for_update_on_startup=false --title/);
+  assert.match(r.log, /terminal create .*--command codex -c check_for_update_on_startup=false -m gpt-6\.3-astra -c model_reasoning_effort=medium --title/);
 });
 
 test("--close-session closes exactly the terminal in the file and removes the file", () => {
