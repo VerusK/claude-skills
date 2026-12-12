@@ -50,7 +50,9 @@ most one review and one re-review; the re-review of findings-driven fixes
 (no change of architecture) is dispatched with `model` = `sonnet`, and what is
 still open after it goes to the coordinator or owner in the report. Haiku and
 Fable never write code. Keep at most 3 implementers running at once. Codex
-ignores all of this and uses host defaults (no Codex model is set here).
+subagents ignore all of this and use host defaults; the external Codex
+reviewer launched by `scripts/reviewer.sh` is separate: it always runs
+`gpt-6.3-astra` at medium effort (`codex` in `config/models.json`).
 
 Role instructions bind the child along with its task. Workers implement
 and self-review; reviewers write only the named report; explorers are

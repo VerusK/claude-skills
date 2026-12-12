@@ -58,7 +58,8 @@ command -v "$NODE_BIN" >/dev/null 2>&1 || { echo "node not found; Orca path disa
 
 # Codex model / reasoning effort come from scripts/config.mjs (env > local
 # ~/.verus-skills/config.json > config/models.json > default). Without node the
-# config cannot be read, so only env counts; "default" passes no flag at all.
+# config cannot be read, so only env counts and the built-in defaults below apply
+# (the same values as config/models.json); "default" passes no flag at all.
 # Locate this script: BASH_SOURCE survives sourcing, and symlinks (including
 # relative ones, and chains of them) are followed before taking the dirname.
 SELF="${BASH_SOURCE[0]:-$0}"
@@ -78,8 +79,8 @@ if [ -n "$NODE_OK" ]; then
   CODEX_MODEL="$(printf '%s\n' "$CFG_OUT" | sed -n 1p)"
   CODEX_REASONING="$(printf '%s\n' "$CFG_OUT" | sed -n 2p)"
 else
-  CODEX_MODEL="${REVIEWER_CODEX_MODEL:-default}"
-  CODEX_REASONING="${REVIEWER_CODEX_REASONING:-default}"
+  CODEX_MODEL="${REVIEWER_CODEX_MODEL:-gpt-6.3-astra}"
+  CODEX_REASONING="${REVIEWER_CODEX_REASONING:-medium}"
   # The single-token rule config.mjs applies (/^[\w.:[\]-]+$/); the value is never echoed.
   TOKEN_RE='^[][A-Za-z0-9_.:-]+$'
   [[ "$CODEX_MODEL" =~ $TOKEN_RE ]] || { echo "config: REVIEWER_CODEX_MODEL must be a single token" >&2; exit 1; }

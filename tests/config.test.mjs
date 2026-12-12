@@ -24,7 +24,7 @@ const MODELS = {
     reviewer: { model: "opus", effort: "xhigh" },
     explorer: { model: "sonnet", effort: "medium" },
   },
-  codex: { model: "default", reasoning: "default" },
+  codex: { model: "gpt-6.3-astra", reasoning: "medium" },
   judge: { model: "jev-latest" },
 };
 
@@ -96,7 +96,7 @@ test("validateModels refuses a secret-like field inside nested arrays", () => {
 test("a missing local file means no overrides", () => {
   assert.equal(loadLocal(home()), null);
   const r = root();
-  assert.deepEqual(resolveCodex({}, { home: home(), root: r }), { model: "default", reasoning: "default" });
+  assert.deepEqual(resolveCodex({}, { home: home(), root: r }), { model: "gpt-6.3-astra", reasoning: "medium" });
   assert.equal(resolveJudgeModel({}, { home: home(), root: r }), "jev-latest");
   assert.equal(resolveApiKey({}, { home: home() }), null);
 });
