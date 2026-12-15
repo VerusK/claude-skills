@@ -1,22 +1,27 @@
 diff -ruN vendor/finishing-a-development-branch/SKILL.md skills/finishing-a-development-branch/SKILL.md
---- vendor/finishing-a-development-branch/SKILL.md	2026-11-24 22:00:47
-+++ skills/finishing-a-development-branch/SKILL.md	2026-11-24 22:05:53
-@@ -123,6 +123,10 @@
+--- vendor/finishing-a-development-branch/SKILL.md	2026-12-15 00:27:23.524946073 +0000
++++ skills/finishing-a-development-branch/SKILL.md	2026-12-15 00:27:23.524410046 +0000
+@@ -162,10 +162,16 @@
  print when you push — following the repo's PR template and conventions if
  present, and report the URL to your human partner.
  
++<<<<<<< ours
 +If an installed skill covers waiting for review on this repository's merge
 +or pull requests (its description says so), invoke it now with the PR/MR
 +URL instead of stopping here; it takes the request through review.
-+
++=======
+ If a plan executor's final message listed deferred minors or parked
+ findings, copy those lines into the PR description under
+ "Deferred items": that is where your human partner reviews, and it
+ outlives the session.
++>>>>>>> upstream
+ 
  Keep the worktree — your human partner iterates on PR feedback there.
  
- ### Option 3: Keep As-Is
-@@ -199,6 +203,17 @@
- 
+@@ -256,6 +262,17 @@
  **Otherwise:** The host environment owns this workspace — leave it in
  place. If your platform provides a workspace-exit tool, use it.
-+
+ 
 +## Final report
 +
 +Whichever option ran, close with a report to your human partner: what was
@@ -27,6 +32,7 @@ diff -ruN vendor/finishing-a-development-branch/SKILL.md skills/finishing-a-deve
 +over the review report's "Not verified and why" instead of restating it
 +differently. Write "Nothing — everything I claim was run" only if that is
 +true.
- 
++
  ## Quick Reference
  
+ | Option | Merge | Push | Keep Worktree | Cleanup Branch |
