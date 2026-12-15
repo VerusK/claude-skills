@@ -49,6 +49,15 @@ test("the answers are recorded in the spec and in the bounded chat design", () =
   assert.match(kickoff, /worth-doing answers when the task is bigger than about a day/);
 });
 
+test("architectural work compares 3-6 existing solutions and records them in a mandatory Prior art section", () => {
+  const s = section("2c. Prior art");
+  assert.match(s, /3–6 existing solutions by others/);
+  assert.match(s, /name, link, what we take from it, why not as-is/);
+  assert.match(s, /mandatory \*\*Prior art\*\* section/);
+  assert.match(kickoff, /\*\*Prior art\*\* \(section 2c/);
+  assert.match(s, /Bounded and spike work: optional one line/);
+});
+
 test("the existing kickoff structure is intact", () => {
   for (const h of ["## 1. Classify", "## 3. The decision tree", "## 4. Paths", "## 5. Reporting decisions", "## Red flags"]) {
     assert.ok(kickoff.includes(h), h);

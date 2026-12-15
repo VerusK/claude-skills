@@ -141,6 +141,13 @@ test("the scope challenge is gstack's Step 0, made non-interactive", () => {
   assert.match(s0, /Do not stop to ask questions/);
 });
 
+test("a missing Prior art section is a P1 finding", () => {
+  const s0 = section(read(REVIEWER), "## 0. Scope challenge", "## 1. Requirements");
+  assert.match(s0, /Prior art/);
+  assert.match(s0, /A missing section[^.]*is a P1 finding/);
+  assert.match(read(REVIEWER), /Goal, Worth doing, Prior art, Non-goals/);
+});
+
 test("decision findings name the decision and its marker", () => {
   const s5 = section(read(REVIEWER), "## 5. Decisions", "## Confidence calibration");
   assert.match(s5, /`Decisions: 7\. Where the report lives \(auto\)`/);

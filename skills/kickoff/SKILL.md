@@ -54,6 +54,12 @@ The task passes with at least one "yes". If every answer is "no", do not start t
 
 Record the three answers and their facts: for architectural work in the spec's **Worth doing** section (right after Goal), for bounded work in the chat design (section 4). A spike skips this section. When the user already approved the design earlier in this conversation, the approval stands: record the answers in one line and go on.
 
+## 2c. Prior art (architectural work)
+
+Before the decision tree, find 3–6 existing solutions by others — libraries, open-source projects, articles, vendor docs — and compare them before choosing your own. Search the web and the package registries yourself (a dispatched explorer cannot browse); read the real README or article, not the title. Per solution write: name, link, what we take from it, why not as-is (fit, licence, maintenance, size, missing piece). Fewer than three is fine only when you searched and say so, naming the queries. The comparison feeds the approaches in section 4: "build our own" is an option next to the ones you found, not the default.
+
+Record it in the spec's mandatory **Prior art** section (right after Worth doing). Bounded and spike work: optional one line in the chat design ("looked at X, Y: took Z") or none when nothing relevant exists. When the user already approved the design earlier in this conversation, the approval stands: record what you find in one line and go on.
+
 ## 3. The decision tree
 
 Model the design as a tree: every decision branches into the decisions that hang
@@ -89,9 +95,9 @@ Open-ended questions (no sensible options) are asked directly, one per message, 
 
 **Architectural:** after the tree is settled:
 
-1. Propose 2–3 approaches with trade-offs and a recommendation (this is itself a judge-able question).
+1. Propose 2–3 approaches with trade-offs and a recommendation, counting the prior-art finds and "build our own" (this is itself a judge-able question).
 2. Draft the design in sections (architecture, components, data flow, error handling, testing) straight through, without stopping between them: do not ask whether a section is right, do not wait for a nod, do not print the sections for approval one by one. Checking the design is the job of the external Codex review in `spec-review`; the user is asked to approve the reviewed spec only when that review does not come back clear. A gap you find while drafting is a new frontier question — run it through the tree (section 3), not through a "does this look right?" check-in.
-3. Write the spec to `docs/specs/YYYY-MM-DD-<topic>-design.md` with these sections: Goal, **Worth doing** (the three answers from section 2b, each with its fact), Non-goals, Design (the drafted sections), Testing, **Decisions** (every decision block, auto-accepted ones marked `auto`, ones that fell back to your recommendation marked `recommended`, user-answered ones marked `user`).
+3. Write the spec to `docs/specs/YYYY-MM-DD-<topic>-design.md` with these sections: Goal, **Worth doing** (the three answers from section 2b, each with its fact), **Prior art** (section 2c: a table of name, link, what we take, why not as-is; 3–6 rows), Non-goals, Design (the drafted sections), Testing, **Decisions** (every decision block, auto-accepted ones marked `auto`, ones that fell back to your recommendation marked `recommended`, user-answered ones marked `user`).
 4. Self-review the spec: no placeholders, no contradictions, one interpretation per requirement, scoped for a single plan. Fix inline.
 5. Commit the spec. Tell the user: "Spec written and committed to `<path>`. Sending it to an external review; if it comes back clear I go straight on to the plan."
 6. Invoke `spec-review` (`verus-skills:spec-review` when installed as a plugin) with the spec path. It revises the spec and hands off to the plan — on its own when the review is clear, after the user's approval when it is not. Invoke nothing else.
@@ -116,6 +122,7 @@ one line. The Decisions section of the spec is the durable copy.
 | "Jev disagreed, I'd better ask the user" | The user's rule: take the recommendation, print the block, keep going. |
 | "It's obviously worth it, skip the three questions" | Architectural and day-plus work answers them every time, with facts. A "yes" you cannot back with a fact is a "no". |
 | "Every answer is no, but the user asked for it" | Say so and propose the cheapest option before the tree; the user decides. Do not silently build it. |
+| "Nothing like this exists, skip the search" | Architectural work searches every time. Nothing found is an answer only with the queries written in Prior art. |
 | "Too simple to need approval" | Simple means a short design, not no design. |
 | "I'll show this design section and ask before the next one" | Architectural designs are drafted straight through; the Codex spec review checks them and the user approves once, after it. |
 | "I'll batch the accepted decisions later" | Print each block as it happens. |

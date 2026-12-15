@@ -6,7 +6,7 @@ Never skip or condense a section. If a section has no findings, write "No issues
 
 ## Inputs
 
-- THE SPEC (embedded below, verbatim). Its sections are Goal, Non-goals, Design, Testing and Decisions. A decision is marked `auto` (chosen by an automated judge from facts gathered in an interview), `recommended` (the interviewer's own pick, taken when the judge did not confirm it) or `user` (answered by the user).
+- THE SPEC (embedded below, verbatim). Its sections are Goal, Worth doing, Prior art, Non-goals, Design, Testing and Decisions. A decision is marked `auto` (chosen by an automated judge from facts gathered in an interview), `recommended` (the interviewer's own pick, taken when the judge did not confirm it) or `user` (answered by the user).
 - Source files referenced by the spec: read them directly (paths are listed after the spec). Read any other repository file you need to check a claim.
 
 ## 0. Scope challenge
@@ -19,6 +19,7 @@ Before the other sections, answer:
 4. Does the design roll a custom solution where the runtime, the framework or an existing dependency has a built-in? Answer from your own knowledge; do not search the web.
 5. Completeness: does the spec take a shortcut (skipped edge cases, error paths, tests) that saves little when implementation is AI-assisted? Recommend the complete version.
 6. Distribution: if the design introduces a new artifact (binary, package, container, workflow, plugin), does it cover build, publish and install? A deferred distribution must be named in Non-goals.
+7. Prior art: is the **Prior art** section there, with 3–6 solutions by others, each with a name, a link, what we take and why not as-is, and does the Design follow from that comparison? A missing section, one with fewer than three rows and no named searches, or a row without a link or "why not as-is" is a P1 finding. An obvious known solution it leaves out is a finding too (name it from your own knowledge; do not search the web).
 
 Every problem found here is a finding in the finding format below. Do not stop to ask questions; write the finding and continue.
 
