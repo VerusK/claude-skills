@@ -73,13 +73,20 @@ for (const name of ["spec-review", "plan-review", "review"]) {
     const body = read(`skills/${name}/SKILL.md`);
     assert.match(body, /On rounds 2 and 3.*Previous report:/);
     assert.match(read(`skills/${name}/reviewer.md`), /verify each fix and check for regressions/);
+    const template = read(`skills/${name}/reviewer.md`);
+    assert.match(template, /## Previous findings\n.*resolved.*unverified/);
+    assert.match(template, /resolved P1 alone leaves Findings at "None"/);
     assert.match(body, /ROUND="<1, 2 or 3>"/);
     assert.match(section(body, "## 4.", "## 5."), /Round 3 is triage only/);
     const loop = section(body, "## 5.", "## 6.");
     assert.match(loop, /runtime\.md#external-review-rounds/);
     assert.match(loop, /same SESSION/);
     assert.match(loop, name === "review" ? /fresh `REPORT`.*suffix loop/ : /<REPORT>\.round1\.md.*<REPORT>\.round2\.md/);
-    assert.match(section(body, "## 6.", "## Rules"), /On BLOCK.*stop.*hand-off/);
+    const handoff = section(body, "## 6.", "## Rules");
+    assert.match(handoff, /deferred or left in place.*BLOCK/);
+    assert.match(handoff, /fix made after the last review.*BLOCK/);
+    assert.match(handoff, /On BLOCK.*stop.*hand-off/);
+    assert.ok(handoff.indexOf("On BLOCK") < handoff.indexOf("invoke `"));
     assert.doesNotMatch(body, /Stop after round 2|On round 2 only|One re-review round maximum/);
   });
 }
@@ -99,6 +106,7 @@ test("external review transitions exit early, verify twice at most and block unr
   assert.deepEqual(run("fixed", "none"), [2, "FINISH"]);
   assert.deepEqual(run("fixed", "fixed", "none"), [3, "FINISH"]);
   assert.deepEqual(run("fixed", "fixed", "open"), [3, "BLOCK"]);
+  assert.deepEqual(run("fixed", "fixed", "fixed"), [3, "BLOCK"]);
   assert.deepEqual(run("open"), [1, "BLOCK"]);
   assert.deepEqual(run("fixed", "open"), [2, "BLOCK"]);
   assert.match(policy, /confirmed P0\/P1 at confidence 7\+/);

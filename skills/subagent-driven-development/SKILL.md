@@ -381,11 +381,8 @@ The final whole-branch review is done by an external reviewer through the
 `review` skill. After the last task:
 
 1. Run `scripts/review-package PLAN_FILE MERGE_BASE HEAD` (MERGE_BASE = `git merge-base main HEAD`) so the package exists for reference.
-2. Invoke the `review` (`verus-skills:review` when installed as a plugin) skill with the merge base: `review <MERGE_BASE>`. It launches Codex (via Orca, then `codex exec`, then a fallback reviewer agent), routes findings through the TypeSafe judge, applies accepted fixes with ONE fix subagent, and runs exactly one re-review round. It reads this plan's ledger itself, from `.superpowers/sdd/<plan basename without .md>/progress.md`, and sends the reviewer every `Minor (deferred)`, `Ruling` and `parked` line — so leave those lines in the ledger rather than summarising them into the invocation.
-3. `review` hands off to `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin) itself in branch scope and full mode. Invoke it yourself only if `review` stopped without handing off (report-only mode, or a red suite).
-
-There is no second fix wave here; residual findings surface to your human
-partner when finishing-a-development-branch presents the options.
+2. Invoke the `review` (`verus-skills:review` when installed as a plugin) skill with the merge base: `review <MERGE_BASE>`. Also pass `PLAN_FILE` as `PLAN` in the invocation context. The external review skill owns its round limit, fix waves and escalation. It reads this plan's ledger itself, from `.superpowers/sdd/<plan basename without .md>/progress.md`, and sends the reviewer every `Minor (deferred)`, `Ruling` and `parked` line — so leave those lines in the ledger rather than summarising them into the invocation.
+3. `review` hands off to `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin) itself in branch scope and full mode. On BLOCK, report-only mode, a red suite or any other exit without hand-off, stop. Preserve the ledger and report the reason. Never start finishing yourself.
 
 ## Finish
 
@@ -411,7 +408,7 @@ often deny `rm`, and a denial drops the whole compound command. The script
 removes this plan's directory only; sibling directories belong to other
 plans.
 
-`review` invokes `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin) itself; invoke it here only if `review` stopped without handing off.
+`review` invokes `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin) itself. Never bypass its stop.
 
 ## Common Rationalizations
 

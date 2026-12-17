@@ -58,6 +58,8 @@ The report path is named on its own line at the end of this prompt. Save the rep
 <READY | READY WITH FIXES | NOT READY> — one sentence.
 ## Findings (confidence 7+)
 <lines in finding format, or "None">
+## Previous findings
+<each prior item: resolved with evidence, still active, or unverified with reason. Only active findings enter Findings at 7+. A resolved P1 alone leaves Findings at "None". Write "None" on the first round.>
 ## Appendix (confidence below 7)
 <lines in finding format, or "None">
 ## Plan alignment notes

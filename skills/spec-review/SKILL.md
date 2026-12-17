@@ -26,6 +26,7 @@ argument-hint: "<path to spec .md>"
 
   If it prints `spec not found`, `spec is not inside a git repository` or `spec is outside the repository`, stop with that message. Run every later block from `TOP` (`cd "$TOP"` first), with `SPEC` as printed.
 - `REPORT`: `<directory of SPEC>/<spec basename without .md>.review.md` — beside the spec, always repo-relative; `reviewer.sh` rejects an absolute path. It is relative to the repo `reviewer.sh` works in, so run from the repo containing `SPEC`, or pass `--repo <that repo>` to `reviewer.sh`.
+- Save the canonical unsuffixed path as ROUND1_REPORT for the session key. Before the first launch, protect existing reports. If REPORT exists, use a fresh path by appending `-2`, `-3`, … to the complete filename until unused. Keep this path stable through the review. Track only this run’s archive paths in `ARCHIVES`, initially empty.
 - `ROUND`: 1.
 - Locate the repo and the judge protocol: read `judge.md` from the `kickoff` skill directory (same repo, `skills/kickoff/judge.md`; locate the repo with the snippet in that file, replacing `kickoff` with `spec-review`). Every fenced block below is one shell call: fill `SKILL_DIR` from this loaded skill's absolute base directory and run the locator in each call that uses `$SKILLS_REPO`. Read [the runtime adapter](../../references/runtime.md) for Codex command sessions and delegation.
 
@@ -56,7 +57,7 @@ SKILLS_REPO="$(cd -P "$SKILL_DIR/../.." 2>/dev/null && pwd -P)"
 PROMPT="<the temp prompt file from section 1>"
 REPORT="<REPORT, repo-relative>"
 ROUND="<1, 2 or 3>"
-ROUND1_REPORT="<the round-1 REPORT; unchanged across all rounds>"
+ROUND1_REPORT="<canonical unsuffixed report path; unchanged across all rounds>"
 SESSION="$(git rev-parse --show-toplevel)/.context/spec-review-$(basename "$ROUND1_REPORT" .md)-session"
 echo "SESSION=$SESSION"
 # Round 1 starts fresh: close an orphan left by an interrupted earlier review of this spec.
@@ -90,7 +91,7 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (the spec's Goal, one sentence), `decisions` (the spec's recorded decisions the finding touches, and findings already triaged in this round), `facts` (the finding verbatim, the relevant spec excerpt, and the repository fact it rests on with file path and short excerpt), `constraints` (the user's rules and the spec's Non-goals), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → record your `recommended` option without asking; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → take your `recommended` option without asking and record it for section 4; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
 
 Findings in the Appendix are not acted on; leave them in the report.
 
@@ -131,7 +132,15 @@ bash "$SKILLS_REPO/scripts/reviewer.sh" --close-session "$SESSION"
 
 Report to the user: rounds run, reviewer path used, findings accepted/left/asked, paths of all reports including archives. Include any round-3 decisions.
 
+Before any hand-off, check all rounds. A confirmed P0/P1 at confidence 7+ deferred or left in place means BLOCK. A blocker fix made after the last review or never verified by a subsequent reviewer also means BLOCK. Neither a green suite nor approval alone counts as verification.
+
 On BLOCK, escalate with the evidence required by section 5 and stop before any hand-off. Only FINISH continues below.
+
+On FINISH, keep generated reports out of the next skill’s dirty-tree check. Commit only this run’s reports separately from document edits. In one Bash call set REPORT to the final path and ARCHIVES to a Bash array of actual copies (empty `ARCHIVES=()` for round 1). Stop on failure or unexpected changes to these files. Never stage unrelated files.
+
+```bash
+git add -- "$REPORT" "${ARCHIVES[@]}" && git commit -m "docs(review): save $(basename "$REPORT")" -- "$REPORT" "${ARCHIVES[@]}"
+```
 
 Then decide whether the spec is **clear**: the last round run has no P0/P1 at confidence 7+, and its report came from Codex (`reviewer: orca` / `reviewer: codex-exec`) or the fallback reviewer agent — not from the in-session review on a host with no subagent tool.
 

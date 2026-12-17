@@ -1,6 +1,6 @@
 diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-development/SKILL.md
---- vendor/subagent-driven-development/SKILL.md	2026-12-03 14:13:06
-+++ skills/subagent-driven-development/SKILL.md	2026-12-03 14:16:07
+--- vendor/subagent-driven-development/SKILL.md	2026-12-17 14:33:40
++++ skills/subagent-driven-development/SKILL.md	2026-12-17 14:45:40
 @@ -32,99 +32,26 @@
  
  ## When to Use
@@ -384,7 +384,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  message as your other bookkeeping:
  
  - `Task <N>: complete (commits <base7>..<head7>, review clean)`
-@@ -440,34 +373,20 @@
+@@ -440,33 +373,16 @@
  
  Then mark the todo complete and move on. Never move to the next task while
  the review has open Critical/Important issues that are neither fixed nor
@@ -419,16 +419,12 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -residual load-bearing findings surface to your human partner when
 -finishing-a-development-branch presents the options.
 +1. Run `scripts/review-package PLAN_FILE MERGE_BASE HEAD` (MERGE_BASE = `git merge-base main HEAD`) so the package exists for reference.
-+2. Invoke the `review` (`verus-skills:review` when installed as a plugin) skill with the merge base: `review <MERGE_BASE>`. It launches Codex (via Orca, then `codex exec`, then a fallback reviewer agent), routes findings through the TypeSafe judge, applies accepted fixes with ONE fix subagent, and runs exactly one re-review round. It reads this plan's ledger itself, from `.superpowers/sdd/<plan basename without .md>/progress.md`, and sends the reviewer every `Minor (deferred)`, `Ruling` and `parked` line — so leave those lines in the ledger rather than summarising them into the invocation.
-+3. `review` hands off to `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin) itself in branch scope and full mode. Invoke it yourself only if `review` stopped without handing off (report-only mode, or a red suite).
++2. Invoke the `review` (`verus-skills:review` when installed as a plugin) skill with the merge base: `review <MERGE_BASE>`. Also pass `PLAN_FILE` as `PLAN` in the invocation context. The external review skill owns its round limit, fix waves and escalation. It reads this plan's ledger itself, from `.superpowers/sdd/<plan basename without .md>/progress.md`, and sends the reviewer every `Minor (deferred)`, `Ruling` and `parked` line — so leave those lines in the ledger rather than summarising them into the invocation.
++3. `review` hands off to `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin) itself in branch scope and full mode. On BLOCK, report-only mode, a red suite or any other exit without hand-off, stop. Preserve the ledger and report the reason. Never start finishing yourself.
  
-+There is no second fix wave here; residual findings surface to your human
-+partner when finishing-a-development-branch presents the options.
-+
  ## Finish
  
- Before you delete anything, collect every ledger line containing `Ruling:` —
-@@ -479,90 +398,31 @@
+@@ -479,90 +395,31 @@
  whatever you got wrong. A ruling that dies with the workspace was a decision
  made in secret.
  
@@ -449,7 +445,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 +plans.
  
 -Use superpowers:finishing-a-development-branch.
-+`review` invokes `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin) itself; invoke it here only if `review` stopped without handing off.
++`review` invokes `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin) itself. Never bypass its stop.
  
  ## Common Rationalizations
  
@@ -536,8 +532,8 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -Done! Using superpowers:finishing-a-development-branch.
 -```
 diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subagent-driven-development/implementer-prompt.md
---- vendor/subagent-driven-development/implementer-prompt.md	2026-12-03 14:13:06
-+++ skills/subagent-driven-development/implementer-prompt.md	2026-12-03 14:16:35
+--- vendor/subagent-driven-development/implementer-prompt.md	2026-12-17 14:33:40
++++ skills/subagent-driven-development/implementer-prompt.md	2026-12-17 14:33:40
 @@ -2,18 +2,22 @@
  
  Use this template when dispatching an implementer subagent.
@@ -640,8 +636,8 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      - The report file path
  
 diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent-driven-development/re-review-prompt.md
---- vendor/subagent-driven-development/re-review-prompt.md	2026-12-03 14:13:06
-+++ skills/subagent-driven-development/re-review-prompt.md	2026-12-03 14:16:35
+--- vendor/subagent-driven-development/re-review-prompt.md	2026-12-17 14:33:40
++++ skills/subagent-driven-development/re-review-prompt.md	2026-12-17 14:33:40
 @@ -7,35 +7,37 @@
  **Purpose:** Verify each finding from the previous review was addressed, and
  that the fix itself broke nothing.
@@ -725,8 +721,8 @@ diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent
  - `[HEAD_SHA]` — current commit
  - `[DIFF_FILE]` — the path `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` printed
 diff -ruN vendor/subagent-driven-development/scripts/review-package skills/subagent-driven-development/scripts/review-package
---- vendor/subagent-driven-development/scripts/review-package	2026-12-03 14:13:06
-+++ skills/subagent-driven-development/scripts/review-package	2026-12-03 14:13:06
+--- vendor/subagent-driven-development/scripts/review-package	2026-12-17 14:33:40
++++ skills/subagent-driven-development/scripts/review-package	2026-12-17 14:33:40
 @@ -1,17 +1,33 @@
  #!/usr/bin/env bash
 -# Generate a review package: commit list, stat summary, and the net
@@ -859,8 +855,8 @@ diff -ruN vendor/subagent-driven-development/scripts/review-package skills/subag
 +fi
 +echo "wrote ${out}: ${n} commit(s), $(wc -c < "$out" | tr -d ' ') bytes${kind}"
 diff -ruN vendor/subagent-driven-development/scripts/sdd-workspace skills/subagent-driven-development/scripts/sdd-workspace
---- vendor/subagent-driven-development/scripts/sdd-workspace	2026-12-03 14:13:06
-+++ skills/subagent-driven-development/scripts/sdd-workspace	2026-12-03 14:13:06
+--- vendor/subagent-driven-development/scripts/sdd-workspace	2026-12-17 14:33:40
++++ skills/subagent-driven-development/scripts/sdd-workspace	2026-12-17 14:33:40
 @@ -27,11 +27,21 @@
  # Single source of truth for the workspace location, so task-brief and
  # review-package cannot drift to different directories.
@@ -914,8 +910,8 @@ diff -ruN vendor/subagent-driven-development/scripts/sdd-workspace skills/subage
  # True when the workspace at $1 is (or becomes) this plan's: an existing
  # marker must name this plan; a missing marker means a new workspace or a
 diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-driven-development/scripts/task-brief
---- vendor/subagent-driven-development/scripts/task-brief	2026-12-03 14:13:06
-+++ skills/subagent-driven-development/scripts/task-brief	2026-12-03 14:13:06
+--- vendor/subagent-driven-development/scripts/task-brief	2026-12-17 14:33:40
++++ skills/subagent-driven-development/scripts/task-brief	2026-12-17 14:33:40
 @@ -1,14 +1,23 @@
  #!/usr/bin/env bash
 -# Extract one task's full text from an implementation plan into a file the
@@ -1030,8 +1026,8 @@ diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-
 +
 +echo "wrote ${out}: pointer brief, $(wc -c < "$out" | tr -d ' ') bytes (task text ${size} bytes in ${plan} lines ${first}-${last})"
 diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/subagent-driven-development/task-reviewer-prompt.md
---- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-12-03 14:13:06
-+++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-03 14:13:06
+--- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-12-17 14:33:40
++++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-17 14:33:40
 @@ -7,11 +7,11 @@
  **Purpose:** Verify one task's implementation matches its requirements (nothing
  more, nothing less) and is well-built (clean, tested, maintainable)
@@ -1122,7 +1118,7 @@ diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/suba
  - `[GLOBAL_CONSTRAINTS]` — the binding requirements copied verbatim from
 diff -ruN vendor/subagent-driven-development/workflow-examples.md skills/subagent-driven-development/workflow-examples.md
 --- vendor/subagent-driven-development/workflow-examples.md	1970-01-01 03:00:00
-+++ skills/subagent-driven-development/workflow-examples.md	2026-12-03 14:16:35
++++ skills/subagent-driven-development/workflow-examples.md	2026-12-17 14:33:40
 @@ -0,0 +1,149 @@
 +# SDD illustrations
 +

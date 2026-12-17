@@ -98,7 +98,7 @@ Rounds 1 and 2 allow one fix wave each. Round 3 allows only triage and
 recording decisions. Use the first applicable state after any allowed fixes.
 
 - **open** — any blocker remains, including a partial or impossible fix,
-  an unverified earlier fix omitted by the reviewer, or a new blocker in
+  a deferred finding, an earlier fix the reviewer did not verify, or a new blocker in
   round 3. This takes precedence over other fixes.
 - **fixed** — this wave corrected at least one confirmed blocker and none
   remain open. A decision log or unrelated change does not count.
@@ -110,7 +110,8 @@ recording decisions. Use the first applicable state after any allowed fixes.
 | fixed | REPEAT | REPEAT | BLOCK |
 | open | BLOCK | BLOCK | BLOCK |
 
-REPEAT checks the revised artifact in the next round. Never launch round 4.
+REPEAT checks the revised artifact in the next round. If that check cannot
+run, BLOCK and escalate the unverified fix. Never launch round 4.
 FINISH returns to the skill's normal approval and hand-off rules. Preserve
 all stricter approval, report-only and test gates. BLOCK closes the session
 and stops automatic progression. Give the coordinator or owner each open

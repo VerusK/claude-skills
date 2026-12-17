@@ -17,7 +17,7 @@ argument-hint: "[all | <path|glob>... | <base>] — default: branch diff vs main
 - `BASE`: branch scope only — the commit argument if one was given, else `$(git merge-base main HEAD)`. Always validated with `git rev-parse --verify "$BASE^{commit}"`; if the block below prints `BASE invalid`, stop and ask the user for a base. Unused in path and codebase scope.
 - `BRANCH`: `git branch --show-current`.
 - `REPORT`: `docs/reviews/<BRANCH with / replaced by ->-<YYYY-MM-DD>.md`; path scope appends a slug of the first path (`...-<slug>.md`), codebase scope appends `-all`. If that file already exists, append `-2`, `-3`, … before `.md` — same-day reruns and all rounds get their own file, and `reviewer.sh` deletes its `--output` at startup, so an existing report must never be reused as the output path. Always repo-relative; `reviewer.sh` exits 1 on an absolute path. It is relative to the repo `reviewer.sh` works in, so run from the repo under review, or pass `--repo <that repo>` to `reviewer.sh`. Create `docs/reviews/` if it does not exist.
-- `PLAN`, `SPEC`: the plan and the spec path from its header. Branch scope: the plan the user named, else the newest file in `docs/plans/`. Path and codebase scope: only a plan the user named, otherwise `none` — a set of files or a whole codebase is not the output of the newest plan, so never guess one. Either may be absent — send `none` rather than inventing a path.
+- `PLAN`, `SPEC`: the plan and the spec path from its header. Branch scope: the plan the user named or SDD’s `PLAN_FILE`, else the newest plan in `docs/plans/` (exclude reports and archives containing `.review.md`). Path and codebase scope: only a plan the user named, otherwise `none` — a set of files or a whole codebase is not the output of the newest plan, so never guess one. Either may be absent — send `none` rather than inventing a path.
 - `LEDGER`: `.superpowers/sdd/<PLAN basename without .md>/progress.md`, when `PLAN` is a path and that file exists; otherwise `none`. This is the ledger `subagent-driven-development` keeps while it works through the plan.
 - `Ledger lines:` the lines of `LEDGER` containing `minor (deferred)` (as subagent-driven-development writes it), `Ruling` or `parked`, matched case-insensitively — the findings the implementation loop deferred or ruled on, which this review is the last chance to catch. `none` when `LEDGER` is `none` or no line matches. Collect them with:
 
@@ -247,6 +247,8 @@ bash "$SKILLS_REPO/scripts/reviewer.sh" --close-session "$SESSION"
 ```
 
 Report to the user: scope reviewed, rounds run, reviewer path used, findings fixed/rejected/asked, path of every report written, suite status, and **Not verified and why** — the last report's section of that name, plus anything this session did not check (a suite not run, a reviewer path that fell back, a fix wave not re-reviewed). Include any round-3 decisions.
+
+Before any hand-off, check all rounds. A confirmed P0/P1 at confidence 7+ deferred or left in place means BLOCK. A blocker fix made after the last review or never verified by a subsequent reviewer also means BLOCK. Neither a green suite nor approval alone counts as verification.
 
 On BLOCK, escalate with the evidence required by section 5 and stop before any hand-off. Only FINISH continues below.
 

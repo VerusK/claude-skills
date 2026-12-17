@@ -248,3 +248,41 @@ test("review report template has exactly one Not verified and why heading, befor
   assert.ok(rev.indexOf("## Not verified and why") < rev.indexOf("<!-- end of review -->"));
   assert.match(readFileSync(path.join(root, "review/SKILL.md"), "utf8"), NOT_VERIFIED);
 });
+
+test("SDD preserves review stops and supplies the actual plan", () => {
+  const sdd = readFileSync(path.join(root, "subagent-driven-development/SKILL.md"), "utf8").split("## Final Review")[1];
+  assert.match(sdd, /pass `PLAN_FILE` as `PLAN`/);
+  assert.match(sdd, /BLOCK, report-only mode, a red suite.*stop/);
+  assert.doesNotMatch(sdd, /invoke it (yourself|here) only|no second fix wave|exactly one re-review/i);
+  assert.match(readFileSync(path.join(root, "review/SKILL.md"), "utf8"), /PLAN_FILE.*exclude.*\.review\.md/);
+  assert.match(readFileSync(path.join(root, "../README.md"), "utf8"), /An SDD task gets at most one review and one re-review/);
+});
+
+test("three rounds of spec and plan reports leave only unrelated dirt", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "review-handoff-"));
+  const run = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
+  try {
+    run("init", "-q");
+    run("config", "user.name", "Reviewer");
+    run("config", "user.email", "test@example.com");
+    for (const kind of ["spec", "plan"]) {
+      const skill = readFileSync(path.join(root, kind + "-review/SKILL.md"), "utf8");
+      const command = skill.match(/^git add -- "\$REPORT".*/m)?.[0];
+      assert.ok(command);
+      const report = "docs/" + kind + "s/example.review.md";
+      execFileSync("bash", ["-ec", `
+        REPORT="$1"
+        mkdir -p "$(dirname "$REPORT")"
+        ARCHIVES=("$REPORT.round1.md" "$REPORT.round2.md")
+        touch "$REPORT" "\${ARCHIVES[@]}"
+        ${command}
+      `, "bash", report], { cwd: dir });
+      assert.equal(run("status", "--porcelain"), "");
+    }
+    assert.equal(run("ls-files").trim().split("\n").length, 6);
+    execFileSync("touch", ["other"], { cwd: dir });
+    assert.equal(run("status", "--porcelain"), "?? other\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

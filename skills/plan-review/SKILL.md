@@ -10,8 +10,9 @@ argument-hint: "<path to plan .md>"
 
 ## 0. Inputs
 
-- `PLAN`: the argument, or the newest file in `docs/plans/`. Stop with a message if none.
+- `PLAN`: the argument, or the newest plan in `docs/plans/` (exclude reports and archives containing `.review.md`). Stop with a message if none.
 - `REPORT`: `<directory of PLAN>/<plan basename without .md>.review.md` — beside the plan, always repo-relative; `reviewer.sh` rejects an absolute path. It is relative to the repo `reviewer.sh` works in, so run from the repo containing `PLAN`, or pass `--repo <that repo>` to `reviewer.sh`.
+- Save the canonical unsuffixed path as ROUND1_REPORT for the session key. Before the first launch, protect existing reports. If REPORT exists, use a fresh path by appending `-2`, `-3`, … to the complete filename until unused. Keep this path stable through the review. Track only this run’s archive paths in `ARCHIVES`, initially empty.
 - `ROUND`: 1.
 - Locate the repo and the judge protocol: read `judge.md` from the `kickoff` skill directory (same repo, `skills/kickoff/judge.md`; locate the repo with the snippet in that file, replacing `kickoff` with `plan-review`). Every fenced block below is one shell call: fill `SKILL_DIR` from this loaded skill's absolute base directory and run the locator in each call that uses `$SKILLS_REPO`. Read [the runtime adapter](../../references/runtime.md) for Codex command sessions and delegation.
 
@@ -42,7 +43,7 @@ SKILLS_REPO="$(cd -P "$SKILL_DIR/../.." 2>/dev/null && pwd -P)"
 PROMPT="<the temp prompt file from section 1>"
 REPORT="<REPORT, repo-relative>"
 ROUND="<1, 2 or 3>"
-ROUND1_REPORT="<the round-1 REPORT; unchanged across all rounds>"
+ROUND1_REPORT="<canonical unsuffixed report path; unchanged across all rounds>"
 SESSION="$(git rev-parse --show-toplevel)/.context/plan-review-$(basename "$ROUND1_REPORT" .md)-session"
 echo "SESSION=$SESSION"
 # Round 1 starts fresh: close an orphan left by an interrupted earlier review of this plan.
@@ -74,7 +75,7 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (what the plan delivers, one sentence), `decisions` (findings already triaged in this round), `facts` (the plan's Goal and Architecture lines, the spec's relevant constraint, the finding verbatim, and the relevant plan excerpt), `constraints` (the user's rules and the plan's hard limits), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → record your `recommended` option without asking; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → take your `recommended` option without asking and record it for section 4; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
 
 Findings in the Appendix are not acted on; leave them in the report.
 
@@ -113,7 +114,15 @@ bash "$SKILLS_REPO/scripts/reviewer.sh" --close-session "$SESSION"
 
 Report to the user: rounds run, reviewer path used, findings accepted/rejected/asked, paths of all reports including archives. Include any round-3 decisions.
 
+Before any hand-off, check all rounds. A confirmed P0/P1 at confidence 7+ deferred or left in place means BLOCK. A blocker fix made after the last review or never verified by a subsequent reviewer also means BLOCK. Neither a green suite nor approval alone counts as verification.
+
 On BLOCK, escalate with the evidence required by section 5 and stop before any hand-off. Only FINISH continues below.
+
+On FINISH, keep generated reports out of the next skill’s dirty-tree check. Commit only this run’s reports separately from document edits. In one Bash call set REPORT to the final path and ARCHIVES to a Bash array of actual copies (empty `ARCHIVES=()` for round 1). Stop on failure or unexpected changes to these files. Never stage unrelated files.
+
+```bash
+git add -- "$REPORT" "${ARCHIVES[@]}" && git commit -m "docs(review): save $(basename "$REPORT")" -- "$REPORT" "${ARCHIVES[@]}"
+```
 
 Then show the plan's key architecture decisions — the user does not read the whole plan, so this block is what they see of it:
 
