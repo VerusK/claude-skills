@@ -81,6 +81,9 @@ for (const name of ["spec-review", "plan-review", "review"]) {
     const loop = section(body, "## 5.", "## 6.");
     assert.match(loop, /runtime\.md#external-review-rounds/);
     assert.match(loop, /same SESSION/);
+    if (name !== "review") {
+      assert.match(loop, /copy or verification fails before round 2 or 3.*preserve REPORT.*section 6 with BLOCK.*pending blocker/);
+    }
     assert.match(loop, name === "review" ? /fresh `REPORT`.*suffix loop/ : /<REPORT>\.round1\.md.*<REPORT>\.round2\.md/);
     const handoff = section(body, "## 6.", "## Rules");
     assert.match(handoff, /deferred or left in place.*BLOCK/);
@@ -111,6 +114,10 @@ test("external review transitions exit early, verify twice at most and block unr
   assert.deepEqual(run("fixed", "open"), [2, "BLOCK"]);
   assert.match(policy, /confirmed P0\/P1 at confidence 7\+/);
   assert.match(policy, /P2\/P3 alone never/);
+  assert.match(policy, /a deferred confirmed blocker/);
+  assert.match(policy, /deferred P3 alone is `none`.*fixed P1 plus a deferred P3 is `fixed`/);
+  assert.equal(actions.none[0], "FINISH");
+  assert.equal(actions.fixed[1], "REPEAT");
   assert.match(policy, /coordinator or owner/);
 });
 

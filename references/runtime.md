@@ -93,12 +93,14 @@ Include BLOCKS MERGE ledger entries as P1. Check the evidence against the
 current artifact. Record why a false positive was dismissed. A decision to
 leave a real problem in place does not dismiss it. P2/P3 alone never
 trigger another round. Record deferred items separately.
+A deferred P3 alone is `none`. A fixed P1 plus a deferred P3 is `fixed`
+when no other blocker remains.
 
 Rounds 1 and 2 allow one fix wave each. Round 3 allows only triage and
 recording decisions. Use the first applicable state after any allowed fixes.
 
 - **open** — any blocker remains, including a partial or impossible fix,
-  a deferred finding, an earlier fix the reviewer did not verify, or a new blocker in
+  a deferred confirmed blocker, an earlier fix the reviewer did not verify, or a new blocker in
   round 3. This takes precedence over other fixes.
 - **fixed** — this wave corrected at least one confirmed blocker and none
   remain open. A decision log or unrelated change does not count.

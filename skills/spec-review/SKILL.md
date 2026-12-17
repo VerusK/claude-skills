@@ -114,7 +114,7 @@ Commit only the spec, so unrelated work in the checkout stays out and an untrack
 
 Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status.
 
-Before each relaunch, copy the current report to `<REPORT>.round1.md` after round 1 or `<REPORT>.round2.md` after round 2. Verify the copy before the launcher deletes REPORT. Preserve any pre-existing archives with unique suffixes and track their actual paths. On copy failure close the session and stop.
+Before each relaunch, copy the current report to `<REPORT>.round1.md` after round 1 or `<REPORT>.round2.md` after round 2. Verify the copy before the launcher deletes REPORT. Preserve any pre-existing archives with unique suffixes and track their actual paths. If the copy or verification fails before round 2 or 3, preserve REPORT and go directly to section 6 with BLOCK. Include the failed operation and any pending blocker in the escalation.
 
 On REPEAT, archive as above, increment `ROUND` and repeat sections 1–5 with the same SESSION and updated inputs.
 
