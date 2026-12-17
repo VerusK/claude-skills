@@ -22,6 +22,23 @@ When given a Previous report, verify each fix and check for regressions across t
 
 **Correctness:** logic errors, wrong conditionals, unhandled error paths, resource leaks, race conditions, missing wiring (routes, registrations, configs, migrations).
 
+**Business behavior:** Where relevant, check the supplied rules against their
+sources. Even without kickoff, plan or spec, look for evidence in local
+contracts, docs, tests and callers. Distinguish observed behavior from intent.
+Leave unsupported expectations under "Not verified and why".
+
+Statically trace the affected path from a reachable input through guards,
+state writes and reads to the final consumer, including indirect UI and API
+consumers. Follow references beyond the diff as needed for context. Vary role,
+ownership or visibility, funding source, status, partial payment or a retry
+where they can change the outcome. For monetary paths, use distinct values
+for available balance, face value, limits and fees to expose substitutions.
+
+Compare the same scenario at BASE and in the reviewed version to distinguish
+regressions from pre-existing defects. With no BASE, assess current behavior
+without claiming a regression. Try to disprove each suspected defect by checking
+upstream guards, downstream corrections and contrary tests. Drop refuted claims.
+
 **Code quality:** separation of concerns, error handling, type safety, DRY without premature abstraction, edge cases.
 
 **Design:** types or structures that let an invalid state be written; outside input validated deep inside instead of parsed once at the boundary, or re-checked after it was; business logic tangled with I/O instead of kept in pure functions; operations that leave a different state when run twice or rerun after a crash halfway; shared mutable state with more than one writer; a new requirement bolted onto a design it does not fit; complexity the change made unnecessary but left in place.
@@ -45,6 +62,11 @@ Every finding carries a confidence score (1–10):
 Finding format, one per line, most severe first:
 
 `[P0|P1|P2|P3] (confidence: N/10) file:line — what is wrong — how to fix`
+
+For the curator, put a concrete reachable scenario (actor, starting state and
+action), observable expected result with source, and actual outcome traced in
+code inside "what is wrong" on the same line for business defects. Identify
+static predictions as such and include the base comparison when available.
 
 P0 = the code cannot ship as written. P1 = will cause a real bug or rework. P2 = should fix before merge. P3 = nice to have.
 

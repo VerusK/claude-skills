@@ -15,7 +15,8 @@ open-ended ones reach the user.
 **Announce at start:** "Using kickoff to scope this task."
 
 An approved design from earlier in this conversation is already approval.
-For bounded work, use it and proceed to `test-driven-development`
+For bounded work, use it, capture applicable business rules as in section 2,
+and proceed to `test-driven-development`
 (`verus-skills:test-driven-development` when installed as a plugin) without
 repeating the interview. Honor the user's authorized scope throughout.
 
@@ -41,6 +42,17 @@ Before asking anything, read: repo layout, docs, recent commits, existing specs 
 `docs/specs/`. Any question that a file or command can answer is never asked;
 dispatch an explorer subagent for broad lookups — Claude Code: `subagent_type` = `verus-explorer` (`verus-skills:verus-explorer` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool. Keep asking
 the rest of the frontier meanwhile.
+
+When work affects business behavior, briefly record each relevant rule in the
+bounded chat design or the architectural spec's Design section. Cite the source
+(owner decision, ticket, contract or test), then give the condition, action
+and observable result. Separate current behavior from intent. Flag gaps or
+conflicts and never invent requirements.
+
+Vary only what matters to the outcome. How does it change with role, ownership
+or visibility, funding source, status, partial payment or a retry? Include
+indirect UI and API consumers. Where amounts matter, pick values that expose
+differences between available balance, face value, limits and fees.
 
 ## 2b. Is it worth doing? (architectural, and bounded work bigger than about a day)
 
