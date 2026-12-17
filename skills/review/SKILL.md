@@ -115,6 +115,7 @@ Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 
 1. The full text of `reviewer.md` from this skill's directory, verbatim.
 2. A 3–6 line summary, under a scope-appropriate header. Branch scope: `WHAT WAS IMPLEMENTED:`, written from the plan and `git log --oneline BASE..HEAD`. Path and codebase scope: `WHAT IS UNDER REVIEW:`, describing what the files under review are and what they are for — nothing was necessarily "implemented", so do not claim it was.
+   Include relevant business rules and their sources from the task or kickoff chat when available, especially for bounded work without a spec. Preserve uncertainties. Use only a short summary, without private examples or a QA corpus. Omit this context when absent.
 3. The scope block, one value per line, so the reviewer knows what it is looking at:
 
    ```
