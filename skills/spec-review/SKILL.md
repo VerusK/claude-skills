@@ -1,6 +1,6 @@
 ---
 name: spec-review
-description: External review of a design spec before the user approves it. Launches Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent), routes confidence-7+ findings through the TypeSafe judge (findings against the user's own decisions go to the user), revises the spec, runs at most one re-review round, then hands off to writing-plans on its own when the last review round is clear of P0/P1 findings, and asks the user to approve the spec only when it is not. Use after kickoff writes a spec, or when asked to "review the spec".
+description: External review of a design spec before the user approves it. Launches Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent), routes confidence-7+ findings through the TypeSafe judge (findings against the user's own decisions go to the user), revises the spec, allows up to three rounds and blocks automatic hand-off on unresolved confirmed P0/P1, then hands off to writing-plans on its own when the last review round is clear of P0/P1 findings, and asks the user to approve the spec only when it is not. Use after kickoff writes a spec, or when asked to "review the spec".
 argument-hint: "<path to spec .md>"
 ---
 
@@ -36,8 +36,8 @@ Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 1. The full text of `reviewer.md` from this skill's directory.
 2. `THE SPEC:` followed by the spec file verbatim inside a fence longer than any backtick run in the spec — use seven backticks unless the spec contains a run of seven or more, then go longer still.
 3. `Referenced source files:` followed by the repo-relative paths mentioned in the spec that are real files: grep the spec for path-like tokens containing `/`, keep those that pass `test -f`, drop anything under `node_modules/` (repo-local `agents/`, `.claude/` and `.codex/` files stay: the reviewer reads them as data), deduplicate and sort, and keep at most 40 entries.
-4. On round 2 only: `Previous report:` followed by the previous report verbatim (from `<REPORT>.round1.md`), then `Review the whole revised spec: report every finding from the previous report that is still present, mark fixed ones as resolved, and report new findings the spec changes introduced.`
-5. `Write the report to <REPORT>` on its own line — the last line of the file, in round 1 and round 2 alike. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
+4. On rounds 2 and 3: `Previous report:` followed by the previous report verbatim (from the immediately preceding archive in section 5), then `Review the whole revised spec: report every finding from the previous report that is still present, mark fixed ones as resolved, and report new findings the spec changes introduced.`
+5. `Write the report to <REPORT>` on its own line — the last line of the file, in every round. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
 
 Say nothing about models or reasoning effort in the prompt — the launcher pins those.
 
@@ -55,8 +55,8 @@ SKILLS_REPO="$(cd -P "$SKILL_DIR/../.." 2>/dev/null && pwd -P)"
 
 PROMPT="<the temp prompt file from section 1>"
 REPORT="<REPORT, repo-relative>"
-ROUND="<1 or 2>"
-ROUND1_REPORT="<the round-1 REPORT; in round 2 the same value as in round 1>"
+ROUND="<1, 2 or 3>"
+ROUND1_REPORT="<the round-1 REPORT; unchanged across all rounds>"
 SESSION="$(git rev-parse --show-toplevel)/.context/spec-review-$(basename "$ROUND1_REPORT" .md)-session"
 echo "SESSION=$SESSION"
 # Round 1 starts fresh: close an orphan left by an interrupted earlier review of this spec.
@@ -90,11 +90,13 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (the spec's Goal, one sentence), `decisions` (the spec's recorded decisions the finding touches, and findings already triaged in this round), `facts` (the finding verbatim, the relevant spec excerpt, and the repository fact it rests on with file path and short excerpt), `constraints` (the user's rules and the spec's Non-goals), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → apply the decision; unaccepted → take your `recommended` option without asking and apply it the same way; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → record your `recommended` option without asking; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
 
 Findings in the Appendix are not acted on; leave them in the report.
 
 ## 4. Revise the spec
+
+Round 3 is triage only. Skip the fixes below, record decisions and deferred actions in the summary, then go to section 5. In rounds 1 and 2 apply at most one wave per round.
 
 If the report has no confidence-7+ finding (`None` under `## Findings (confidence 7+)`), skip this section: append nothing and commit nothing; the section-6 summary says the report was CLEAR.
 
@@ -107,11 +109,13 @@ Otherwise apply to `SPEC` directly (edit the affected sections) the chosen actio
 
 Commit only the spec, so unrelated work in the checkout stays out and an untracked spec is included: `git add -- "$SPEC" && git commit -m "docs(spec): apply spec-review round N" -- "$SPEC"`.
 
-## 5. Second round
+## 5. Decide the next step
 
-Skip round 2 if the round-1 report has no P0/P1 at confidence 7+. Otherwise, if `ROUND` is 1 and at least one finding changed the spec: copy the round-1 report to `<REPORT>.round1.md` first (`reviewer.sh` deletes `REPORT` at startup, so the only copy would be lost), then set `ROUND` to 2, rebuild the prompt (section 1, reading the previous report from `<REPORT>.round1.md`), relaunch (section 2; pass the same SESSION as round 1 — in Orca that reuses round 1's terminal, so the reviewer sees its own earlier context), triage and revise again.
+Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status.
 
-Stop after round 2.
+Before each relaunch, copy the current report to `<REPORT>.round1.md` after round 1 or `<REPORT>.round2.md` after round 2. Verify the copy before the launcher deletes REPORT. Preserve any pre-existing archives with unique suffixes and track their actual paths. On copy failure close the session and stop.
+
+On REPEAT, archive as above, increment `ROUND` and repeat sections 1–5 with the same SESSION and updated inputs.
 
 ## 6. Hand off
 
@@ -125,17 +129,19 @@ SESSION="<the SESSION printed by section 2>"
 bash "$SKILLS_REPO/scripts/reviewer.sh" --close-session "$SESSION"
 ```
 
-Report to the user: rounds run, reviewer path used, findings accepted/left/asked, path of the final report, and — when round 2 ran — the path of the kept round-1 report (`<REPORT>.round1.md`).
+Report to the user: rounds run, reviewer path used, findings accepted/left/asked, paths of all reports including archives. Include any round-3 decisions.
 
-Then decide whether the spec is **clear**: the last round run (round 1 when round 2 was skipped, otherwise round 2) has no P0/P1 at confidence 7+, and its report came from Codex (`reviewer: orca` / `reviewer: codex-exec`) or the fallback reviewer agent — not from the in-session review on a host with no subagent tool.
+On BLOCK, escalate with the evidence required by section 5 and stop before any hand-off. Only FINISH continues below.
+
+Then decide whether the spec is **clear**: the last round run has no P0/P1 at confidence 7+, and its report came from Codex (`reviewer: orca` / `reviewer: codex-exec`) or the fallback reviewer agent — not from the in-session review on a host with no subagent tool.
 
 **Clear:** do not wait for approval. The user answered the interview and the reviewer found nothing blocking; the spec needs no second read. Say: "Spec reviewed and clear: `<SPEC>`. Moving on to the plan with `writing-plans` — write here at any time to stop or change the spec." and invoke `writing-plans` (`verus-skills:writing-plans` when installed as a plugin) with the spec path right away. Invoke nothing else.
 
-**Not clear:** name why (the P0/P1 findings of the last round that no reviewer has seen fixed, or the in-session review), then say: "Spec written and reviewed: `<SPEC>`. Review it; when approved I will write the plan with `writing-plans`." Wait for the user's explicit approval. If they ask for changes instead, apply them to the spec and commit only the spec (`git add -- "$SPEC" && git commit -m "docs(spec): apply user changes after spec-review" -- "$SPEC"`). Then, if the changes touch Goal, Non-goals, Design or Decisions and round 2 has not run, run round 2 on the edited spec: copy the round-1 report to `<REPORT>.round1.md`, set `ROUND` to 2, go through sections 1–4 again (section 2 with the same SESSION value — the session was closed, so the launcher opens a fresh terminal), close the session again, and come back to this paragraph. Otherwise ask for approval again, naming the edits no reviewer saw. On approval invoke `writing-plans` (`verus-skills:writing-plans` when installed as a plugin) with the spec path. Invoke nothing else.
+**Not clear:** name why (the P0/P1 findings of the last round that no reviewer has seen fixed, or the in-session review), then say: "Spec written and reviewed: `<SPEC>`. Review it; when approved I will write the plan with `writing-plans`." Wait for the user's explicit approval. If they ask for changes instead, apply them to the spec and commit only the spec (`git add -- "$SPEC" && git commit -m "docs(spec): apply user changes after spec-review" -- "$SPEC"`). Then, if the changes touch Goal, Non-goals, Design or Decisions and ROUND < 3, run the next round on the edited spec using section 5’s archive and REPEAT steps with the same SESSION value (the closed terminal reopens). Return to this approval step after closing the session unless BLOCK stops the review. Explicit approval remains required even if the new report is clear. Otherwise ask for approval again, naming the edits no reviewer saw. On approval invoke `writing-plans` (`verus-skills:writing-plans` when installed as a plugin) with the spec path. Invoke nothing else.
 
 ## Rules
 
 - Never start implementation from this skill, and never write the plan from it: the plan is `writing-plans`' job, invoked only once the spec is clear or the user has approved it.
 - Never edit `REPORT`; it is the reviewer's artifact. Decisions go into the spec.
-- One re-review round maximum. Residual P2/P3 go to the spec's `Spec review decisions (round N)` section as "deferred".
-- Whenever this skill stops — hand-off, a stop after round 1 or 2, a failed launch, a user who does not approve — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.
+- Three rounds maximum. In rounds 1 and 2, residual P2/P3 go to the spec's `Spec review decisions (round N)` section as "deferred".
+- Whenever this skill stops — hand-off, a stop after any round, a failed launch, a user who does not approve — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.

@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: External engineering review of an implementation plan before any code is written. Launches Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent), routes confidence-7+ findings through the TypeSafe judge, revises the plan, runs exactly one re-review round, then shows the user the plan's key architecture decisions and goes on to execution without stopping. Use after writing-plans, when asked to "review the plan", or before subagent-driven-development.
+description: External engineering review of an implementation plan before any code is written. Launches Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent), routes confidence-7+ findings through the TypeSafe judge, revises the plan, allows up to three rounds and blocks automatic hand-off on unresolved confirmed P0/P1, then shows the user the plan's key architecture decisions and goes on to execution without stopping. Use after writing-plans, when asked to "review the plan", or before subagent-driven-development.
 argument-hint: "<path to plan .md>"
 ---
 
@@ -22,8 +22,8 @@ Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 1. The full text of `reviewer.md` from this skill's directory.
 2. `THE PLAN:` followed by the plan file verbatim inside a fence longer than any backtick run in the plan — use seven backticks unless the plan contains a run of seven or more, then go longer still.
 3. `Referenced source files:` followed by the repo-relative paths mentioned in the plan that are real files: grep the plan for path-like tokens containing `/`, keep those that pass `test -f`, drop anything under `node_modules/` (repo-local `agents/`, `.claude/` and `.codex/` files stay as data), deduplicate and sort, and keep at most 40 entries.
-4. On round 2 only: `Previous report:` followed by the previous report verbatim (from `<REPORT>.round1.md`), then `Only report findings that are still present after the plan changes; mark fixed ones as resolved.`
-5. `Write the report to <REPORT>` on its own line — the last line of the file, in round 1 and round 2 alike. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
+4. On rounds 2 and 3: `Previous report:` followed by the previous report verbatim (from the immediately preceding archive in section 5), then `Review the full revised scope, verify fixes, mark resolved findings separately and report new regressions.`
+5. `Write the report to <REPORT>` on its own line — the last line of the file, in every round. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
 
 Say nothing about models or reasoning effort in the prompt — the launcher pins those.
 
@@ -41,8 +41,8 @@ SKILLS_REPO="$(cd -P "$SKILL_DIR/../.." 2>/dev/null && pwd -P)"
 
 PROMPT="<the temp prompt file from section 1>"
 REPORT="<REPORT, repo-relative>"
-ROUND="<1 or 2>"
-ROUND1_REPORT="<the round-1 REPORT; in round 2 the same value as in round 1>"
+ROUND="<1, 2 or 3>"
+ROUND1_REPORT="<the round-1 REPORT; unchanged across all rounds>"
 SESSION="$(git rev-parse --show-toplevel)/.context/plan-review-$(basename "$ROUND1_REPORT" .md)-session"
 echo "SESSION=$SESSION"
 # Round 1 starts fresh: close an orphan left by an interrupted earlier review of this plan.
@@ -74,11 +74,13 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (what the plan delivers, one sentence), `decisions` (findings already triaged in this round), `facts` (the plan's Goal and Architecture lines, the spec's relevant constraint, the finding verbatim, and the relevant plan excerpt), `constraints` (the user's rules and the plan's hard limits), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → apply the decision; unaccepted → take your `recommended` option without asking and apply it the same way; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → record your `recommended` option without asking; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
 
 Findings in the Appendix are not acted on; leave them in the report.
 
 ## 4. Revise the plan
+
+Round 3 is triage only. Skip the fixes below, record decisions and deferred actions in the summary, then go to section 5. In rounds 1 and 2 apply at most one wave per round.
 
 Apply to `PLAN` directly (edit tasks, add tests, add steps) the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, and every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the plan. Append to the plan a section:
 
@@ -87,13 +89,15 @@ Apply to `PLAN` directly (edit tasks, add tests, add steps) the chosen action of
 <one decision block per judged finding, one "accepted without the judge: …" line per finding decided without it, and a "Left as is: <finding> — <argument>" line for each finding the judge or the user chose to leave>
 ```
 
-Commit: `git commit -am "docs(plan): apply plan-review round N"`.
+Commit only the plan: `git add -- "$PLAN" && git commit -m "docs(plan): apply plan-review round N" -- "$PLAN"`.
 
-## 5. Second round
+## 5. Decide the next step
 
-Skip round 2 if the round-1 report has no P0/P1 at confidence 7+. Otherwise, if `ROUND` is 1 and at least one finding changed the plan: copy the round-1 report to `<REPORT>.round1.md` first (`reviewer.sh` deletes `REPORT` at startup, so the only copy would be lost), then set `ROUND` to 2, rebuild the prompt (section 1, reading the previous report from `<REPORT>.round1.md`), relaunch (section 2; pass the same SESSION as round 1 — in Orca that reuses round 1's terminal, so the reviewer sees its own earlier context), triage and revise again.
+Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status.
 
-Stop after round 2.
+Before each relaunch, copy the current report to `<REPORT>.round1.md` after round 1 or `<REPORT>.round2.md` after round 2. Verify the copy before the launcher deletes REPORT. Preserve any pre-existing archives with unique suffixes and track their actual paths. On copy failure close the session and stop.
+
+On REPEAT, archive as above, increment `ROUND` and repeat sections 1–5 with the same SESSION and updated inputs.
 
 ## 6. Hand off
 
@@ -107,7 +111,11 @@ SESSION="<the SESSION printed by section 2>"
 bash "$SKILLS_REPO/scripts/reviewer.sh" --close-session "$SESSION"
 ```
 
-Report to the user: rounds run, reviewer path used, findings accepted/rejected/asked, path of the final report, and — when round 2 ran — the path of the kept round-1 report (`<REPORT>.round1.md`). Then show the plan's key architecture decisions — the user does not read the whole plan, so this block is what they see of it:
+Report to the user: rounds run, reviewer path used, findings accepted/rejected/asked, paths of all reports including archives. Include any round-3 decisions.
+
+On BLOCK, escalate with the evidence required by section 5 and stop before any hand-off. Only FINISH continues below.
+
+Then show the plan's key architecture decisions — the user does not read the whole plan, so this block is what they see of it:
 
 ```
 Key architecture decisions (<PLAN>):
@@ -122,5 +130,5 @@ Do not wait for a reply: this is information, not a gate. Say: "Plan review done
 
 - Never start implementation from this skill.
 - Never edit `REPORT`; it is the reviewer's artifact. Decisions go into the plan.
-- One re-review round maximum. Residual P2/P3 go to the plan's `Plan review decisions (round N)` section as "deferred" — a separate heading from the `Review decisions (round N)` section the `review` skill appends after the code exists, so the two never collide in one plan.
-- Whenever this skill stops — hand-off, a stop after round 1 or 2, report-only mode, a red suite — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.
+- Three rounds maximum. In rounds 1 and 2, residual P2/P3 go to the plan's `Plan review decisions (round N)` section as "deferred" — a separate heading from the `Review decisions (round N)` section the `review` skill appends after the code exists, so the two never collide in one plan.
+- Whenever this skill stops — hand-off, a stop after any round, report-only mode, a red suite — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.

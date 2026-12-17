@@ -6,6 +6,8 @@ Never skip or condense a section. If a section has no findings, write "No issues
 
 ## Inputs
 
+When given a Previous report, verify each fix and check for regressions across the whole revised scope. Account for each earlier finding explicitly. List resolved items separately from active findings, flag anything you could not verify, and report new issues with severity and confidence.
+
 - THE SPEC (embedded below, verbatim). Its sections are Goal, Worth doing, Prior art, Non-goals, Design, Testing and Decisions. A decision is marked `auto` (chosen by an automated judge from facts gathered in an interview), `recommended` (the interviewer's own pick, taken when the judge did not confirm it) or `user` (answered by the user).
 - Source files referenced by the spec: read them directly (paths are listed after the spec). Read any other repository file you need to check a claim.
 

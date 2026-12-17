@@ -1,6 +1,6 @@
 ---
 name: review
-description: External code review by Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent) of a branch diff, a set of paths, or the whole codebase, against the plan and spec when they exist. Routes confidence-7+ findings through the TypeSafe judge, applies accepted fixes with one fix subagent, runs one re-review round, then hands off to finishing-a-development-branch. Use at the end of subagent-driven-development, before merge, or when asked to "review the branch", "review these files" or "review the codebase".
+description: External code review by Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent) of a branch diff, a set of paths, or the whole codebase, against the plan and spec when they exist. Routes confidence-7+ findings through the TypeSafe judge, applies accepted fixes with one fix subagent per wave, allows up to three rounds and blocks automatic hand-off on unresolved confirmed P0/P1, then hands off to finishing-a-development-branch. Use at the end of subagent-driven-development, before merge, or when asked to "review the branch", "review these files" or "review the codebase".
 argument-hint: "[all | <path|glob>... | <base>] — default: branch diff vs main"
 ---
 
@@ -16,7 +16,7 @@ argument-hint: "[all | <path|glob>... | <base>] — default: branch diff vs main
   - Anything else: if it matches tracked files (`git ls-files -- <arg>` is non-empty) → **path scope**: one or more repo-relative paths or globs, reviewed as whole files, no diff. Otherwise, if it resolves as a commit (`git rev-parse --verify "<arg>^{commit}"`) → **branch scope** with that commit as `BASE` — this is how `subagent-driven-development` invokes the skill (`review <MERGE_BASE>`). If it is neither, stop and say so.
 - `BASE`: branch scope only — the commit argument if one was given, else `$(git merge-base main HEAD)`. Always validated with `git rev-parse --verify "$BASE^{commit}"`; if the block below prints `BASE invalid`, stop and ask the user for a base. Unused in path and codebase scope.
 - `BRANCH`: `git branch --show-current`.
-- `REPORT`: `docs/reviews/<BRANCH with / replaced by ->-<YYYY-MM-DD>.md`; path scope appends a slug of the first path (`...-<slug>.md`), codebase scope appends `-all`. If that file already exists, append `-2`, `-3`, … before `.md` — a same-day rerun and round 2 both get their own file, and `reviewer.sh` deletes its `--output` at startup, so an existing report must never be reused as the output path. Always repo-relative; `reviewer.sh` exits 1 on an absolute path. It is relative to the repo `reviewer.sh` works in, so run from the repo under review, or pass `--repo <that repo>` to `reviewer.sh`. Create `docs/reviews/` if it does not exist.
+- `REPORT`: `docs/reviews/<BRANCH with / replaced by ->-<YYYY-MM-DD>.md`; path scope appends a slug of the first path (`...-<slug>.md`), codebase scope appends `-all`. If that file already exists, append `-2`, `-3`, … before `.md` — same-day reruns and all rounds get their own file, and `reviewer.sh` deletes its `--output` at startup, so an existing report must never be reused as the output path. Always repo-relative; `reviewer.sh` exits 1 on an absolute path. It is relative to the repo `reviewer.sh` works in, so run from the repo under review, or pass `--repo <that repo>` to `reviewer.sh`. Create `docs/reviews/` if it does not exist.
 - `PLAN`, `SPEC`: the plan and the spec path from its header. Branch scope: the plan the user named, else the newest file in `docs/plans/`. Path and codebase scope: only a plan the user named, otherwise `none` — a set of files or a whole codebase is not the output of the newest plan, so never guess one. Either may be absent — send `none` rather than inventing a path.
 - `LEDGER`: `.superpowers/sdd/<PLAN basename without .md>/progress.md`, when `PLAN` is a path and that file exists; otherwise `none`. This is the ledger `subagent-driven-development` keeps while it works through the plan.
 - `Ledger lines:` the lines of `LEDGER` containing `minor (deferred)` (as subagent-driven-development writes it), `Ruling` or `parked`, matched case-insensitively — the findings the implementation loop deferred or ruled on, which this review is the last chance to catch. `none` when `LEDGER` is `none` or no line matches. Collect them with:
@@ -133,8 +133,8 @@ Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 6. The material under review, by scope. Every fence is longer than any backtick run in the content it wraps — use seven backticks unless the content contains a run of seven or more, then go longer still.
    - **Branch scope**: `DIFF:` followed by `git diff BASE..HEAD` (full mode) or `git diff BASE` (report-only mode) in a fence. If `diff_lines` from section 0 exceeds 6000, embed the `--stat` form instead plus the sentence `Run git diff <BASE>..HEAD yourself (full mode) or git diff <BASE> (report-only); it is too large to embed.` — name the command that produced the diff you would have embedded, so the reviewer reproduces the reviewed material and not a different one.
    - **Path and codebase scope**: `FILES:` followed by every path in `FILELIST`, each as a `### <path>` header and then that file's contents in a fence. If `file_lines` from section 0 exceeds 6000, embed the paths only (one per line, no contents) plus the sentence `Read these files yourself; they are too large to embed.`
-7. On round 2 only: `Previous report:` followed by the round-1 report verbatim, then `Only report findings still present after the fixes; mark fixed ones as resolved.`
-8. `Write the report to <REPORT>` on its own line — the last line of the file, in round 1 and round 2 alike. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
+7. On rounds 2 and 3: `Previous report:` followed by the immediately preceding report verbatim, then `Review the full revised scope, verify fixes, mark resolved findings separately and report new regressions.`
+8. `Write the report to <REPORT>` on its own line — the last line of the file, in every round. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
 
 Say nothing about models or reasoning effort in the prompt — the launcher pins those.
 
@@ -152,7 +152,7 @@ SKILLS_REPO="$(cd -P "$SKILL_DIR/../.." 2>/dev/null && pwd -P)"
 
 PROMPT="<the temp prompt file from section 1>"
 REPORT="<REPORT, repo-relative>"
-ROUND="<1 or 2>"
+ROUND="<1, 2 or 3>"
 SUFFIX="<SUFFIX printed by section 0: empty in branch scope, -all in codebase scope, -<path slug> in path scope>"
 BRANCH="$(git branch --show-current)"
 # Keyed by branch and scope, never by the report: every run writes a new -N report,
@@ -207,13 +207,15 @@ Findings in the Appendix are not acted on; leave them in the report.
 
 ## 4. Fix wave (full mode only)
 
-In report-only mode skip this section and section 5: print the fix list below as a checklist for the user to apply, close the reviewer session (the block at the start of section 6), then stop. Nothing is committed in report-only mode.
+Round 3 is triage only. Skip the fixes below, record decisions and deferred actions in the summary, then go to section 5. In rounds 1 and 2 apply at most one wave per round.
+
+In report-only mode skip this section and section 5: print the fix list below as a checklist for the user to apply, close the reviewer session (the block at the start of section 6), escalate confirmed blockers with section 5’s evidence, then stop. Nothing is committed in report-only mode.
 
 The report is already committed by the step at the end of section 2, so the tree is clean here. Find the repo's test command, in this order: the plan's header, `CLAUDE.md` or `AGENTS.md`, then `package.json` scripts / `Makefile` targets / `pyproject.toml`. If none of them names one, say so in the hand-off and skip the suite rather than guessing.
 
 Collect into one fix list the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, plus every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the code and stays off the list. If the list is empty, skip the fix wave and go on to recording the decisions. Otherwise dispatch ONE fix subagent — Claude Code: `subagent_type` = `verus-worker` (`verus-skills:verus-worker` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool. Give it the list, the spec path, the test command you found, the absolute path of the worktree under review and its branch, and the rules "work only in that worktree (`cd <worktree> && …`; before committing check `git -C <worktree> branch --show-current` prints the branch, otherwise commit nothing and report BLOCKED); fix all of them, run the full suite, commit as `fix(review): <summary>`; do not touch anything outside the findings; do not amend or rebase existing commits". The fix worker is always Sonnet: never pass `model` to it (no `opus`, no `inherit`); a fix Sonnet cannot do is listed in the report for the coordinator or owner. Wait for it. Verify the suite yourself with `verification-before-completion` before continuing.
 
-If the suite is red after the fix wave, report the failing tests to the user, close the reviewer session (the block at the start of section 6) and stop — do not start round 2 and do not hand off to `finishing-a-development-branch`.
+If the suite is red after the fix wave, report the failing tests to the user, escalate any unresolved blockers per section 5, close the reviewer session (the block at the start of section 6) and stop — do not start another round and do not hand off to `finishing-a-development-branch`.
 
 Then record the decisions. If `PLAN` is `none` — always the case in path and codebase scope unless the user named a plan — **skip the append and its commit entirely**: print the decision blocks in chat instead and go on to section 5. There is no file to write them to, and inventing one is out of scope.
 
@@ -226,11 +228,11 @@ Otherwise append to `PLAN`:
 
 Then commit the plan change: `git add "<PLAN>" && git commit -m "docs(plan): apply review round N"`.
 
-## 5. Second round
+## 5. Decide the next step
 
-Skip round 2 if the round-1 report has no P0/P1 at confidence 7+, or if the suite is red. Otherwise, if `ROUND` is 1 and at least one finding was fixed: set `ROUND` to 2, compute a fresh `REPORT` by re-running the suffix loop from section 0 (the round-1 report now exists, so round 2 gets the next `-N` name and `reviewer.sh` cannot delete the round-1 file), rebuild the prompt (section 1, reading the previous report from the round-1 path), relaunch (section 2; if round 2 falls to the fallback reviewer (path `3`) and the fix wave was findings-driven, dispatch it with `model` = `sonnet`; pass the same SESSION as round 1 — in Orca that reuses round 1's terminal, so the reviewer sees its own earlier context), and triage again. SESSION depends only on BRANCH and SUFFIX, so round 2 computes the same value although it writes a new -N report. The round-2 report is committed by the step at the end of section 2, like every other round. There is no second fix wave: a P0/P1 at confidence 7+ that remains after round 2 goes to the report for the coordinator or owner.
+Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status.
 
-Stop after round 2.
+On REPEAT, save the previous path and compute a fresh `REPORT` with the suffix loop in section 0. Refresh the diff or file list for the original scope. Increment `ROUND` and repeat sections 1–5 with the same SESSION. Commit each report per section 2. On either findings-driven re-review, the Claude fallback reviewer in section 2 uses `model` = `sonnet` (the exception to its initial dispatch).
 
 ## 6. Hand off
 
@@ -244,7 +246,9 @@ SESSION="<the SESSION printed by section 2>"
 bash "$SKILLS_REPO/scripts/reviewer.sh" --close-session "$SESSION"
 ```
 
-Report to the user: scope reviewed, rounds run, reviewer path used, findings fixed/rejected/asked, path of every report written (round 1 and, if it ran, round 2), suite status, and **Not verified and why** — the last report's section of that name, plus anything this session did not check (a suite not run, a reviewer path that fell back, a fix wave not re-reviewed).
+Report to the user: scope reviewed, rounds run, reviewer path used, findings fixed/rejected/asked, path of every report written, suite status, and **Not verified and why** — the last report's section of that name, plus anything this session did not check (a suite not run, a reviewer path that fell back, a fix wave not re-reviewed). Include any round-3 decisions.
+
+On BLOCK, escalate with the evidence required by section 5 and stop before any hand-off. Only FINISH continues below.
 
 In branch scope and full mode, then say: "Review done. Using `finishing-a-development-branch`." and invoke `finishing-a-development-branch` (`verus-skills:finishing-a-development-branch` when installed as a plugin). Path scope, codebase scope and report-only mode end with the summary — there is no branch to finish.
 
@@ -254,8 +258,8 @@ In branch scope and full mode, then say: "Review done. Using `finishing-a-develo
 - Each round writes its own report file; an existing report is never reused as `--output`.
 - In full mode every round commits its report as soon as the launcher returns, fix wave or not.
 - `PLAN`/`SPEC` and the ledger are branch-scope inputs; in path and codebase scope they are `none` unless the user named a plan, and the plan append is then skipped.
-- Exactly one fix subagent per round; never one per finding.
+- Exactly one fix subagent per nonempty wave; never one per finding.
 - Report-only mode never commits, never dispatches a fix subagent, never hands off.
 - Path and codebase scope never hand off to `finishing-a-development-branch`.
-- Two rounds maximum. Residual P2/P3 are listed as deferred in the plan section above, so `finishing-a-development-branch` can show them.
-- Whenever this skill stops — hand-off, a stop after round 1 or 2, report-only mode, a red suite — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.
+- At most two fix waves. In rounds 1 and 2, residual P2/P3 are listed as deferred in the plan section above, so `finishing-a-development-branch` can show them.
+- Whenever this skill stops — hand-off, a stop after any round, report-only mode, a red suite — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.

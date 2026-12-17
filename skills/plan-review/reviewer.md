@@ -6,6 +6,8 @@ Never skip or condense a section. If a section has no findings, write "No issues
 
 ## Inputs
 
+When given a Previous report, verify each fix and check for regressions across the whole revised scope. Account for each earlier finding explicitly. List resolved items separately from active findings, flag anything you could not verify, and report new issues with severity and confidence.
+
 - THE PLAN (embedded below, verbatim).
 - THE SPEC path is named in the plan header; read it from the repo if it exists.
 - Source files referenced by the plan: read them directly (paths are listed after the plan).

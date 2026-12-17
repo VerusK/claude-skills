@@ -147,7 +147,7 @@ test("verus-worker is always Sonnet and review rounds are capped (owner decision
   assert.doesNotMatch(sdd, /Five rounds maximum|Rounds 4-5|fix round <R>\/5/);
   assert.match(sdd, /re-review is scoped and runs on Sonnet/);
   assert.match(read("subagent-driven-development/re-review-prompt.md"), /`model` = `sonnet`/);
-  assert.match(read("review/SKILL.md"), /There is no second fix wave/);
+  assert.match(read("review/SKILL.md"), /At most two fix waves/);
 });
 
 test("the SDD model rule and the routing docs describe both hosts", () => {
