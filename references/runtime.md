@@ -45,7 +45,7 @@ distro as the loaded skill. Roles are `worker`, `reviewer`, and `explorer`.
 Claude Code model policy: `verus-worker` and `verus-explorer` run on Sonnet,
 `verus-reviewer` on Opus (see `config/models.json`). `verus-worker` is always
 Sonnet: never pass `model` on a worker dispatch (no `opus`, no `inherit`); a
-task Sonnet cannot do goes back to the coordinator or owner. A task gets at
+task Sonnet cannot do goes back to the coordinator or owner. An SDD task gets at
 most one review and one re-review; the re-review of findings-driven fixes
 (no change of architecture) is dispatched with `model` = `sonnet`, and what is
 still open after it goes to the coordinator or owner in the report. Haiku and
@@ -82,3 +82,41 @@ Track tasks with the host's plan/task tool when available. The SDD ledger
 remains the durable record across compaction. Use bounded waits and the
 host's progress cadence; keep users informed while a child or command is
 running. Report the actual exit code and output before proceeding.
+
+## External review rounds
+
+Only spec-review, plan-review and review use this table. The per-task
+review limit in subagent-driven-development stays unchanged.
+
+After triage, track every confirmed P0/P1 at confidence 7+ across rounds.
+Include BLOCKS MERGE ledger entries as P1. Check the evidence against the
+current artifact. Record why a false positive was dismissed. A decision to
+leave a real problem in place does not dismiss it. P2/P3 alone never
+trigger another round. Record deferred items separately.
+A deferred P3 alone is `none`. A fixed P1 plus a deferred P3 is `fixed`
+when no other blocker remains.
+
+Rounds 1 and 2 allow one fix wave each. Round 3 allows only triage and
+recording decisions. Use the first applicable state after any allowed fixes.
+
+- **open** — any blocker remains, including a partial or impossible fix,
+  a deferred confirmed blocker, an earlier fix the reviewer did not verify, or a new blocker in
+  round 3. This takes precedence over other fixes.
+- **fixed** — this wave corrected at least one confirmed blocker and none
+  remain open. A decision log or unrelated change does not count.
+- **none** — no blockers remain and no blocker was fixed in this wave.
+
+| State | Round 1 | Round 2 | Round 3 |
+| --- | --- | --- | --- |
+| none | FINISH | FINISH | FINISH |
+| fixed | REPEAT | REPEAT | BLOCK |
+| open | BLOCK | BLOCK | BLOCK |
+
+REPEAT checks the revised artifact in the next round. If that check cannot
+run, BLOCK and escalate the unverified fix. Never launch round 4.
+FINISH returns to the skill's normal approval and hand-off rules. Preserve
+all stricter approval, report-only and test gates. BLOCK closes the session
+and stops automatic progression. Give the coordinator or owner each open
+finding, severity, confidence, location, evidence, attempted fix, remaining
+risk, test results, report paths and the decision needed. Wait for explicit
+resolution before proceeding. Never reset the budget to bypass a stop.

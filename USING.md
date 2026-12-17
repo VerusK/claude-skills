@@ -7,14 +7,16 @@ Skills are named below without a prefix. Under the plugin install each one is ad
 ## The flow for any non-trivial change
 
 1. `kickoff` — first for new implementation work or an explicit design/feasibility session: classifies (spike / bounded / architectural), interviews via a decision tree, auto-answers multiple-choice questions through the TypeSafe judge, writes architectural specs to `docs/specs/`. If the user already approved the proposed bounded design, proceed with that design instead of asking again.
-2. `spec-review` — external review of the spec by Codex; findings judged (findings against the user's own decisions go to the user); one re-review round; a clear spec goes straight on to the plan, otherwise the user approves it.
+2. `spec-review` — external review of the spec by Codex; findings judged (findings against the user's own decisions go to the user); up to three rounds; a clear spec goes straight on to the plan, otherwise the user approves it.
 3. `writing-plans` — turns the reviewed spec into `docs/plans/<date>-<name>.md`.
-4. `plan-review` — external review of the plan by Codex; findings judged; one re-review round; then the key architecture decisions are shown without stopping.
+4. `plan-review` — external review of the plan by Codex; findings judged; up to three rounds; then the key architecture decisions are shown without stopping.
 5. `subagent-driven-development` — executes the plan task by task with fresh subagents (the `verus-worker` and `verus-reviewer` agent types) and per-task reviews.
-6. `review` — external review of the whole branch by Codex; one fix wave; one re-review. It also runs standalone: on given paths or globs, or over the whole codebase.
+6. `review` — external review of the whole branch by Codex; up to two fix waves in three rounds. It also runs standalone: on given paths or globs, or over the whole codebase.
 7. `finishing-a-development-branch` — merge / PR / keep.
 
 Each skill names the next one; follow the chain. Never skip `plan-review` or `review`, and never skip `spec-review` after an architectural kickoff — bounded and spike tasks write no spec and go straight to their own next step.
+
+The [external review rules](references/runtime.md#external-review-rounds) allow one fix wave after each of rounds 1 and 2. Repeat only after fixing a confirmed P0/P1 at confidence 7+ to verify fixes and check regressions. P2/P3 alone end the loop. Unresolved blockers at the limit or impossible fixes stop automatic hand-off and go to the coordinator or owner with evidence. Existing approval and test gates still apply.
 
 ## Outside the flow
 

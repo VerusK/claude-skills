@@ -8,6 +8,8 @@ Never skip or condense a section. If a section has no findings, write "No issues
 
 ## Inputs
 
+When given a Previous report, verify each fix and check for regressions across the whole revised scope. Account for each earlier finding explicitly. List resolved items separately from active findings, flag anything you could not verify, and report new issues with severity and confidence.
+
 - WHAT WAS IMPLEMENTED (branch scope) or WHAT IS UNDER REVIEW (a named set of files, or the whole codebase): the summary below, under whichever of the two headers the prompt uses. It describes the material, not a claim that all of it is new work.
 - BRANCH / BASE / SCOPE / MODE: the lines below the summary. They tell you what the embedded material is — a branch diff against a base, the working tree against a base (uncommitted changes included), a named set of whole files, or the whole codebase. There is no `BASE` line when the scope is not a branch.
 - PLAN and SPEC: paths named below; read them from the repo. Either may be `none`; when both are `none`, skip plan alignment and write "No plan given" under that heading.
@@ -56,6 +58,8 @@ The report path is named on its own line at the end of this prompt. Save the rep
 <READY | READY WITH FIXES | NOT READY> — one sentence.
 ## Findings (confidence 7+)
 <lines in finding format, or "None">
+## Previous findings
+<each prior item: resolved with evidence, still active, or unverified with reason. Only active findings enter Findings at 7+. A resolved P1 alone leaves Findings at "None". Write "None" on the first round.>
 ## Appendix (confidence below 7)
 <lines in finding format, or "None">
 ## Plan alignment notes

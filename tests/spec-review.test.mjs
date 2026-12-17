@@ -68,15 +68,62 @@ test("§4 appends Spec review decisions and leaves the Decisions section alone",
   assert.doesNotMatch(read(SKILL), /git commit -am/, "a spec-review commit must never sweep in unrelated tracked changes");
 });
 
-test("§5 keeps the round-1 report before relaunching", () => {
-  const s5 = section(read(SKILL), "## 5. Second round", "## 6.");
-  assert.match(s5, /Skip round 2 if the round-1 report has no P0\/P1 at confidence 7\+/);
-  assert.match(s5, /copy the round-1 report to `<REPORT>\.round1\.md` first/);
+for (const name of ["spec-review", "plan-review", "review"]) {
+  test(name + " checks fixes and regressions, preserves reports and gates hand-off", () => {
+    const body = read(`skills/${name}/SKILL.md`);
+    assert.match(body, /On rounds 2 and 3.*Previous report:/);
+    assert.match(read(`skills/${name}/reviewer.md`), /verify each fix and check for regressions/);
+    const template = read(`skills/${name}/reviewer.md`);
+    assert.match(template, /## Previous findings\n.*resolved.*unverified/);
+    assert.match(template, /resolved P1 alone leaves Findings at "None"/);
+    assert.match(body, /ROUND="<1, 2 or 3>"/);
+    assert.match(section(body, "## 4.", "## 5."), /Round 3 is triage only/);
+    const loop = section(body, "## 5.", "## 6.");
+    assert.match(loop, /runtime\.md#external-review-rounds/);
+    assert.match(loop, /same SESSION/);
+    if (name !== "review") {
+      assert.match(loop, /copy or verification fails before round 2 or 3.*preserve REPORT.*section 6 with BLOCK.*pending blocker/);
+    }
+    assert.match(loop, name === "review" ? /fresh `REPORT`.*suffix loop/ : /<REPORT>\.round1\.md.*<REPORT>\.round2\.md/);
+    const handoff = section(body, "## 6.", "## Rules");
+    assert.match(handoff, /deferred or left in place.*BLOCK/);
+    assert.match(handoff, /fix made after the last review.*BLOCK/);
+    assert.match(handoff, /On BLOCK.*stop.*hand-off/);
+    assert.ok(handoff.indexOf("On BLOCK") < handoff.indexOf("invoke `"));
+    assert.doesNotMatch(body, /Stop after round 2|On round 2 only|One re-review round maximum/);
+  });
+}
+
+test("external review transitions exit early, verify twice at most and block unresolved issues", () => {
+  const policy = section(read("references/runtime.md"), "## External review rounds", "\n## ");
+  const rows = [...policy.matchAll(/^\| (none|fixed|open) \| (\w+) \| (\w+) \| (\w+) \|$/gm)];
+  const actions = Object.fromEntries(rows.map(([, state, ...steps]) => [state, steps]));
+  const run = (...states) => {
+    for (const [round, state] of states.entries()) {
+      const action = actions[state][round];
+      if (action !== "REPEAT") return [round + 1, action];
+    }
+    assert.fail("unexpected additional round");
+  };
+  assert.deepEqual(run("none"), [1, "FINISH"]);
+  assert.deepEqual(run("fixed", "none"), [2, "FINISH"]);
+  assert.deepEqual(run("fixed", "fixed", "none"), [3, "FINISH"]);
+  assert.deepEqual(run("fixed", "fixed", "open"), [3, "BLOCK"]);
+  assert.deepEqual(run("fixed", "fixed", "fixed"), [3, "BLOCK"]);
+  assert.deepEqual(run("open"), [1, "BLOCK"]);
+  assert.deepEqual(run("fixed", "open"), [2, "BLOCK"]);
+  assert.match(policy, /confirmed P0\/P1 at confidence 7\+/);
+  assert.match(policy, /P2\/P3 alone never/);
+  assert.match(policy, /a deferred confirmed blocker/);
+  assert.match(policy, /deferred P3 alone is `none`.*fixed P1 plus a deferred P3 is `fixed`/);
+  assert.equal(actions.none[0], "FINISH");
+  assert.equal(actions.fixed[1], "REPEAT");
+  assert.match(policy, /coordinator or owner/);
 });
 
 test("§6 goes on to writing-plans without waiting when the spec is clear", () => {
   const s6 = section(read(SKILL), "## 6. Hand off", "## Rules");
-  assert.match(s6, /the last round run \(round 1 when round 2 was skipped, otherwise round 2\) has no P0\/P1 at confidence 7\+/);
+  assert.match(s6, /the last round run has no P0\/P1 at confidence 7\+/);
   assert.match(s6, /not from the in-session review on a host with no subagent tool/);
   const clear = section(s6, "**Clear:**", "**Not clear:**");
   assert.match(clear, /do not wait for approval/);
@@ -90,7 +137,7 @@ test("§6 still waits for explicit approval when the spec is not clear", () => {
   const invoke = notClear.indexOf("invoke `writing-plans` (`verus-skills:writing-plans` when installed as a plugin)");
   assert.ok(wait >= 0 && invoke > wait, "approval must come before the writing-plans hand-off");
   assert.match(notClear, /Invoke nothing else/);
-  assert.match(notClear, /if the changes touch Goal, Non-goals, Design or Decisions and round 2 has not run, run round 2 on the edited spec/);
+  assert.match(notClear, /if the changes touch Goal, Non-goals, Design or Decisions and ROUND < 3, run the next round on the edited spec/);
   assert.match(notClear, /naming the edits no reviewer saw/);
   assert.doesNotMatch(notClear, /do not re-run the reviewer/);
 });

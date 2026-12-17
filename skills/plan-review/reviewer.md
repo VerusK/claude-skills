@@ -6,6 +6,8 @@ Never skip or condense a section. If a section has no findings, write "No issues
 
 ## Inputs
 
+When given a Previous report, verify each fix and check for regressions across the whole revised scope. Account for each earlier finding explicitly. List resolved items separately from active findings, flag anything you could not verify, and report new issues with severity and confidence.
+
 - THE PLAN (embedded below, verbatim).
 - THE SPEC path is named in the plan header; read it from the repo if it exists.
 - Source files referenced by the plan: read them directly (paths are listed after the plan).
@@ -56,6 +58,8 @@ The report path is named on its own line at the end of this prompt. Save the rep
 <CLEAR | NEEDS CHANGES> — one sentence.
 ## Findings (confidence 7+)
 <lines in finding format, or "None">
+## Previous findings
+<each prior item: resolved with evidence, still active, or unverified with reason. Only active findings enter Findings at 7+. A resolved P1 alone leaves Findings at "None". Write "None" on the first round.>
 ## Appendix (confidence below 7)
 <lines in finding format, or "None">
 ## Section notes

@@ -46,20 +46,22 @@ flowchart LR
 ```
 kickoff → spec-review → writing-plans → plan-review → subagent-driven-development → review → finishing-a-development-branch
    │         │  ▲                          │  ▲                       │                  │
-   │         ├──┘ 1 re-review; clear → go  ├──┘ 1 re-review           │                  │
+   │         ├──┘ ≤3 rounds; clear → go    ├──┘ ≤3 rounds             │                  │
    │         └─ findings → TypeSafe        └─ findings → TypeSafe     └ per-task reviews │
-   └─ questions → TypeSafe                                                               └ findings → TypeSafe, 1 fix wave, 1 re-review
+   └─ questions → TypeSafe                                                               └ findings → TypeSafe, ≤2 waves, ≤3 rounds
 ```
 
 | Step | Skill | What happens |
 |---|---|---|
 | 1 | `kickoff` | Classifies the task; for architectural work and bounded work over about a day it first answers three worth-doing questions from facts (real pain or risk, holds other work, no cheap 80% route) and, with no "yes", proposes the minimal option or not doing it; then interviews through a decision tree, judges each multiple-choice question, writes `docs/specs/<date>-<topic>-design.md` with Worth doing and Decisions sections. |
-| 2 | `spec-review` | Codex reviews the spec (scope challenge, requirements, scope, feasibility, testability, `auto` decisions) and writes the report next to the spec as `<spec-name>.review.md`. Findings rated 7+/10 are judged — those against the user's own decisions go to the user — the spec is revised, one re-review; a clear spec goes straight on to the plan, otherwise the user approves it. |
+| 2 | `spec-review` | Codex reviews the spec (scope challenge, requirements, scope, feasibility, testability, `auto` decisions) and writes the report next to the spec as `<spec-name>.review.md`. Findings rated 7+/10 are judged — those against the user's own decisions go to the user — the spec is revised, up to three rounds; a clear spec goes straight on to the plan, otherwise the user approves it. |
 | 3 | `writing-plans` | Settles the design first (see [Design rules](#design-rules)), then writes a bite-sized TDD plan in `docs/plans/<date>-<name>.md`. |
-| 4 | `plan-review` | Codex reviews the plan (architecture and the [design rules](#design-rules), quality, tests, performance) and writes the report next to the plan as `<plan-name>.review.md` (the plan's basename without `.md`). Findings rated 7+/10 are judged, the plan is revised, one re-review, then the key architecture decisions are shown and execution starts without stopping. |
+| 4 | `plan-review` | Codex reviews the plan (architecture and the [design rules](#design-rules), quality, tests, performance) and writes the report next to the plan as `<plan-name>.review.md` (the plan's basename without `.md`). Findings rated 7+/10 are judged, the plan is revised, up to three rounds, then the key architecture decisions are shown and execution starts without stopping. |
 | 5 | `subagent-driven-development` | Fresh `verus-worker` subagent per task, a `verus-reviewer` spec + quality + design review after each. |
-| 6 | `review` | Codex reviews the whole diff against plan, spec and the design rules; report in `docs/reviews/`. At most one fix subagent, at most one re-review, then the hand-off to step 7. |
+| 6 | `review` | Codex reviews the whole diff against plan, spec and the design rules; report in `docs/reviews/`. Up to three rounds with one fix subagent per wave. Only an unblocked branch proceeds to step 7. |
 | 7 | `finishing-a-development-branch` | Merge, PR, or keep. |
+
+The [external review rules](references/runtime.md#external-review-rounds) allow one fix wave after each of rounds 1 and 2. Repeat only after fixing a confirmed P0/P1 at confidence 7+ to verify fixes and check regressions. P2/P3 alone end the loop. Unresolved blockers at the limit or impossible fixes stop automatic hand-off and go to the coordinator or owner with evidence. Existing approval and test gates still apply. Spec and plan reviews commit their final report and any numbered archives separately from document edits before passing control onward.
 
 Outside the flow: `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `typesafe-ai`.
 
@@ -85,7 +87,7 @@ Clear, local existing code is left alone. Task and branch reviewers also reject 
 | `<paths\|globs>` | those tracked files, reviewed whole, no diff |
 | `all` | every tracked text file, minus `vendor/`, `vendor-node/`, `node_modules/`, `docs/reviews/`, `.superpowers/`, `.context/` and lockfiles |
 
-A **clean** working tree gives full mode: review → findings judged → at most one fix wave and one re-review; each round's report is committed as soon as it is written. In branch scope it then hands off to `finishing-a-development-branch`; path and codebase scope end with the summary. A **dirty** working tree gives report-only mode, so the skill is usable mid-task: findings are still judged and printed, but no fix subagent runs and nothing is committed.
+A **clean** working tree gives full mode: review → findings judged → up to two fix waves and three rounds; each round's report is committed as soon as it is written. In branch scope it then hands off to `finishing-a-development-branch`; path and codebase scope end with the summary. A **dirty** working tree gives report-only mode, so the skill is usable mid-task: findings are still judged and printed, but no fix subagent runs and nothing is committed.
 
 ### Decisions and reviewers
 
@@ -129,7 +131,7 @@ Every model and effort setting lives in `config/models.json`:
 ```
 
 - **Claude subagents** run as the agent types `verus-worker` (implementers, fix waves), `verus-reviewer` (task reviews, re-reviews, plan reviews, the fallback external reviewer of spec-review, plan-review and review) and `verus-explorer` (kickoff lookups); `make install` links them into `~/.claude/agents/`, the plugin ships them. After editing `subagents`, run `make models` — it rewrites the `model:`/`effort:` lines of `agents/verus-*.md`; a test fails if they drift. The symlink install sees the change at once; the plugin after a release. Effort: `low|medium|high|xhigh|max`.
-- **Model policy:** code-writing agents (`verus-worker`: implementers, fix waves) default to Sonnet at high effort; the read-only `verus-explorer` runs on Sonnet at medium. `verus-worker` is always Sonnet: no skill passes `model` on a worker dispatch, and a task Sonnet cannot do goes back to the coordinator or owner (owner decision 2026-12-03, from a token-usage measurement: Opus subagents inside workers were 43% of worker spend). `verus-reviewer` stays on Opus; the external review (Codex) runs on `gpt-6.3-astra` at medium effort (see below). A task gets at most one review and one re-review; the re-review of findings-driven fixes runs with `model` = `sonnet`, and findings still open after it go to the coordinator or owner in the report. Haiku and Fable are not used for code. At most 3 implementers run in parallel.
+- **Model policy:** code-writing agents (`verus-worker`: implementers, fix waves) default to Sonnet at high effort; the read-only `verus-explorer` runs on Sonnet at medium. `verus-worker` is always Sonnet: no skill passes `model` on a worker dispatch, and a task Sonnet cannot do goes back to the coordinator or owner (owner decision 2026-12-03, from a token-usage measurement: Opus subagents inside workers were 43% of worker spend). `verus-reviewer` stays on Opus; the external review (Codex) runs on `gpt-6.3-astra` at medium effort (see below). An SDD task gets at most one review and one re-review; the re-review of findings-driven fixes runs with `model` = `sonnet`, and findings still open after it go to the coordinator or owner in the report. Haiku and Fable are not used for code. At most 3 implementers run in parallel.
 - **The `opus` alias** follows the newest Opus only when the main session is not itself pinned to an older Opus: a session on an older Opus keeps its subagents on that exact version. To pin, write a full model id (e.g. `claude-opus-5-6`) and run `make models`.
 - **Codex reviewer:** every external review (`review`, `plan-review`, `spec-review`, Orca terminal and `codex exec`) runs `-m gpt-6.3-astra -c model_reasoning_effort=medium`, whatever `~/.codex/config.toml` says; without node the launcher uses the same defaults. The value `default` passes no `-m`/`model_reasoning_effort`, so Codex uses `~/.codex/config.toml`. Override per run with `REVIEWER_CODEX_MODEL` / `REVIEWER_CODEX_REASONING`. Every Codex value must be a single token (letters, digits, `_ . : [ ] -`); anything else stops the review with an error that names the setting, never its value. Each review starts a fresh Codex terminal, so a change applies from the next review.
 - **Judge:** `jev-latest` by default; override per run with `TYPESAFE_DEFAULT_MODEL`.

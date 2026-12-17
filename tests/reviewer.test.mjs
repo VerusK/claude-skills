@@ -35,11 +35,12 @@ function run(dir, bins, opts = {}) {
   }
   const log = path.join(dir, "calls.log");
   const prompt = path.join(dir, "prompt.md");
-  writeFileSync(prompt, "Review this.\nWrite the report to docs/reviews/out.md\n");
+  const output = opts.output ?? "docs/reviews/out.md";
+  writeFileSync(prompt, `Review this.\nWrite the report to ${output}\n`);
   const env = { PATH: `${bin}:/usr/bin:/bin`, HOME: dir, FAKE_LOG: log, NODE: process.execPath, ...(opts.env ?? {}) };
   for (const k of Object.keys(env)) if (env[k] === undefined) delete env[k];
   // opts.script: run a copy of the launcher from elsewhere (e.g. a tree with no config/).
-  const args = [opts.script ?? SCRIPT, "--prompt-file", prompt, "--output", opts.output ?? "docs/reviews/out.md",
+  const args = [opts.script ?? SCRIPT, "--prompt-file", prompt, "--output", output,
     "--title", "t", "--repo", opts.repo ?? dir, "--timeout-min", opts.timeoutMin ?? "1", ...(opts.extraArgs ?? [])];
   const r = spawnSync("bash", args, { cwd: opts.cwd ?? dir, encoding: "utf8", env });
   return { ...r, log: existsSync(log) ? readFileSync(log, "utf8") : "" };
@@ -552,13 +553,18 @@ test("with --session-file a successful run keeps the terminal and records its ha
   assert.equal(readFileSync(session, "utf8").trim(), "term-1");
 });
 
-test("round 2 with the same --session-file reuses round 1's terminal", () => {
+test("rounds 2 and 3 reuse the same terminal until cleanup", () => {
   const dir = repo();
   const session = path.join(dir, ".context/review-x-session");
-  run(dir, ["orca", "codex"], { extraArgs: ["--session-file", session] });
-  const r = run(dir, ["orca", "codex"], { extraArgs: ["--session-file", session] });
-  assert.equal(r.status, 0, r.stderr);
-  assert.equal(count(r.log, "terminal create"), 1);
+  const reports = ["out.md", "out-2.md", "out-3.md"].map(name => "docs/reviews/" + name);
+  for (const output of reports) {
+    const r = run(dir, ["orca", "codex"], { output, extraArgs: ["--session-file", session] });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(count(r.log, "terminal create"), 1);
+  }
+  assert.equal(closeSession(dir, session).status, 0);
+  assert.ok(!existsSync(session));
+  for (const file of reports) assert.equal(readFileSync(path.join(dir, file), "utf8"), ORCA_REPORT);
 });
 
 test("a restarted review closes the orphan terminal first, then starts fresh with the new settings", () => {
