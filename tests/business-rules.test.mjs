@@ -27,11 +27,16 @@ test("review carries available rules into the prompt and supports standalone rev
   assert.match(build, /full text of `reviewer.md`.*verbatim/);
   assert.match(build, /business rules.*sources.*when available/i);
   const reviewer = read("review/reviewer.md");
-  const checks = reviewer.split("## Check")[1].split("## Confidence calibration")[0];
+  const checks = reviewer.split("**Business behavior:**")[1].split("**Code quality:**")[0];
   checkVariants(checks);
   assert.match(checks, /without kickoff.*contract/i);
   assert.match(checks, /trace.*final consumer/i);
   assert.match(checks, /BASE.*pre-existing.*no BASE/i);
-  assert.match(checks, /disprove.*guard/i);
-  assert.match(reviewer, /curator.*reachable.*expected.*actual.*same line/i);
+  assert.match(checks, /disprove.*upstream guards.*downstream corrections.*contrary tests/i);
+  assert.match(checks, /drop refuted claims/i);
+
+  const finding = reviewer.split("For the curator,")[1].split("P0 =")[0];
+  assert.match(finding, /reachable scenario.*actor.*starting state.*action/i);
+  assert.match(finding, /observable expected result with source.*actual outcome traced in code.*same line/i);
+  assert.match(finding, /identify static predictions.*base comparison when available/i);
 });
