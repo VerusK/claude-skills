@@ -80,6 +80,9 @@ for (const name of ["spec-review", "plan-review", "review"]) {
     assert.doesNotMatch(body + template, /(?:whole|full) revised (?:scope|spec)/);
     assert.match(body, /curator.*evidence.*rationale/);
     assert.match(body, /owner.*risk.*spending.*limit/);
+    const triage = section(body, "## 3.", "## 4.");
+    assert.match(triage, /Wait for owner approval even for a single option.*only authorized actions.*wave/s);
+    assert.ok(triage.indexOf("Wait for owner approval") < triage.indexOf("**One reasonable fix**"));
     assert.match(template, /## Previous findings\n.*resolved.*unverified/);
     assert.match(template, /resolved P1 alone leaves Findings at "None"/);
     assert.match(body, /ROUND="<1, 2 or 3>"/);

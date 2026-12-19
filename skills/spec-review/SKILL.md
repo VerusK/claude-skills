@@ -75,7 +75,7 @@ echo "reviewer_exit=$?"
 
 ## 3. Triage findings
 
-The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Never put those options to the judge or treat approval as verification.
+The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Wait for owner approval even for a single option before applying the automatic rules below. Record the answer and include only authorized actions in the wave. Never put those options to the judge or treat approval as verification.
 
 Parse `## Findings (confidence 7+)`. For each finding, in order of severity:
 

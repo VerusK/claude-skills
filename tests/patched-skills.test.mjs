@@ -144,6 +144,9 @@ test("verus-worker defaults to Sonnet and guarded routing preserves reviewer lim
   assert.doesNotMatch(runtime, /adding `model` = `opus`/);
   assert.match(runtime, /Sonnet high.*complex design.*financial operations.*concurrent state changes.*Opus medium/);
   assert.match(runtime, /guard worker-account --model .*--effort .*--project/);
+  assert.match(runtime, /Honor the returned account and launch mode/);
+  assert.match(runtime, /If that cannot run, report BLOCKED/);
+  assert.match(runtime, /Native subagents within an admitted session do not reserve subscriptions/);
   assert.match(runtime, /Claude is unavailable.*Codex.*gpt-6.3-astra.*medium/);
   const sdd = read("subagent-driven-development/SKILL.md");
   assert.match(sdd, /One round per task/);
