@@ -22,7 +22,7 @@ Subagent (verus-reviewer):
     | Category | What to Look For |
     |----------|------------------|
     | Completeness | TODOs, placeholders, incomplete tasks, missing steps |
-    | Spec Alignment | Plan covers spec requirements, no major scope creep |
+    | Spec Alignment | Plan covers spec requirements and the task contract (goal, acceptance criteria, exclusions), no scope creep: no task serves neither an acceptance criterion nor a requirement |
     | Task Decomposition | Tasks have clear boundaries, steps are actionable |
     | Buildability | Could an engineer follow this plan without getting stuck? |
 

@@ -27,6 +27,9 @@ Subagent (verus-reviewer):
     Read a long plan by section (`doc-section` skill, when installed:
     `md_section.py PLAN --outline`, then `md_section.py PLAN "Task N"`).
 
+    Task contract (goal, acceptance criteria, exclusions):
+    [TASK_CONTRACT]
+
     Global constraints from the spec/design that bind this task:
     [GLOBAL_CONSTRAINTS]
 
@@ -113,7 +116,8 @@ Subagent (verus-reviewer):
     - **Missing:** requirements they skipped, missed, or claimed without
       implementing
     - **Extra:** features that weren't requested, over-engineering, unneeded
-      "nice to haves"
+      "nice to haves", refactoring or tidying beyond the task, a change the
+      exclusions rule out
     - **Misunderstood:** right feature built the wrong way, wrong problem
       solved
 
@@ -149,7 +153,9 @@ Subagent (verus-reviewer):
     - Do the new and changed tests verify real behavior, not mocks?
     - Would a test still pass if every function under test returned
       nothing (null, empty, default)? Then it asserts nothing.
-    - Are the task's edge cases covered?
+    - Are the task's important boundaries covered (not every line)?
+    - Do any new tests duplicate each other or pin implementation details
+      (private calls, call order, internal structure) instead of behavior?
 
     **Structure:**
     - Does each file have one clear responsibility with a well-defined interface?
@@ -172,6 +178,11 @@ Subagent (verus-reviewer):
     ## Calibration
 
     Categorize issues by actual severity. Not everything is Critical.
+    Only a defect this task introduced, or that an acceptance criterion
+    needs fixed, can be Critical or Important, and each needs a concrete
+    scenario (trigger, path, failure) and consequence. A defect that
+    predates the task or lies outside the contract, and does not make an
+    acceptance criterion fail, is never a finding of this review: list it under Outside the task, whatever its severity.
     Important means this task cannot be trusted until it is fixed: incorrect
     or fragile behavior, a missed requirement, or maintainability damage you
     would block a merge over — verbatim duplication of a logic block,
@@ -203,6 +214,10 @@ Subagent (verus-reviewer):
     #### Critical (Must Fix)
     #### Important (Should Fix)
     #### Minor (Nice to Have)
+    #### Outside the task
+    Pre-existing or out-of-contract defects, one line each with file:line.
+    Mark one CRITICAL only for loss of data or money, a security hole or an
+    outage in progress. "None" if none.
 
     For each issue: file:line, what's wrong, why it matters, how to fix
     (if not obvious).
@@ -217,6 +232,8 @@ Subagent (verus-reviewer):
 **Placeholders:**
 - `[BRIEF_FILE]` — REQUIRED: the task brief file (`bash scripts/task-brief PLAN N`
   prints the path; same file the implementer worked from)
+- `[TASK_CONTRACT]` — the goal, acceptance criteria and exclusions, copied
+  verbatim from the plan header
 - `[GLOBAL_CONSTRAINTS]` — the binding requirements copied verbatim from
   the plan's Global Constraints section or the spec: exact values, formats,
   and stated relationships between components (not process rules — those

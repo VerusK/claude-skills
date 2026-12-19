@@ -23,6 +23,20 @@ Subagent (verus-worker):
 
     [Scene-setting: where this fits, dependencies, architectural context]
 
+    ## Task Contract
+
+    [TASK_CONTRACT: goal, acceptance criteria, exclusions, verbatim]
+
+    Stay inside it. Scope grows only on the owner's direct request, so do
+    not widen it on your own and do not refactor, rename or tidy anything
+    the task does not need. A defect you notice outside the task, of any
+    severity, is not yours to fix: list it in your report under **Side
+    findings** (one line: where, what, consequence). If it is critical (loss of
+    data or money, a security hole, an outage in progress), stop at a safe
+    point and return at once with status NEEDS_CONTEXT and one line starting
+    `CRITICAL side finding:`: the controller forwards it to the owner without
+    waiting and resumes you.
+
     ## Before You Begin
 
     If you have questions about:
@@ -87,8 +101,8 @@ Subagent (verus-worker):
       it as DONE_WITH_CONCERNS — don't split files on your own without plan guidance
     - If an existing file you're modifying is already large or tangled, work carefully
       and note it as a concern in your report
-    - In existing codebases, follow established patterns. Improve code you're touching
-      the way a good developer would, but don't restructure things outside your task.
+    - In existing codebases, follow established patterns. Change only what the task needs:
+      no restructuring, renaming or cleanup of code outside it.
 
     ## When You're in Over Your Head
 
@@ -129,7 +143,9 @@ Subagent (verus-worker):
     **Testing:**
     - Do tests actually verify behavior (not just mock behavior)?
     - Did I follow TDD if required?
-    - Are tests comprehensive?
+    - Do tests cover the changed behavior and its important boundaries, without
+      duplicating each other or pinning implementation details (private calls,
+      call order, internal structure)? No test for every line or every finding.
     - Is the test output pristine (no stray warnings or noise)?
 
     If you find issues during self-review, fix them now before reporting.
@@ -137,7 +153,9 @@ Subagent (verus-worker):
     ## After Review Findings
 
     If the task review finds issues, you will be resumed with the findings.
-    Fix them, re-run the tests that cover the amended code, and append a fix
+    Fix only what the findings name, with no refactoring on the way and a new
+    test only where the fix changes behavior or an important boundary (never
+    one per finding). Re-run the tests that cover the amended code, and append a fix
     report to your report file under a `## Fix round <R>` heading: what you
     changed, the covering tests you ran, the command, and the output. Reviewers will not re-run tests for
     you — your report is the test evidence. End the fix report with its own
@@ -155,6 +173,7 @@ Subagent (verus-worker):
     - Files changed
     - Self-review findings (if any)
     - Any issues or concerns
+    - **Side findings** (only if you noticed any): defects outside the task, not fixed
     - **Not verified and why** (mandatory): everything you did not run, read
       or check — a test you skipped, a path no test covers, a service or
       environment you could not reach, a requirement you took on trust —
@@ -168,6 +187,7 @@ Subagent (verus-worker):
     - One-line test summary (e.g. "14/14 passing, output pristine")
     - Not verified: one line, or "nothing"
     - Your concerns, if any
+    - A `CRITICAL side finding:` line, if you found one
     - The report file path
 
     If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message

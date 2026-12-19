@@ -1,6 +1,6 @@
 ---
 name: spec-review
-description: External review of a design spec before the user approves it. Launches Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent), routes confidence-7+ findings through the TypeSafe judge (findings against the user's own decisions go to the user), revises the spec, allows up to three rounds and blocks automatic hand-off on unresolved confirmed P0/P1, then hands off to writing-plans on its own when the last review round is clear of P0/P1 findings, and asks the user to approve the spec only when it is not. Use after kickoff writes a spec, or when asked to "review the spec".
+description: External review of a design spec before the user approves it. Launches Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent), routes confidence-7+ findings through the TypeSafe judge (findings against the user's own decisions go to the user), revises the spec, allows up to three rounds and blocks automatic hand-off on unresolved confirmed in-scope P0/P1, then hands off to writing-plans on its own when the last review round is clear of P0/P1 findings, and asks the user to approve the spec only when it is not. Use after kickoff writes a spec, or when asked to "review the spec".
 argument-hint: "<path to spec .md>"
 ---
 
@@ -36,7 +36,7 @@ Save the reviewed artifact before edits each round (document copy or exact Git r
 
 Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 
-1. The full text of `reviewer.md` from this skill's directory.
+1. The full text of `reviewer.md` from this skill's directory, then `TASK CONTRACT:` the goal, acceptance criteria and exclusions from kickoff, verbatim, in every round (the spec's Goal, Acceptance criteria and Non-goals, plus the owner's request as worded, so scope creep is visible). The contract is fixed: a later round never rewrites it.
 2. Round 1 only: `THE SPEC:` followed by the spec file verbatim inside a fence longer than any backtick run in the spec — use seven backticks unless the spec contains a run of seven or more, then go longer still.
 3. `Referenced source files:` followed by the repo-relative paths mentioned in the spec that are real files: grep the spec for path-like tokens containing `/`, keep those that pass `test -f`, drop anything under `node_modules/` (repo-local `agents/`, `.claude/` and `.codex/` files stay: the reviewer reads them as data), deduplicate and sort, and keep at most 40 entries.
 4. On rounds 2 and 3: `Previous report:` followed by the immediately preceding report verbatim, curator rulings and deferred items. Include `FIX DELTA:` with the actual before/after diff from the preceding reviewed snapshot and a mapping to findings. Append `Verify fixes only and report only regressions caused by the fixes. Mark resolved, still active and unverified items separately.`
@@ -77,13 +77,15 @@ echo "reviewer_exit=$?"
 
 The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Wait for owner approval even for a single option before applying the automatic rules below. Record the answer and include only authorized actions in the wave. Never put those options to the judge or treat approval as verification.
 
+Before choosing any fix, even a single one, check its link to the [task contract](../../references/runtime.md#task-contract-and-scope): a regression this task introduced, or the minimum an acceptance criterion needs, with a concrete scenario and consequence. A finding without that link (a defect of any age that makes an acceptance criterion fail is linked), and everything under `## Outside the task`, is a side finding: record it as `Side finding: <one-liner> — <consequence>` with the decisions, fix nothing and block nothing. Show a CRITICAL one to the owner in chat at once and carry on.
+
 Parse `## Findings (confidence 7+)`. For each finding, in order of severity:
 
 For confirmed findings, check whether the finding touches a recorded decision. **A finding against a `user` decision** — it names a question in the spec's Decisions section marked `user`, or its fix would change what such a decision settled: do not call the judge. Ask the user directly: the finding verbatim, the decision it contradicts, 2–4 concrete ways to resolve it (keeping the decision is one of them, with its strongest argument), and your recommendation. A finding against an `auto` decision is triaged like any other finding below. A `recommended` decision counts as `auto` here.
 
 Then decide whether the finding is a real choice.
 
-**One reasonable fix** — for example a false claim about the repository with an obvious correction, or a contradiction between two sections where one side is plainly the intended one: do not call the judge. Accept it and print, in place of a decision block:
+**One reasonable fix**, once its link to the contract is checked — for example a false claim about the repository with an obvious correction, or a contradiction between two sections where one side is plainly the intended one: do not call the judge. Accept it and print, in place of a decision block:
 
 `accepted without the judge: <finding one-liner> — <the evidence: file:line, command output, the spec text on both sides>`
 
@@ -103,13 +105,13 @@ Findings in the Appendix are not acted on; leave them in the report.
 
 Round 3 is triage only. Skip the fixes below, record decisions and deferred actions in the summary, then go to section 5. In rounds 1 and 2 apply at most one wave per round.
 
-If the report has no confidence-7+ finding (`None` under `## Findings (confidence 7+)`), skip this section: append nothing and commit nothing; the section-6 summary says the report was CLEAR.
+If the report has no confidence-7+ finding (`None` under `## Findings (confidence 7+)`), skip this section: append nothing and commit nothing; the section-6 summary says the report was CLEAR. Entries under `## Outside the task` stay in the report, which the final report reads as the source of side findings.
 
-Otherwise apply to `SPEC` directly (edit the affected sections) the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, the user's answer to every finding against a `user` decision, and every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the spec. Do not edit the spec's Decisions section: it is the interview record, and a later section supersedes it. Append to the spec a section:
+Otherwise apply to `SPEC` directly (edit the affected sections) the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, the user's answer to every finding against a `user` decision, and every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the spec. Change only what the findings name: no rewording or restructuring of other sections. Do not edit the spec's Decisions section: it is the interview record, and a later section supersedes it. Append to the spec a section:
 
 ```
 ## Spec review decisions (round N)
-<one decision block per judged finding, the question and the user's answer for each finding against a `user` decision, one "accepted without the judge: …" line per finding decided without it, and a "Left as is: <finding> — <argument>" line for each finding the judge or the user chose to leave>
+<one decision block per judged finding, the question and the user's answer for each finding against a `user` decision, one "accepted without the judge: …" line per finding decided without it, a "Left as is: <finding> — <argument>" line for each finding the judge or the user chose to leave, and a "Side finding: …" line for each finding outside the task>
 ```
 
 Commit only the spec, so unrelated work in the checkout stays out and an untracked spec is included: `git add -- "$SPEC" && git commit -m "docs(spec): apply spec-review round N" -- "$SPEC"`.
@@ -156,5 +158,5 @@ Then decide whether the spec is **clear**: the last round run has no P0/P1 at co
 
 - Never start implementation from this skill, and never write the plan from it: the plan is `writing-plans`' job, invoked only once the spec is clear or the user has approved it.
 - Never edit `REPORT`; it is the reviewer's artifact. Decisions go into the spec.
-- Three rounds maximum. In rounds 1 and 2, residual P2/P3 go to the spec's `Spec review decisions (round N)` section as "deferred".
+- Three rounds and two fix waves maximum for this stage; a subtask or restart never resets them. Only confirmed in-scope P0/P1 block; P2/P3 and side findings never start a round. In rounds 1 and 2, residual P2/P3 go to the spec's `Spec review decisions (round N)` section as "deferred". Side findings stay in that section until the final report collects them.
 - Whenever this skill stops — hand-off, a stop after any round, a failed launch, a user who does not approve — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.

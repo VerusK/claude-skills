@@ -290,18 +290,23 @@ PASS
 **REFACTOR**
 Extract validation for multiple fields if needed.
 
+## What to Test
+
+Derive tests from the task contract (see [task contract and scope](../../references/runtime.md#task-contract-and-scope)): the changed behavior and its important boundaries, starting from each acceptance criterion. Do not add tests for code the task does not change, do not grow coverage for its own sake, and do not write one test per review finding: a finding's fix gets a test only when it changes behavior. Never refactor outside the contract on the way. Before handing off, read the tests the task added or changed and remove duplicates and tests bound to implementation details (private calls, call order, internal structure).
+
 ## Verification Checklist
 
 Before marking work complete:
 
-- [ ] Every new function/method has a test
+- [ ] Every changed behavior and important boundary has a test
 - [ ] Watched each test fail before implementing
 - [ ] Each test failed for expected reason (feature missing, not typo)
 - [ ] Wrote minimal code to pass each test
 - [ ] All tests pass
 - [ ] Output pristine (no errors, warnings)
 - [ ] Tests use real code (mocks only if unavoidable)
-- [ ] Edge cases and errors covered
+- [ ] Important edge cases and errors of the changed behavior covered
+- [ ] No duplicate tests and none tied to the implementation
 
 Can't check all boxes? You skipped TDD. Start over.
 
@@ -318,7 +323,7 @@ Can't check all boxes? You skipped TDD. Start over.
 
 Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression.
 
-Never fix bugs without a test.
+Never fix a bug without a test of the behavior it fixes.
 
 ## Final Rule
 

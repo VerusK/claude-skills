@@ -82,6 +82,10 @@ independently testable deliverable.
 **Spec:** [path to the spec/design doc this plan implements — the plan
 argues from the spec, so the spec travels with it; executors read both]
 
+## Task Contract
+
+[Copied verbatim from the spec (Goal, Acceptance criteria, Non-goals) or from the kickoff chat design: **Goal**, **Acceptance criteria**, **Exclusions**. Every task serves an acceptance criterion and breaks no exclusion; the controller hands this block to every implementer and reviewer. Never add scope here: it grows only on the owner's direct request.]
+
 ## Global Constraints
 
 [The spec's project-wide requirements — version floors, dependency limits,
@@ -91,8 +95,8 @@ include this section.]
 
 ## Review Focus
 
-[The five input classes or failure modes the spec implies but no task's
-tests exercise that are most likely to bite a person using this software
+[The five input classes or failure modes of the behavior this change touches
+that the spec implies but no task's tests exercise, most likely to bite a person using this software
 — one line each, naming the input or condition and the behavior a
 reasonable person would expect, most likely first. The spec is a vision
 document: it says what the software must do, not everything it will
@@ -173,7 +177,9 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
-**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
+**4. Scope and tests:** Does each task serve an acceptance criterion and break no exclusion? Remove tasks and steps that serve neither: no refactoring or cleanup outside the contract. Do the tests cover the changed behavior and its important boundaries, without duplicates or ties to implementation details?
+
+**5. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 

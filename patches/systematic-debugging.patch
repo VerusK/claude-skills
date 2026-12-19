@@ -1,7 +1,7 @@
 diff -ruN vendor/systematic-debugging/SKILL.md skills/systematic-debugging/SKILL.md
---- vendor/systematic-debugging/SKILL.md	2026-09-22 12:12:16
-+++ skills/systematic-debugging/SKILL.md	2026-09-22 12:19:38
-@@ -174,7 +174,7 @@
+--- vendor/systematic-debugging/SKILL.md	2026-12-19 15:23:36
++++ skills/systematic-debugging/SKILL.md	2026-12-19 15:28:25
+@@ -174,19 +174,20 @@
     - Automated test if possible
     - One-off test script if no framework
     - MUST have before fixing
@@ -10,7 +10,12 @@ diff -ruN vendor/systematic-debugging/SKILL.md skills/systematic-debugging/SKILL
  
  2. **Implement Single Fix**
     - Address the root cause identified
-@@ -186,7 +186,7 @@
+    - ONE change at a time
+    - No "while I'm here" improvements
+    - No bundled refactoring
++   - A defect found on the way that is not the root cause of this task is a side finding: report it, do not fix it here
+ 
+ 3. **Verify Fix**
     - Test passes now?
     - No other tests broken?
     - Issue actually resolved?

@@ -80,8 +80,10 @@ a ledger file, not only in todos.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch); if
   that happens, recover from `git log`.
 
-Read the plan once, note its context and Global Constraints, and create a
-todo per task. If the plan names a Spec, read that too: the spec is the
+Read the plan once, note its context, its task contract (goal, acceptance
+criteria, exclusions; see [task contract and scope](../../references/runtime.md#task-contract-and-scope))
+and Global Constraints, and create a todo per task. Scope grows only on the
+owner's direct request, never by a ruling of yours. If the plan names a Spec, read that too: the spec is the
 authority the plan argues from, and conflicts inside the plan resolve
 against it. A plan with no reachable spec gets a ledger note saying so —
 rulings made without one are provisional.
@@ -166,13 +168,14 @@ and fix-round diffs need it.
   Over the cap the script writes a pointer brief — the task's intro and one
   line per step with its line range in the plan — and readers open only the
   sections they need. Never write a brief by hand, and never paste plan
-  text into a brief or a dispatch: point at the plan file and line range.
+  text into a brief or a dispatch — except the task contract, a few lines that
+  every implementer and reviewer gets verbatim — point at the plan file and line range.
   Your dispatch should contain: (1) one line on where this
   task fits in the project; (2) the brief path, introduced as "read this
   first — it is your requirements, with the exact values to use verbatim";
   (3) interfaces and decisions from earlier tasks that the brief cannot
   know; (4) your resolution of any ambiguity you noticed in the brief;
-  (5) the report-file path and report contract. Exact values (numbers,
+  (5) the report-file path and report contract; (6) the task contract. Exact values (numbers,
   magic strings, signatures, test cases) appear only in the brief. Never
   make a subagent read the whole plan file.
 - **Report file:** name the implementer's report file after the brief
@@ -200,6 +203,8 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 ### 2. Handle the report
 
+Before handling the status, read **Side findings** in every report, including docs-only and fix reports: ledger each as `Task <N>: side finding (not fixed): <one-liner> — <consequence>`, and show any `CRITICAL side finding:` line to the owner in chat at once, without waiting.
+
 Implementer subagents report one of four statuses. Handle each appropriately:
 
 Every report has a **Not verified and why** part. A report without it is incomplete: send it back and wait for the part before going on. Read the part first: an item that decides whether the task is correct (a test not run, a path nothing covers) is closed — by you, with the check — before review; the rest goes into the ledger as `Not verified:` lines for the final summary.
@@ -208,7 +213,7 @@ Every report has a **Not verified and why** part. A report without it is incompl
 
 **DONE_WITH_CONCERNS:** The implementer completed the work but flagged doubts. Read the concerns before proceeding. If the concerns are about correctness or scope, address them before review. If they're observations (e.g., "this file is getting large"), note them and proceed to review.
 
-**NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
+**NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch. A `CRITICAL side finding:` line is not a question: show it to the owner at once, then resume the implementer.
 
 **BLOCKED:** The implementer cannot complete the task. Assess the blocker:
 1. If it's a context problem, provide more context and re-dispatch with the same model
@@ -250,8 +255,8 @@ needed.
   the package holds this task's commits only. Never
   dispatch a task reviewer without a diff file.
 - **Reviewer inputs:** the task reviewer gets three paths — the same brief
-  file, the report file, and the review package — plus the global
-  constraints that bind the task.
+  file, the report file, and the review package — plus the task contract
+  and the global constraints that bind the task.
 - The global-constraints block you hand the reviewer is its attention
   lens. Copy the binding requirements verbatim from the plan's Global
   Constraints section or the spec: exact values, exact formats, and the
@@ -283,8 +288,15 @@ Template: [task-reviewer-prompt.md](task-reviewer-prompt.md)
 The loop triggers when the review reports spec ❌, any Critical or Important
 finding, or a ⚠️ item you confirmed as a real gap.
 
-Before the loop starts, two routes leave it immediately:
+Before the loop starts, three routes leave it immediately:
 
+- Only a finding linked to the contract enters the loop: a regression this task
+  introduced, or the minimum an acceptance criterion needs, with a concrete
+  scenario and consequence. Check the link before choosing the fix, even when
+  only one fix exists. Anything else is a side finding: ledger it as
+  `Task <N>: side finding (not fixed): <one-liner> — <consequence>`, fix
+  nothing on the way, and show a critical one (loss of data or money, a
+  security hole, an outage) to the owner in chat at once without waiting.
 - Record Minor findings in the progress ledger as you go
   (`Task <N>: minor (deferred): <one-liner>`), and point the final
   whole-branch review at that list so it can triage which must be fixed
@@ -296,7 +308,7 @@ Before the loop starts, two routes leave it immediately:
   ledger the ruling before you act on it. Do not dismiss the finding because
   the plan mandates it, and do not dispatch a fix that contradicts the plan
   without a recorded ruling.
-Everything else enters the loop. A fix round is one fix dispatch plus one
+Everything else linked to the contract enters the loop. A fix round is one fix dispatch plus one
 scoped re-review. **One round per task** (owner decision 2026-12-03: at most
 one review and one re-review per task):
 
@@ -306,7 +318,7 @@ choices. If your harness cannot send another message to a live subagent,
 dispatch a fresh implementer carrying the brief path, the report-file path,
 and the findings — the report file is the persistent memory either way. Apply [worker routing](../../references/runtime.md#worker-routing) for fresh starts.
 
-**The implementer:** fixes, re-runs the tests covering the amended code,
+**The implementer:** fixes only the named findings (no refactoring on the way, a test only where the fix changes behavior or an important boundary, never one per finding), re-runs the tests covering the amended code,
 appends its fix report to the same report file under a `## Fix round 1`
 heading, and returns the short contract.
 Before dispatching the re-reviewer, confirm
@@ -328,8 +340,8 @@ build on. It does not re-read the brief or the first review
 package: the findings carry what it verifies. The re-reviewer verdicts
 each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
 diff only. New Critical/Important breakage in the fix diff joins the open
-findings list. Out-of-scope observations go to the ledger as deferred
-minors — they never extend the loop.
+findings list. Out-of-scope observations go to the ledger as side findings
+(critical ones to the owner at once) — they never extend the loop.
 
 **After the round,** append to the ledger:
 `Task <N>: fix round 1/1 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
@@ -399,6 +411,9 @@ ledger lines, plus what the final review's report lists under its own
 "Not verified and why", merged and deduplicated, each with the reason. Do
 not claim a check that no run in this session backs.
 
+The last part of that message, only when the ledger holds useful `side finding` lines, is the short
+`Завести задачу на <subject>?` questions of the [task contract rules](../../references/runtime.md#task-contract-and-scope): skip trivia, never wait for an answer, no needs-you, no issue created without the owner's yes. When this run goes on to `finishing-a-development-branch`, print them once, in its final report.
+
 When the final whole-branch review is clean and its fixes are merged,
 delete this plan's workspace with this skill's
 `bash scripts/sdd-workspace --remove PLAN_FILE` — the git history is
@@ -421,4 +436,5 @@ plans.
 | "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every fix round ends with a scoped re-review (on Sonnet). |
 | "Reviews slow the loop down" | The loop without reviews is just unverified churn. Reviews are the loop's brakes and steering. |
 | "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
+| "While I am here, I will fix that neighbouring bug or tidy this module" | Not in the contract. Ledger it as a side finding; a critical one goes to the owner at once. |
 | "The implementer spawned its own reviewer — free extra assurance" | It's a duplicate seat reviewing the same diff; the task review is the gate. A worker-spawned reviewer is a defect to flag, not rigor. |

@@ -7,13 +7,15 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 ## Overview
 
-**Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
+**Core principle:** Audit new tests → Verify tests → Detect environment → Present options → Execute choice → Clean up.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
 ## Step 1: Verify Tests
 
-Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
+First audit the tests this branch added or changed: `git diff <base>..HEAD` on the test files, where `<base>` is the BASE the `review` hand-off named, else the fork point you confirm in Step 3 (settle it first); touch only tests this branch's own commits added. Skip the audit when none changed. Read each one against the task contract: delete duplicates and tests bound to implementation details (private calls, call order, internal structure), keep those that pin behavior, and commit the removal. Add nothing: no new tests, no coverage growth, no refactoring.
+
+Then run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
 
 **If tests fail**, report the failures and stop — the menu comes after a green suite:
 
@@ -214,6 +216,15 @@ platform or environment never exercised, findings the review left open. Take
 over the review report's "Not verified and why" instead of restating it
 differently. Write "Nothing — everything I claim was run" only if that is
 true.
+
+Last, only when the work turned up useful side findings (from the review
+reports, decision logs and the SDD ledger), add the short questions of the
+[task contract rules](../../references/runtime.md#task-contract-and-scope),
+each unique and in the form `Завести задачу на <subject>?` with the
+consequence of leaving it. Skip trivia; with nothing useful, add nothing. A
+critical finding was already shown to the owner when it was found. Never wait
+for an answer, never mark the task needs-you, never create an issue without
+the owner's yes.
 
 ## Quick Reference
 

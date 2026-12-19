@@ -181,6 +181,7 @@ You MUST complete each phase before proceeding to the next.
    - ONE change at a time
    - No "while I'm here" improvements
    - No bundled refactoring
+   - A defect found on the way that is not the root cause of this task is a side finding: report it, do not fix it here
 
 3. **Verify Fix**
    - Test passes now?

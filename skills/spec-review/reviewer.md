@@ -8,9 +8,11 @@ Round 1 covers the full scope. In that round never skip or condense a section. I
 
 On rounds 2 and 3, verify each fix and check for regressions only where the FIX DELTA can affect behavior. Report new issues only for regressions caused by the fixes. Cite the causal change. This restriction overrides every checklist and coverage instruction below, including ledger checks. Use other material only as context. Mark unrelated sections out of scope. Account for each Previous report item separately, preserving documented dismissals and deferrals unless a fix invalidates them. Flag unverifiable fixes explicitly.
 
+TASK CONTRACT (goal, acceptance criteria, exclusions) follows the summary in the prompt; without one, the named scope is the contract. Judge every finding against it. A P0 or P1 needs a link to the contract: a regression this task introduced, or something an acceptance criterion needs, with the scenario and consequence. A defect that predates the task or lies outside the contract, and does not make an acceptance criterion fail, goes under `## Outside the task` at any severity, never in Findings; mark it CRITICAL only for loss of data or money, a security hole or an outage in progress. Propose no refactoring and no coverage beyond the changed behavior and its important boundaries.
+
 Every P1 requires a concrete scenario (trigger, affected path and failure) and an observable consequence. Cite the evidence. This includes mandatory checks and BLOCKS MERGE entries. Without that support, describe the uncertainty separately and do not assign P1.
 
-- Round 1: THE SPEC (embedded below, verbatim). Its sections are Goal, Worth doing, Prior art, Non-goals, Design, Testing and Decisions. A decision is marked `auto` (chosen by an automated judge from facts gathered in an interview), `recommended` (the interviewer's own pick, taken when the judge did not confirm it) or `user` (answered by the user).
+- Round 1: THE SPEC (embedded below, verbatim). Its sections are Goal, Worth doing, Prior art, Acceptance criteria, Non-goals, Design, Testing and Decisions. A decision is marked `auto` (chosen by an automated judge from facts gathered in an interview), `recommended` (the interviewer's own pick, taken when the judge did not confirm it) or `user` (answered by the user).
 - Source files referenced by the spec: read them directly (paths are listed after the spec). Read any other repository file you need to check a claim.
 
 ## 0. Scope challenge
@@ -21,7 +23,7 @@ Before the other sections, answer:
 2. What is the minimum set of changes that achieves the Goal? Name work that could be deferred without blocking it.
 3. Complexity: if the design touches 8+ files or introduces 2+ new services or classes, propose the smaller version that reaches the same Goal, or say why none exists.
 4. Does the design roll a custom solution where the runtime, the framework or an existing dependency has a built-in? Answer from your own knowledge; do not search the web.
-5. Completeness: does the spec take a shortcut (skipped edge cases, error paths, tests) that saves little when implementation is AI-assisted? Recommend the complete version.
+5. Completeness inside the contract: does the spec skip an edge case, error path or test of the behavior it changes, where the shortcut saves little when implementation is AI-assisted? Recommend the complete version of that behavior only; never work the contract excludes or does not ask for. Design that goes beyond the contract is itself a scope finding.
 6. Distribution: if the design introduces a new artifact (binary, package, container, workflow, plugin), does it cover build, publish and install? A deferred distribution must be named in Non-goals.
 7. Prior art: is the **Prior art** section there, with 3–6 solutions by others, each with a name, a link, what we take and why not as-is, and does the Design follow from that comparison? A missing section, one with fewer than three rows and no named searches, or a row without a link or "why not as-is" is a P1 finding only with a concrete scenario and consequence. An obvious known solution it leaves out is a finding too (name it from your own knowledge; do not search the web).
 
@@ -33,7 +35,7 @@ Evaluate: requirements the Goal implies but the Design omits; contradictions bet
 
 ## 2. Scope
 
-Evaluate: Non-goals that are missing or contradict the Design; whether the spec is small enough for one implementation plan — if it spans independent subsystems, name the split.
+Evaluate: Acceptance criteria that are missing or that no Testing item verifies; Non-goals that are missing or contradict the Design; whether the spec is small enough for one implementation plan — if it spans independent subsystems, name the split.
 
 ## 3. Feasibility and failure modes
 
@@ -81,6 +83,8 @@ The report path is named on its own line at the end of this prompt. Save the rep
 <each prior item: resolved with evidence, still active, or unverified with reason. Only active findings enter Findings at 7+. A resolved P1 alone leaves Findings at "None". Write "None" on the first round.>
 ## Appendix (confidence below 7)
 <lines in finding format, or "None">
+## Outside the task
+<defects that predate the task or lie outside its contract and do not make an acceptance criterion fail, one per line in finding format with the evidence, marked CRITICAL only as defined above; "None" when clean and on rounds 2 and 3>
 ## Section notes
 ### 0. Scope challenge
 ### 1. Requirements

@@ -21,6 +21,12 @@ Subagent (verus-reviewer):
 
     [FINDINGS]
 
+    Task contract (goal, acceptance criteria, exclusions):
+    [TASK_CONTRACT]
+
+    A new problem in the fix diff counts only if the fix introduced it and
+    it breaks the contract; a problem the fix did not cause is out of scope.
+
     Your inputs are this list and the fix diff. Do not read the task brief
     or the first review package; open a section of the brief
     ([BRIEF_FILE]) only when a finding quotes a requirement you cannot
@@ -104,7 +110,8 @@ Subagent (verus-reviewer):
     ### Out-of-Scope Observations
 
     Issues you noticed entirely outside the fix diff. Non-blocking; the
-    controller ledgers these for the final review. "None" if none.
+    controller ledgers these as side findings. Mark one CRITICAL only for loss
+    of data or money, a security hole or an outage in progress. "None" if none.
 
     ### Verdict
 
@@ -115,6 +122,8 @@ Subagent (verus-reviewer):
 **Placeholders:**
 - `[BRIEF_FILE]` — the task brief file (same file the implementer worked
   from); the re-reviewer opens it only when a finding needs it
+- `[TASK_CONTRACT]` — the goal, acceptance criteria and exclusions,
+  verbatim from the plan header
 - `[FINDINGS]` — the Critical/Important findings and spec gaps from the
   previous review, copied verbatim, one per bullet
 - `[REPORT_FILE]` — the implementer's report file (fix reports appended,
