@@ -116,7 +116,7 @@ implementation.
 Before dispatching, read [the runtime adapter](../../references/runtime.md).
 Role bodies in `agents/verus-*.md` are shared by both hosts:
 
-- Claude Code: implementers use `verus-worker` (`verus-skills:verus-worker` when installed as a plugin); task reviewers and re-reviewers use `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), each as `subagent_type`. Defaults come from `config/models.json`: workers run on Sonnet at high effort, reviewers on Opus. Do not pass a `model` parameter to a worker, ever: `verus-worker` is always Sonnet (owner decision 2026-12-03: Opus subagents inside workers were 43% of worker spend). Never `opus` or `inherit` on a worker dispatch, however hard the task looks. A task that Sonnet cannot do (it ended BLOCKED after a sharper brief, or failed its review) is not retried on Opus from here: stop, ledger it as `Task <N>: escalated`, and hand it to your coordinator or the owner in the report. The one `model` parameter you may pass is `sonnet` on a scoped re-review (see the fix loop). Haiku and Fable never implement code.
+- Claude Code: implementers use `verus-worker` (`verus-skills:verus-worker` when installed as a plugin); task reviewers and re-reviewers use `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), each as `subagent_type`. Defaults come from `config/models.json`: workers run on Sonnet at high effort, reviewers on Opus. Apply [worker routing](../../references/runtime.md#worker-routing) before dispatch. Haiku and Fable never implement code.
 - Codex: prepend the role file body to the prompt and use `spawn_agent`
   with fresh context where supported (`fork_turns="none"`). Do not pass
   model/effort overrides unless requested; Codex host defaults apply.
@@ -212,7 +212,7 @@ Every report has a **Not verified and why** part. A report without it is incompl
 
 **BLOCKED:** The implementer cannot complete the task. Assess the blocker:
 1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch a fresh implementer with a sharper brief, still on Sonnet (never `opus`); if that one is BLOCKED too, stop and hand the task to your coordinator or the owner (ledger `Task <N>: escalated — <why>`)
+2. If the task requires more reasoning, re-dispatch a fresh implementer with a sharper brief, following the same routing policy; if that one is BLOCKED too, stop and hand the task to your coordinator or the owner (ledger `Task <N>: escalated — <why>`)
 3. If the task is too large, break it into smaller pieces
 4. If the plan itself is wrong, rule on the correction, ledger it, and re-dispatch with the ruling carried in the dispatch
 
@@ -304,8 +304,7 @@ one review and one re-review per task):
 verbatim. Its context is intact: it knows the task, the code, and its own
 choices. If your harness cannot send another message to a live subagent,
 dispatch a fresh implementer carrying the brief path, the report-file path,
-and the findings — the report file is the persistent memory either way. Either
-way it is a `verus-worker` on Sonnet.
+and the findings — the report file is the persistent memory either way. Apply [worker routing](../../references/runtime.md#worker-routing) for fresh starts.
 
 **The implementer:** fixes, re-runs the tests covering the amended code,
 appends its fix report to the same report file under a `## Fix round 1`

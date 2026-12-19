@@ -16,7 +16,7 @@ Skills are named below without a prefix. Under the plugin install each one is ad
 
 Each skill names the next one; follow the chain. Never skip `plan-review` or `review`, and never skip `spec-review` after an architectural kickoff — bounded and spike tasks write no spec and go straight to their own next step.
 
-The [external review rules](references/runtime.md#external-review-rounds) allow one fix wave after each of rounds 1 and 2. Repeat only after fixing a confirmed P0/P1 at confidence 7+ to verify fixes and check regressions. P2/P3 alone end the loop. Unresolved blockers at the limit or impossible fixes stop automatic hand-off and go to the coordinator or owner with evidence. Existing approval and test gates still apply.
+The [external review rules](references/runtime.md#external-review-rounds) allow one fix wave after each of rounds 1 and 2. Start with a full review. Repeat only after fixing a confirmed P0/P1 at confidence 7+ to verify fixes and check only regressions they caused. Each P1 needs a concrete scenario and consequence. The curator documents disputed findings and resolves them from evidence. The owner decides on real risks, spending and limit increases. P2/P3 alone end the loop. Unresolved blockers at the limit or impossible fixes stop automatic hand-off and go to the coordinator or owner with evidence. Existing approval and test gates still apply.
 
 ## Outside the flow
 

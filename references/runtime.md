@@ -42,10 +42,15 @@ distro as the loaded skill. Roles are `worker`, `reviewer`, and `explorer`.
   restriction does not apply to it. If the host always forks history,
   disclose that isolation is limited and provide a self-contained brief.
 
-Claude Code model policy: `verus-worker` and `verus-explorer` run on Sonnet,
-`verus-reviewer` on Opus (see `config/models.json`). `verus-worker` is always
-Sonnet: never pass `model` on a worker dispatch (no `opus`, no `inherit`); a
-task Sonnet cannot do goes back to the coordinator or owner. An SDD task gets at
+## Worker routing
+
+For Orca worker starts, default to Sonnet high. For complex design, financial operations or concurrent state changes select Opus medium. Preserve other existing Opus exceptions. Apply this to implementers and fix waves before native dispatch instructions. Never upgrade merely because a retry failed.
+
+Before each new Claude worker start or restart run `~/Projects/claude-limit-guard/guard worker-account --model <model> --effort <effort> --project <KEY> --json` once with the selected pair and task project. Honor the returned account and launch mode (chat via worker_start, terminal via terminal_command and worker-trust per curator instructions). Never switch accounts manually. If Claude is unavailable (including a non-Claude route or failed admission), use Codex `gpt-6.3-astra` medium. If that cannot run, report BLOCKED. Only the owner can authorize spending or limit increases.
+
+Native subagents within an admitted session do not reserve subscriptions. Keep the default `verus-worker` (Sonnet high) for ordinary Claude tasks. For work requiring a different pair, route to the coordinator for the guarded start above if the current session cannot execute it at the required settings. Never approximate medium effort with a model-only override. Keep explorer and reviewer settings unchanged.
+
+An SDD task gets at
 most one review and one re-review; the re-review of findings-driven fixes
 (no change of architecture) is dispatched with `model` = `sonnet`, and what is
 still open after it goes to the coordinator or owner in the report. Haiku and
@@ -87,6 +92,8 @@ running. Report the actual exit code and output before proceeding.
 
 Only spec-review, plan-review and review use this table. The per-task
 review limit in subagent-driven-development stays unchanged.
+
+Each stage has its own three rounds and two fix waves. Round 1 covers the full scope. Later rounds verify fixes and only regressions caused by those fixes. The curator documents disputed findings with evidence and reasoning. Only the owner may accept real risk, authorize spending or extend limits.
 
 After triage, track every confirmed P0/P1 at confidence 7+ across rounds.
 Include BLOCKS MERGE ledger entries as P1. Check the evidence against the

@@ -1,6 +1,6 @@
 # Judging a multiple-choice question with TypeSafe
 
-Use this whenever you are about to ask the user a question that has 2–6 concrete options. An accepted answer is taken as is, an unaccepted one falls back to your recommendation. A judged question reaches the user only when the judge is unavailable — and in kickoff not even then, because kickoff judges only routine questions (kickoff § 3).
+Use this whenever you are about to ask the user a question that has 2–6 concrete options. An accepted answer is taken as is, an unaccepted one falls back to your recommendation. A judged question reaches the user only when the judge is unavailable — except for routine kickoff questions and routine review fixes (see below).
 
 Every fenced block below is one shell call; the locator must be at the top of any
 block that uses `$SKILLS_REPO`. Fill `SKILL_DIR` with the absolute base
@@ -59,7 +59,7 @@ An answer is accepted only when Jev, without seeing `recommended`, picks the sam
 
 - `judge_exit=0` and `"accepted": true` → the decision is made. Print the `block` field to the user verbatim, record the decision (see the calling skill), continue without waiting.
 - `judge_exit=0` and `"accepted": false` → take your `recommended` option without asking (the user's rule: they pick the recommendation anyway). Print the `block` verbatim — its verdict reads `принята рекомендация <id> (Jev ≠ рекомендация)` or `(ниже порога)` — then one line `➡️ Recommended: <id>, because <reason>`, record the decision marked `recommended` (see the calling skill), continue without waiting. Do not re-judge, and do not switch to Jev's pick: the user sees both picks in the block and can overrule later.
-- `judge_exit` is anything other than 0 (no key, network error, bad input, or the script could not be run at all — e.g. exit 1/127 when the repo was not located or node is missing) → ask the user as you normally would and add one line: `TypeSafe judge unavailable: <stderr line>`. Without a judge answer there is no block to show, so never take the recommendation silently. Exception — a kickoff routine question: take your `recommended` option without asking, print the question with its options, the line `TypeSafe judge unavailable: <stderr line>` and `➡️ Recommended: <id>, because <reason>`, and record it marked `recommended`.
+- `judge_exit` is anything other than 0 (no key, network error, bad input, or the script could not be run at all — e.g. exit 1/127 when the repo was not located or node is missing) → ask the user as you normally would and add one line: `TypeSafe judge unavailable: <stderr line>`. Without a judge answer there is no block to show, so never take the recommendation silently. Exception — a kickoff routine question or routine fix in spec-review, plan-review or review: take your `recommended` option without asking, print the question with its options, the line `TypeSafe judge unavailable: <stderr line>` and `➡️ Recommended: <id>, because <reason>`, and record it marked `recommended`.
 
 ## Rules
 

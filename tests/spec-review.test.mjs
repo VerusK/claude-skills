@@ -43,7 +43,6 @@ test("§1 fences the spec and ends with the report line", () => {
   assert.match(s1, /`THE SPEC:` followed by the spec file verbatim inside a fence longer than any backtick run in the spec/);
   assert.match(s1, /unless the spec contains a run of seven or more, then go longer still/);
   assert.match(s1, /\[ "\$\(tail -1 "\$PROMPT"\)" = "Write the report to \$REPORT" \] \|\| echo "prompt malformed"/);
-  assert.match(s1, /Review the whole revised spec: report every finding from the previous report that is still present, mark fixed ones as resolved, and report new findings the spec changes introduced\./);
   assert.doesNotMatch(s1, /Only report findings that are still present/);
 });
 
@@ -74,6 +73,13 @@ for (const name of ["spec-review", "plan-review", "review"]) {
     assert.match(body, /On rounds 2 and 3.*Previous report:/);
     assert.match(read(`skills/${name}/reviewer.md`), /verify each fix and check for regressions/);
     const template = read(`skills/${name}/reviewer.md`);
+    assert.match(template, /Round 1.*full scope/);
+    assert.match(template, /only.*regressions caused by the fixes/);
+    assert.match(template, /Every P1.*concrete scenario.*consequence/);
+    assert.match(body, /FIX DELTA.*only.*regressions caused by the fixes/);
+    assert.doesNotMatch(body + template, /(?:whole|full) revised (?:scope|spec)/);
+    assert.match(body, /curator.*evidence.*rationale/);
+    assert.match(body, /owner.*risk.*spending.*limit/);
     assert.match(template, /## Previous findings\n.*resolved.*unverified/);
     assert.match(template, /resolved P1 alone leaves Findings at "None"/);
     assert.match(body, /ROUND="<1, 2 or 3>"/);
@@ -137,7 +143,7 @@ test("§6 still waits for explicit approval when the spec is not clear", () => {
   const invoke = notClear.indexOf("invoke `writing-plans` (`verus-skills:writing-plans` when installed as a plugin)");
   assert.ok(wait >= 0 && invoke > wait, "approval must come before the writing-plans hand-off");
   assert.match(notClear, /Invoke nothing else/);
-  assert.match(notClear, /if the changes touch Goal, Non-goals, Design or Decisions and ROUND < 3, run the next round on the edited spec/);
+  assert.match(notClear, /if these changes fix a confirmed blocker within the two-wave budget and ROUND < 3, run the next round on the edited spec/);
   assert.match(notClear, /naming the edits no reviewer saw/);
   assert.doesNotMatch(notClear, /do not re-run the reviewer/);
 });

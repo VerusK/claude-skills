@@ -32,7 +32,7 @@ digraph process {
         "Spec ✅ and quality approved?" [shape=diamond];
         "Finding conflicts with plan text?" [shape=diamond];
         "Rule on the conflict, ledger the ruling" [shape=box];
-        "Fix round: resume implementer (Sonnet)" [shape=box];
+        "Fix round: resume implementer" [shape=box];
         "Dispatch scoped re-review on Sonnet (./re-review-prompt.md)" [shape=box];
         "All findings addressed?" [shape=diamond];
         "Adjudicate each open finding" [shape=box];
@@ -62,9 +62,9 @@ digraph process {
     "Spec ✅ and quality approved?" -> "Append completion to ledger, mark todo complete" [label="yes"];
     "Spec ✅ and quality approved?" -> "Finding conflicts with plan text?" [label="no"];
     "Finding conflicts with plan text?" -> "Rule on the conflict, ledger the ruling" [label="yes"];
-    "Rule on the conflict, ledger the ruling" -> "Fix round: resume implementer (Sonnet)";
-    "Finding conflicts with plan text?" -> "Fix round: resume implementer (Sonnet)" [label="no"];
-    "Fix round: resume implementer (Sonnet)" -> "Dispatch scoped re-review on Sonnet (./re-review-prompt.md)";
+    "Rule on the conflict, ledger the ruling" -> "Fix round: resume implementer";
+    "Finding conflicts with plan text?" -> "Fix round: resume implementer" [label="no"];
+    "Fix round: resume implementer" -> "Dispatch scoped re-review on Sonnet (./re-review-prompt.md)";
     "Dispatch scoped re-review on Sonnet (./re-review-prompt.md)" -> "All findings addressed?";
     "All findings addressed?" -> "Append completion to ledger, mark todo complete" [label="yes"];
     "All findings addressed?" -> "Adjudicate each open finding" [label="no - breaker trips, no second round"];

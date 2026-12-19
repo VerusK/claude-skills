@@ -127,21 +127,24 @@ test("every dispatch site retains Claude roles and resolves the shared Codex run
   assert.equal(sites, 9);
 });
 
-test("verus-worker is always Sonnet and review rounds are capped (owner decision 2026-12-03)", () => {
+test("verus-worker defaults to Sonnet and guarded routing preserves reviewer limits", () => {
   const read = (f) => readFileSync(path.join(root, f), "utf8");
   const agent = readFileSync(path.resolve(root, "..", "agents", "verus-worker.md"), "utf8");
   assert.match(agent, /^model: sonnet$/m);
-  // no skill sends a worker to Opus or lets it inherit
+  assert.match(agent, /^effort: high$/m);
   for (const f of ["subagent-driven-development/SKILL.md", "subagent-driven-development/implementer-prompt.md", "review/SKILL.md"]) {
     const body = read(f);
-    assert.doesNotMatch(body, /Hard tasks go to Opus/, f);
+    assert.match(body, /#worker-routing/, f);
+    assert.doesNotMatch(body, /always Sonnet|still on Sonnet/, f);
     assert.doesNotMatch(body, /pass `model` = `opus`/, f);
     assert.doesNotMatch(body, /add `model` = `opus`/, f);
     assert.doesNotMatch(body, /dispatch the same `verus-worker` with `model` = `opus`/, f);
   }
   const runtime = readFileSync(path.resolve(root, "..", "references/runtime.md"), "utf8");
   assert.doesNotMatch(runtime, /adding `model` = `opus`/);
-  assert.match(runtime, /`verus-worker` is always\s+Sonnet/);
+  assert.match(runtime, /Sonnet high.*complex design.*financial operations.*concurrent state changes.*Opus medium/);
+  assert.match(runtime, /guard worker-account --model .*--effort .*--project/);
+  assert.match(runtime, /Claude is unavailable.*Codex.*gpt-6.3-astra.*medium/);
   const sdd = read("subagent-driven-development/SKILL.md");
   assert.match(sdd, /One round per task/);
   assert.doesNotMatch(sdd, /Five rounds maximum|Rounds 4-5|fix round <R>\/5/);

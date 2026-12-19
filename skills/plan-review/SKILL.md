@@ -18,12 +18,14 @@ argument-hint: "<path to plan .md>"
 
 ## 1. Build the prompt
 
+Save the reviewed artifact before edits each round (document copy or exact Git revision). On repeats skip the full artifact embedding step below. Retain paths and revision references for context. If the delta is unavailable, BLOCK and close the session via section 6.
+
 Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 
 1. The full text of `reviewer.md` from this skill's directory.
-2. `THE PLAN:` followed by the plan file verbatim inside a fence longer than any backtick run in the plan — use seven backticks unless the plan contains a run of seven or more, then go longer still.
+2. Round 1 only: `THE PLAN:` followed by the plan file verbatim inside a fence longer than any backtick run in the plan — use seven backticks unless the plan contains a run of seven or more, then go longer still.
 3. `Referenced source files:` followed by the repo-relative paths mentioned in the plan that are real files: grep the plan for path-like tokens containing `/`, keep those that pass `test -f`, drop anything under `node_modules/` (repo-local `agents/`, `.claude/` and `.codex/` files stay as data), deduplicate and sort, and keep at most 40 entries.
-4. On rounds 2 and 3: `Previous report:` followed by the previous report verbatim (from the immediately preceding archive in section 5), then `Review the full revised scope, verify fixes, mark resolved findings separately and report new regressions.`
+4. On rounds 2 and 3: `Previous report:` followed by the immediately preceding report verbatim, curator rulings and deferred items. Include `FIX DELTA:` with the actual before/after diff from the preceding reviewed snapshot and a mapping to findings. Append `Verify fixes only and report only regressions caused by the fixes. Mark resolved, still active and unverified items separately.`
 5. `Write the report to <REPORT>` on its own line — the last line of the file, in every round. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
 
 Say nothing about models or reasoning effort in the prompt — the launcher pins those.
@@ -59,9 +61,11 @@ echo "reviewer_exit=$?"
 
 ## 3. Triage findings
 
+The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Never put those options to the judge or treat approval as verification.
+
 Parse `## Findings (confidence 7+)`. For each finding, in order of severity:
 
-First decide whether the finding is a real choice.
+For confirmed findings decide whether the finding is a real choice.
 
 **One reasonable fix** — for example a reproduced bug with an obvious remedy, or a factual error in a document: do not call the judge. Accept it and print, in place of a decision block:
 
@@ -75,7 +79,7 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (what the plan delivers, one sentence), `decisions` (findings already triaged in this round), `facts` (the plan's Goal and Architecture lines, the spec's relevant constraint, the finding verbatim, and the relevant plan excerpt), `constraints` (the user's rules and the plan's hard limits), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → take your `recommended` option without asking and record it for section 4; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → take your `recommended` option without asking and record it for section 4; any non-zero judge exit → document the outage and use the evidence-based recommendation for routine fixes per the judge exception. Print every decision block in chat as it happens.
 
 Findings in the Appendix are not acted on; leave them in the report.
 

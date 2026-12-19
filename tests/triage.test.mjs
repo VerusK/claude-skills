@@ -91,7 +91,7 @@ test("kickoff never asks routine questions, even with the judge down, and asks o
   assert.match(kickoff, /routine questions the judge could not answer: take your recommendation without asking/);
   assert.doesNotMatch(kickoff, /Judge down means ask the user/);
   const act = read("kickoff/judge.md").split("## Act on the result")[1].split("## Rules")[0];
-  assert.match(act, /Exception — a kickoff routine question: take your `recommended` option without asking/);
+  assert.match(act, /Exception — a kickoff routine question or routine fix in spec-review, plan-review or review: take your `recommended` option without asking/);
   const rules = read("kickoff/judge.md").split("## Rules")[1];
   assert.match(rules, /owner questions \(kickoff § 3[^\n]*are never judged: skip the judge and ask/);
 });

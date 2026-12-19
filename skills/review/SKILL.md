@@ -111,6 +111,8 @@ The block prints the `git status --porcelain` lines that caused `MODE=report-onl
 
 ## 1. Build the prompt
 
+Save the reviewed artifact before edits each round (document copy or exact Git revision). On repeats skip the full artifact embedding step below. Retain paths and revision references for context. If the delta is unavailable, BLOCK and close the session via section 6.
+
 Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 
 1. The full text of `reviewer.md` from this skill's directory, verbatim.
@@ -131,10 +133,10 @@ Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
    - In report-only mode, path or codebase scope: `MODE: report-only — the files below are the working-tree versions and include uncommitted changes; title the report "... (includes uncommitted changes)"`.
 4. `PLAN: <path>` and `SPEC: <path>` — `none` for either one that does not exist.
 5. `Ledger lines:` the lines collected from `LEDGER` in section 0; `none` when `PLAN` is `none` or the plan has no ledger.
-6. The material under review, by scope. Every fence is longer than any backtick run in the content it wraps — use seven backticks unless the content contains a run of seven or more, then go longer still.
+6. Round 1 only: The material under review, by scope. Every fence is longer than any backtick run in the content it wraps — use seven backticks unless the content contains a run of seven or more, then go longer still.
    - **Branch scope**: `DIFF:` followed by `git diff BASE..HEAD` (full mode) or `git diff BASE` (report-only mode) in a fence. If `diff_lines` from section 0 exceeds 6000, embed the `--stat` form instead plus the sentence `Run git diff <BASE>..HEAD yourself (full mode) or git diff <BASE> (report-only); it is too large to embed.` — name the command that produced the diff you would have embedded, so the reviewer reproduces the reviewed material and not a different one.
    - **Path and codebase scope**: `FILES:` followed by every path in `FILELIST`, each as a `### <path>` header and then that file's contents in a fence. If `file_lines` from section 0 exceeds 6000, embed the paths only (one per line, no contents) plus the sentence `Read these files yourself; they are too large to embed.`
-7. On rounds 2 and 3: `Previous report:` followed by the immediately preceding report verbatim, then `Review the full revised scope, verify fixes, mark resolved findings separately and report new regressions.`
+7. On rounds 2 and 3: `Previous report:` followed by the immediately preceding report verbatim, curator rulings and deferred items. Include `FIX DELTA:` with the actual before/after diff from the preceding reviewed snapshot and a mapping to findings. Append `Verify fixes only and report only regressions caused by the fixes. Mark resolved, still active and unverified items separately.`
 8. `Write the report to <REPORT>` on its own line — the last line of the file, in every round. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
 
 Say nothing about models or reasoning effort in the prompt — the launcher pins those.
@@ -184,9 +186,11 @@ That keeps the tree clean for the fix wave and stops an untracked report from pu
 
 ## 3. Triage findings
 
+The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Never put those options to the judge or treat approval as verification.
+
 Parse `## Findings (confidence 7+)`. For each finding, in order of severity:
 
-First decide whether the finding is a real choice.
+For confirmed findings decide whether the finding is a real choice.
 
 **One reasonable fix** — for example a reproduced bug with an obvious remedy, or a factual error in a document: do not call the judge. Accept it and print, in place of a decision block:
 
@@ -200,7 +204,7 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (what the branch delivers, one sentence), `decisions` (findings already triaged in this round), `facts` (the summary from step 1.2, the finding verbatim, the relevant spec or plan constraint, and the code excerpt the finding points at), `constraints` (the user's rules and the spec's hard limits), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → record the decision; unaccepted → take your `recommended` option without asking and record it the same way; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision; unaccepted → take your `recommended` option without asking and record it the same way; any non-zero judge exit → document the outage and use the evidence-based recommendation for routine fixes per the judge exception. Print every decision block in chat as it happens.
 
 `## Ledger triage` lines marked BLOCKS MERGE are treated as P1 findings and go through the same triage.
 
@@ -214,7 +218,7 @@ In report-only mode skip this section and section 5: print the fix list below as
 
 The report is already committed by the step at the end of section 2, so the tree is clean here. Find the repo's test command, in this order: the plan's header, `CLAUDE.md` or `AGENTS.md`, then `package.json` scripts / `Makefile` targets / `pyproject.toml`. If none of them names one, say so in the hand-off and skip the suite rather than guessing.
 
-Collect into one fix list the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, plus every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the code and stays off the list. If the list is empty, skip the fix wave and go on to recording the decisions. Otherwise dispatch ONE fix subagent — Claude Code: `subagent_type` = `verus-worker` (`verus-skills:verus-worker` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool. Give it the list, the spec path, the test command you found, the absolute path of the worktree under review and its branch, and the rules "work only in that worktree (`cd <worktree> && …`; before committing check `git -C <worktree> branch --show-current` prints the branch, otherwise commit nothing and report BLOCKED); fix all of them, run the full suite, commit as `fix(review): <summary>`; do not touch anything outside the findings; do not amend or rebase existing commits". The fix worker is always Sonnet: never pass `model` to it (no `opus`, no `inherit`); a fix Sonnet cannot do is listed in the report for the coordinator or owner. Wait for it. Verify the suite yourself with `verification-before-completion` before continuing.
+Collect into one fix list the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, plus every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the code and stays off the list. If the list is empty, skip the fix wave and go on to recording the decisions. Otherwise dispatch ONE fix subagent — Claude Code: `subagent_type` = `verus-worker` (`verus-skills:verus-worker` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool. Give it the list, the spec path, the test command you found, the absolute path of the worktree under review and its branch, and the rules "work only in that worktree (`cd <worktree> && …`; before committing check `git -C <worktree> branch --show-current` prints the branch, otherwise commit nothing and report BLOCKED); fix all of them, run the full suite, commit as `fix(review): <summary>`; do not touch anything outside the findings; do not amend or rebase existing commits". Apply [worker routing](../../references/runtime.md#worker-routing) before dispatching the fix worker. Wait for it. Verify the suite yourself with `verification-before-completion` before continuing.
 
 If the suite is red after the fix wave, report the failing tests to the user, escalate any unresolved blockers per section 5, close the reviewer session (the block at the start of section 6) and stop — do not start another round and do not hand off to `finishing-a-development-branch`.
 
@@ -233,7 +237,7 @@ Then commit the plan change: `git add "<PLAN>" && git commit -m "docs(plan): app
 
 Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status.
 
-On REPEAT, save the previous path and compute a fresh `REPORT` with the suffix loop in section 0. Refresh the diff or file list for the original scope. Increment `ROUND` and repeat sections 1–5 with the same SESSION. Commit each report per section 2. On either findings-driven re-review, the Claude fallback reviewer in section 2 uses `model` = `sonnet` (the exception to its initial dispatch).
+On REPEAT, save the previous path and compute a fresh `REPORT` with the suffix loop in section 0. Collect the fix diff since the previous reviewed revision, excluding generated reports and decision logs. Increment `ROUND` and repeat sections 1–5 with the same SESSION. Commit each report per section 2. On either findings-driven re-review, the Claude fallback reviewer in section 2 uses `model` = `sonnet` (the exception to its initial dispatch).
 
 ## 6. Hand off
 

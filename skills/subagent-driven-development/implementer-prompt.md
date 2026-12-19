@@ -4,7 +4,7 @@ Use this template when dispatching an implementer subagent.
 
 **Dispatch.** Claude Code: `subagent_type` = `verus-worker` (`verus-skills:verus-worker` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool.
 
-The agent is always Sonnet (high effort): never pass `model` (no `opus`, no `inherit`), however hard the task. A task Sonnet cannot do goes back to the coordinator or owner — see Model Selection in the skill.
+Apply [worker routing](../../references/runtime.md#worker-routing) before dispatch. The native instructions above describe the default worker.
 
 ```
 Subagent (verus-worker):

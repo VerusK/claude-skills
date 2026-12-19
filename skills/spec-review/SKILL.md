@@ -32,12 +32,14 @@ argument-hint: "<path to spec .md>"
 
 ## 1. Build the prompt
 
+Save the reviewed artifact before edits each round (document copy or exact Git revision). On repeats skip the full artifact embedding step below. Retain paths and revision references for context. If the delta is unavailable, BLOCK and close the session via section 6.
+
 Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 
 1. The full text of `reviewer.md` from this skill's directory.
-2. `THE SPEC:` followed by the spec file verbatim inside a fence longer than any backtick run in the spec — use seven backticks unless the spec contains a run of seven or more, then go longer still.
+2. Round 1 only: `THE SPEC:` followed by the spec file verbatim inside a fence longer than any backtick run in the spec — use seven backticks unless the spec contains a run of seven or more, then go longer still.
 3. `Referenced source files:` followed by the repo-relative paths mentioned in the spec that are real files: grep the spec for path-like tokens containing `/`, keep those that pass `test -f`, drop anything under `node_modules/` (repo-local `agents/`, `.claude/` and `.codex/` files stay: the reviewer reads them as data), deduplicate and sort, and keep at most 40 entries.
-4. On rounds 2 and 3: `Previous report:` followed by the previous report verbatim (from the immediately preceding archive in section 5), then `Review the whole revised spec: report every finding from the previous report that is still present, mark fixed ones as resolved, and report new findings the spec changes introduced.`
+4. On rounds 2 and 3: `Previous report:` followed by the immediately preceding report verbatim, curator rulings and deferred items. Include `FIX DELTA:` with the actual before/after diff from the preceding reviewed snapshot and a mapping to findings. Append `Verify fixes only and report only regressions caused by the fixes. Mark resolved, still active and unverified items separately.`
 5. `Write the report to <REPORT>` on its own line — the last line of the file, in every round. Self-check before launching: `[ "$(tail -1 "$PROMPT")" = "Write the report to $REPORT" ] || echo "prompt malformed"`. If it prints `prompt malformed`, rebuild the prompt in this order and re-check; do not launch the reviewer.
 
 Say nothing about models or reasoning effort in the prompt — the launcher pins those.
@@ -73,9 +75,11 @@ echo "reviewer_exit=$?"
 
 ## 3. Triage findings
 
+The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Never put those options to the judge or treat approval as verification.
+
 Parse `## Findings (confidence 7+)`. For each finding, in order of severity:
 
-First check whether the finding touches a recorded decision. **A finding against a `user` decision** — it names a question in the spec's Decisions section marked `user`, or its fix would change what such a decision settled: do not call the judge. Ask the user directly: the finding verbatim, the decision it contradicts, 2–4 concrete ways to resolve it (keeping the decision is one of them, with its strongest argument), and your recommendation. A finding against an `auto` decision is triaged like any other finding below. A `recommended` decision counts as `auto` here.
+For confirmed findings, check whether the finding touches a recorded decision. **A finding against a `user` decision** — it names a question in the spec's Decisions section marked `user`, or its fix would change what such a decision settled: do not call the judge. Ask the user directly: the finding verbatim, the decision it contradicts, 2–4 concrete ways to resolve it (keeping the decision is one of them, with its strongest argument), and your recommendation. A finding against an `auto` decision is triaged like any other finding below. A `recommended` decision counts as `auto` here.
 
 Then decide whether the finding is a real choice.
 
@@ -91,7 +95,7 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (the spec's Goal, one sentence), `decisions` (the spec's recorded decisions the finding touches, and findings already triaged in this round), `facts` (the finding verbatim, the relevant spec excerpt, and the repository fact it rests on with file path and short excerpt), `constraints` (the user's rules and the spec's Non-goals), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → take your `recommended` option without asking and record it for section 4; any non-zero judge exit → ask the user. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → take your `recommended` option without asking and record it for section 4; any non-zero judge exit → document the outage and use the evidence-based recommendation for routine fixes per the judge exception. Print every decision block in chat as it happens.
 
 Findings in the Appendix are not acted on; leave them in the report.
 
@@ -142,11 +146,11 @@ On FINISH, keep generated reports out of the next skill’s dirty-tree check. Co
 git add -- "$REPORT" "${ARCHIVES[@]}" && git commit -m "docs(review): save $(basename "$REPORT")" -- "$REPORT" "${ARCHIVES[@]}"
 ```
 
-Then decide whether the spec is **clear**: the last round run has no P0/P1 at confidence 7+, and its report came from Codex (`reviewer: orca` / `reviewer: codex-exec`) or the fallback reviewer agent — not from the in-session review on a host with no subagent tool.
+Then decide whether the spec is **clear**: the last round run has no P0/P1 at confidence 7+ still confirmed after curator rulings, and its report came from Codex (`reviewer: orca` / `reviewer: codex-exec`) or the fallback reviewer agent — not from the in-session review on a host with no subagent tool.
 
 **Clear:** do not wait for approval. The user answered the interview and the reviewer found nothing blocking; the spec needs no second read. Say: "Spec reviewed and clear: `<SPEC>`. Moving on to the plan with `writing-plans` — write here at any time to stop or change the spec." and invoke `writing-plans` (`verus-skills:writing-plans` when installed as a plugin) with the spec path right away. Invoke nothing else.
 
-**Not clear:** name why (the P0/P1 findings of the last round that no reviewer has seen fixed, or the in-session review), then say: "Spec written and reviewed: `<SPEC>`. Review it; when approved I will write the plan with `writing-plans`." Wait for the user's explicit approval. If they ask for changes instead, apply them to the spec and commit only the spec (`git add -- "$SPEC" && git commit -m "docs(spec): apply user changes after spec-review" -- "$SPEC"`). Then, if the changes touch Goal, Non-goals, Design or Decisions and ROUND < 3, run the next round on the edited spec using section 5’s archive and REPEAT steps with the same SESSION value (the closed terminal reopens). Return to this approval step after closing the session unless BLOCK stops the review. Explicit approval remains required even if the new report is clear. Otherwise ask for approval again, naming the edits no reviewer saw. On approval invoke `writing-plans` (`verus-skills:writing-plans` when installed as a plugin) with the spec path. Invoke nothing else.
+**Not clear:** name why (the P0/P1 findings of the last round that no reviewer has seen fixed, or the in-session review), then say: "Spec written and reviewed: `<SPEC>`. Review it; when approved I will write the plan with `writing-plans`." Wait for the user's explicit approval. If they ask for changes instead, stop for owner authorization before exceeding the wave or round limit. Within budget, apply them to the spec and commit only the spec (`git add -- "$SPEC" && git commit -m "docs(spec): apply user changes after spec-review" -- "$SPEC"`). Only if these changes fix a confirmed blocker within the two-wave budget and ROUND < 3, run the next round on the edited spec using section 5’s archive and REPEAT steps with the same SESSION value (the closed terminal reopens). Return to this approval step after closing the session unless BLOCK stops the review. Explicit approval remains required even if the new report is clear. Otherwise ask for approval again, naming the edits no reviewer saw. On approval invoke `writing-plans` (`verus-skills:writing-plans` when installed as a plugin) with the spec path. Invoke nothing else.
 
 ## Rules
 
