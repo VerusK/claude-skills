@@ -19,6 +19,8 @@ NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
 
 If you haven't run the verification command in this message, you cannot claim it passes.
 
+Local acceptance of the task needs no approval: use isolated temporary databases, containers and synthetic data of your own, clean them up and check the cleanup, as in [local acceptance](../../references/runtime.md#local-acceptance). It never replaces mandatory stand acceptance.
+
 ## The Gate Function
 
 ```

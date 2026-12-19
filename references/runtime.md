@@ -99,6 +99,17 @@ Kickoff and every skill after it run on one contract. Every skill that dispatche
 - **Tests.** Write tests for the changed behavior and its important boundaries, not one per review finding. At the end of the task read every test it added or changed: remove duplicates and tests bound to the implementation (private calls, call order, internal structure), keep the ones that pin behavior, and rerun the suite.
 - **Side findings in the final report.** Collect them from the decision logs, the ledger and the review reports. Only when the task turned up useful ones, end the owner's final report with a short list of unique questions in the form `Завести задачу на <subject>?`, each with the consequence of leaving it. Do not wait for an answer, do not mark the task needs-you, never create the issue without the owner's yes. Skip trivia; with nothing useful, write no such section.
 
+## Local acceptance
+
+The owner's standing rule for local tests and acceptance of an assigned task. Pass it, with this link, to every implementer and fixer.
+
+- **Granted.** Within the assigned task, prepare, run and clean up isolated local tests and acceptance yourself, without a separate approval: temporary PostgreSQL, Redis, containers, schemas, synthetic records, companies, users and roles, local migrations and repeated checks.
+- **Check first.** Before creating anything, confirm the actual target, the isolation and the absence of real external effects (a connection string or compose file that points at a shared host, real mail, webhooks or payment providers is not isolated).
+- **Mark and clean.** Mark every resource you create (a recognisable name or label). Delete only your own, also when a run fails, and verify the cleanup (`docker ps -a`, the schema list, the process list) before reporting.
+- **Doubt.** In doubt, pick an isolated variant yourself. Ask only about a concrete remaining risk, naming it.
+- **Carve-out.** Creating and deleting your own disposable local database or container is not an infrastructure deletion, not a destructive operation and not a "new infrastructure" cost: no owner question in kickoff, no stop in subagent-driven-development, and no second request for the delete after the create. The general rules for deleting infrastructure stay in force for everything that is not yours.
+- **Not covered.** Shared environments, other people's or real data, payments, paid resources, external sends, merges and rollouts keep every existing gate. Mandatory stand acceptance is never replaced by a local one. System confirmations (tool permission prompts, sandbox and settings denies) are unchanged: when one appears, answer it as the host requires and do not work around it.
+
 ## External review rounds
 
 Only spec-review, plan-review and review use this table. The per-task

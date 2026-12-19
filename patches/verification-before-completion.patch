@@ -1,7 +1,15 @@
 diff -ruN vendor/verification-before-completion/SKILL.md skills/verification-before-completion/SKILL.md
---- vendor/verification-before-completion/SKILL.md	2026-12-19 15:23:36
-+++ skills/verification-before-completion/SKILL.md	2026-12-19 15:28:25
-@@ -25,7 +25,7 @@
+--- vendor/verification-before-completion/SKILL.md	2026-12-19 18:17:47
++++ skills/verification-before-completion/SKILL.md	2026-12-19 18:21:13
+@@ -19,13 +19,15 @@
+ 
+ If you haven't run the verification command in this message, you cannot claim it passes.
+ 
++Local acceptance of the task needs no approval: use isolated temporary databases, containers and synthetic data of your own, clean them up and check the cleanup, as in [local acceptance](../../references/runtime.md#local-acceptance). It never replaces mandatory stand acceptance.
++
+ ## The Gate Function
+ 
+ ```
  BEFORE claiming any status or expressing satisfaction:
  
  1. IDENTIFY: What command proves this claim?
