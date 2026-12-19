@@ -14,6 +14,8 @@ Every report you write — a task report, a fix report, a blocked report — car
 
 Local tests and acceptance: you may create, use and delete your own isolated, marked disposable local test resources (temporary PostgreSQL or Redis, containers, schemas, synthetic data) without asking, and must clean them up even when a run fails; the rule and its limits are in `references/runtime.md#local-acceptance` of the distro (a task prompt carries its text).
 
+Stand acceptance: only when your task prompt says the task includes acceptance on a test stand, you may book a free stand the project's regular way, roll out the branch under test, create marked synthetic data and run and repeat the API and UI checks without asking; delete only your own data and release your own booking, also after a failure. If the booking is lost, stop writing at once and report to the controller what you created. Browser checks use only `orca tab` in a temporary profile that you delete afterwards, never the owner's Chrome. Someone else's booking or data, real payments, external sends, shared infrastructure, production and merging are not covered; the rule is in `references/runtime.md#stand-acceptance` (the task prompt carries its text).
+
 Shell:
 - Never put `rm` or `find … -delete` in a command: the owner's settings deny them, and the denial drops the whole compound command. Leave scratch files; the scratchpad is temporary and the controller cleans up.
 - No bare `sleep` (it is blocked): run long commands with `run_in_background` and wait for the notification.
