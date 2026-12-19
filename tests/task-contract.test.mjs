@@ -89,3 +89,19 @@ test("the routing text and agent roles repeat the contract rules", () => {
   assert.match(read("agents/verus-reviewer.md"), /task contract/);
   assert.match(read("sources.yaml"), /verification-before-completion\n(?:.*\n){4}\s+patch: true/);
 });
+
+test("an unmet acceptance criterion stays in scope whatever the defect's age", () => {
+  assert.match(read("references/runtime.md"), /a defect of any age that makes an acceptance criterion fail is linked/);
+  for (const skill of ["spec-review", "plan-review", "review"]) {
+    assert.match(read(`skills/${skill}/reviewer.md`), /and does not make an acceptance criterion fail, goes under `## Outside the task`/, skill);
+  }
+});
+
+test("side findings from workers, re-reviews and report-only runs reach the owner", () => {
+  const sdd = read("skills/subagent-driven-development/SKILL.md");
+  assert.match(sdd, /read \*\*Side findings\*\* in every report, including docs-only and fix reports/);
+  assert.match(sdd, /Out-of-scope observations go to the ledger as side findings/);
+  assert.match(read("skills/subagent-driven-development/implementer-prompt.md"), /`CRITICAL side finding:`/);
+  assert.match(read("skills/review/SKILL.md"), /give the section-6 summary \(side-finding questions included, no hand-off\)/);
+  assert.match(read("skills/spec-review/SKILL.md"), /Entries under `## Outside the task` stay in the report/);
+});

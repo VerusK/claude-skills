@@ -181,8 +181,8 @@ Subagent (verus-reviewer):
     Only a defect this task introduced, or that an acceptance criterion
     needs fixed, can be Critical or Important, and each needs a concrete
     scenario (trigger, path, failure) and consequence. A defect that
-    predates the task or lies outside the contract is never a finding of
-    this review: list it under Outside the task, whatever its severity.
+    predates the task or lies outside the contract, and does not make an
+    acceptance criterion fail, is never a finding of this review: list it under Outside the task, whatever its severity.
     Important means this task cannot be trusted until it is fixed: incorrect
     or fragile behavior, a missed requirement, or maintainability damage you
     would block a merge over — verbatim duplication of a logic block,

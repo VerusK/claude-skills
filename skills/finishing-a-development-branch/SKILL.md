@@ -13,7 +13,7 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 ## Step 1: Verify Tests
 
-First audit the tests this branch added or changed (`git diff $(git merge-base main HEAD)..HEAD` on the test files; skip the audit when none changed). Read each one against the task contract: delete duplicates and tests bound to implementation details (private calls, call order, internal structure), keep those that pin behavior, and commit the removal. Add nothing: no new tests, no coverage growth, no refactoring.
+First audit the tests this branch added or changed: `git diff <base>..HEAD` on the test files, where `<base>` is the BASE the `review` hand-off named, else the fork point you confirm in Step 3 (settle it first); touch only tests this branch's own commits added. Skip the audit when none changed. Read each one against the task contract: delete duplicates and tests bound to implementation details (private calls, call order, internal structure), keep those that pin behavior, and commit the removal. Add nothing: no new tests, no coverage growth, no refactoring.
 
 Then run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
 

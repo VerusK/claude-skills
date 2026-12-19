@@ -1,6 +1,6 @@
 diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-development/SKILL.md
 --- vendor/subagent-driven-development/SKILL.md	2026-12-19 15:23:36
-+++ skills/subagent-driven-development/SKILL.md	2026-12-19 15:27:49
++++ skills/subagent-driven-development/SKILL.md	2026-12-19 15:53:20
 @@ -32,99 +32,26 @@
  
  ## When to Use
@@ -238,7 +238,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
    magic strings, signatures, test cases) appear only in the brief. Never
    make a subagent read the whole plan file.
  - **Report file:** name the implementer's report file after the brief
-@@ -278,8 +196,8 @@
+@@ -278,28 +196,32 @@
  - If an earlier task parked a finding in the area this task touches, carry
    a pointer to that ledger entry in the dispatch.
  - Record the implementer's agent identity from the dispatch result —
@@ -249,8 +249,10 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  
  Template: [implementer-prompt.md](implementer-prompt.md)
  
-@@ -287,19 +205,21 @@
+ ### 2. Handle the report
  
++Before handling the status, read **Side findings** in every report, including docs-only and fix reports: ledger each as `Task <N>: side finding (not fixed): <one-liner> — <consequence>`, and show any `CRITICAL side finding:` line to the owner in chat at once, without waiting.
++
  Implementer subagents report one of four statuses. Handle each appropriately:
  
 -**DONE:** Generate the review package (`bash scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
@@ -274,7 +276,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  
  If the implementer asks questions — before starting or mid-task — answer
  clearly and completely, provide additional context if needed, and don't
-@@ -308,23 +228,33 @@
+@@ -308,23 +230,33 @@
  ### 3. Review the task
  
  Per-task reviews are task-scoped gates. The broad review happens once, at the
@@ -315,7 +317,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  - The global-constraints block you hand the reviewer is its attention
    lens. Copy the binding requirements verbatim from the plan's Global
    Constraints section or the spec: exact values, exact formats, and the
-@@ -356,8 +286,15 @@
+@@ -356,8 +288,15 @@
  The loop triggers when the review reports spec ❌, any Critical or Important
  finding, or a ⚠️ item you confirmed as a real gap.
  
@@ -332,7 +334,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  - Record Minor findings in the progress ledger as you go
    (`Task <N>: minor (deferred): <one-liner>`), and point the final
    whole-branch review at that list so it can triage which must be fixed
-@@ -369,47 +306,50 @@
+@@ -369,47 +308,50 @@
    ledger the ruling before you act on it. Do not dismiss the finding because
    the plan mandates it, and do not dispatch a fix that contradicts the plan
    without a recorded ruling.
@@ -385,8 +387,10 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 +package: the findings carry what it verifies. The re-reviewer verdicts
  each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
  diff only. New Critical/Important breakage in the fix diff joins the open
- findings list. Out-of-scope observations go to the ledger as deferred
- minors — they never extend the loop.
+-findings list. Out-of-scope observations go to the ledger as deferred
+-minors — they never extend the loop.
++findings list. Out-of-scope observations go to the ledger as side findings
++(critical ones to the owner at once) — they never extend the loop.
  
 -**After each round,** append to the ledger:
 -`Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
@@ -404,7 +408,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  the cross-task context the reviewer lacks:
  
  - **The reviewer is wrong, or the point is contestable:** park it —
-@@ -424,14 +364,16 @@
+@@ -424,14 +366,16 @@
    silently lets every dependent task build on it. Stop only when the defect
    leaves every path forward a guess.
  
@@ -424,7 +428,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  message as your other bookkeeping:
  
  - `Task <N>: complete (commits <base7>..<head7>, review clean)`
-@@ -440,33 +382,16 @@
+@@ -440,33 +384,16 @@
  
  Then mark the todo complete and move on. Never move to the next task while
  the review has open Critical/Important issues that are neither fixed nor
@@ -464,7 +468,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  
  ## Finish
  
-@@ -479,90 +404,35 @@
+@@ -479,90 +406,35 @@
  whatever you got wrong. A ruling that dies with the workspace was a decision
  made in secret.
  
@@ -577,8 +581,8 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -```
 diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subagent-driven-development/implementer-prompt.md
 --- vendor/subagent-driven-development/implementer-prompt.md	2026-12-19 15:23:36
-+++ skills/subagent-driven-development/implementer-prompt.md	2026-12-19 15:28:03
-@@ -2,23 +2,37 @@
++++ skills/subagent-driven-development/implementer-prompt.md	2026-12-19 15:53:20
+@@ -2,23 +2,39 @@
  
  Use this template when dispatching an implementer subagent.
  
@@ -615,12 +619,14 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
 +    not widen it on your own and do not refactor, rename or tidy anything
 +    the task does not need. A defect you notice outside the task, of any
 +    severity, is not yours to fix: list it in your report under **Side
-+    findings** (one line: where, what, consequence).
++    findings** (one line: where, what, consequence). If it is critical (loss of
++    data or money, a security hole, an outage in progress), also put one line
++    starting `CRITICAL side finding:` in your final message.
 +
      ## Before You Begin
  
      If you have questions about:
-@@ -39,7 +53,11 @@
+@@ -39,7 +55,11 @@
      5. Self-review (see below)
      6. Report back
  
@@ -633,7 +639,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      **While you work:** If you encounter something unexpected or unclear, **ask questions**.
      It's always OK to pause and clarify. Don't guess or make assumptions.
-@@ -47,6 +65,16 @@
+@@ -47,6 +67,16 @@
      While iterating, run the focused test for what you're changing; run the
      full suite once before committing, not after every edit.
  
@@ -650,7 +656,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      ## You Do Not Dispatch Subagents
  
      Do all of this task's work yourself. Never spawn a subagent to
-@@ -69,8 +97,8 @@
+@@ -69,8 +99,8 @@
        it as DONE_WITH_CONCERNS — don't split files on your own without plan guidance
      - If an existing file you're modifying is already large or tangled, work carefully
        and note it as a concern in your report
@@ -661,7 +667,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## When You're in Over Your Head
  
-@@ -86,7 +114,7 @@
+@@ -86,7 +116,7 @@
  
      **How to escalate:** Report back with status BLOCKED or NEEDS_CONTEXT. Describe
      specifically what you're stuck on, what you've tried, and what kind of help you need.
@@ -670,7 +676,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      or break the task into smaller pieces.
  
      ## Before Reporting Back: Self-Review
-@@ -111,7 +139,9 @@
+@@ -111,7 +141,9 @@
      **Testing:**
      - Do tests actually verify behavior (not just mock behavior)?
      - Did I follow TDD if required?
@@ -681,7 +687,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      - Is the test output pristine (no stray warnings or noise)?
  
      If you find issues during self-review, fix them now before reporting.
-@@ -119,11 +149,14 @@
+@@ -119,11 +151,14 @@
      ## After Review Findings
  
      If the task review finds issues, you will be resumed with the findings.
@@ -701,7 +707,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## Report Format
  
-@@ -136,12 +169,19 @@
+@@ -136,13 +171,21 @@
      - Files changed
      - Self-review findings (if any)
      - Any issues or concerns
@@ -719,11 +725,13 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      - One-line test summary (e.g. "14/14 passing, output pristine")
 +    - Not verified: one line, or "nothing"
      - Your concerns, if any
++    - A `CRITICAL side finding:` line, if you found one
      - The report file path
  
+     If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message
 diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent-driven-development/re-review-prompt.md
 --- vendor/subagent-driven-development/re-review-prompt.md	2026-12-19 15:23:36
-+++ skills/subagent-driven-development/re-review-prompt.md	2026-12-19 15:28:03
++++ skills/subagent-driven-development/re-review-prompt.md	2026-12-19 15:53:20
 @@ -7,35 +7,43 @@
  **Purpose:** Verify each finding from the previous review was addressed, and
  that the fix itself broke nothing.
@@ -795,7 +803,17 @@ diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent
      ## You Do Not Dispatch Subagents
  
      Do all of this review yourself. Never spawn a subagent to review part
-@@ -101,12 +119,14 @@
+@@ -92,7 +110,8 @@
+     ### Out-of-Scope Observations
+ 
+     Issues you noticed entirely outside the fix diff. Non-blocking; the
+-    controller ledgers these for the final review. "None" if none.
++    controller ledgers these as side findings. Mark one CRITICAL only for loss
++    of data or money, a security hole or an outage in progress. "None" if none.
+ 
+     ### Verdict
+ 
+@@ -101,12 +120,14 @@
  ```
  
  **Placeholders:**
@@ -1121,7 +1139,7 @@ diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-
 +echo "wrote ${out}: pointer brief, $(wc -c < "$out" | tr -d ' ') bytes (task text ${size} bytes in ${plan} lines ${first}-${last})"
 diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/subagent-driven-development/task-reviewer-prompt.md
 --- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-12-19 15:23:36
-+++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-19 15:28:03
++++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-19 15:53:20
 @@ -7,11 +7,11 @@
  **Purpose:** Verify one task's implementation matches its requirements (nothing
  more, nothing less) and is well-built (clean, tested, maintainable)
@@ -1227,8 +1245,8 @@ diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/suba
 +    Only a defect this task introduced, or that an acceptance criterion
 +    needs fixed, can be Critical or Important, and each needs a concrete
 +    scenario (trigger, path, failure) and consequence. A defect that
-+    predates the task or lies outside the contract is never a finding of
-+    this review: list it under Outside the task, whatever its severity.
++    predates the task or lies outside the contract, and does not make an
++    acceptance criterion fail, is never a finding of this review: list it under Outside the task, whatever its severity.
      Important means this task cannot be trusted until it is fixed: incorrect
      or fragile behavior, a missed requirement, or maintainability damage you
      would block a merge over — verbatim duplication of a logic block,

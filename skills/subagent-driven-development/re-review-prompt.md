@@ -110,7 +110,8 @@ Subagent (verus-reviewer):
     ### Out-of-Scope Observations
 
     Issues you noticed entirely outside the fix diff. Non-blocking; the
-    controller ledgers these for the final review. "None" if none.
+    controller ledgers these as side findings. Mark one CRITICAL only for loss
+    of data or money, a security hole or an outage in progress. "None" if none.
 
     ### Verdict
 

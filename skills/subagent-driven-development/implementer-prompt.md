@@ -31,7 +31,9 @@ Subagent (verus-worker):
     not widen it on your own and do not refactor, rename or tidy anything
     the task does not need. A defect you notice outside the task, of any
     severity, is not yours to fix: list it in your report under **Side
-    findings** (one line: where, what, consequence).
+    findings** (one line: where, what, consequence). If it is critical (loss of
+    data or money, a security hole, an outage in progress), also put one line
+    starting `CRITICAL side finding:` in your final message.
 
     ## Before You Begin
 
@@ -183,6 +185,7 @@ Subagent (verus-worker):
     - One-line test summary (e.g. "14/14 passing, output pristine")
     - Not verified: one line, or "nothing"
     - Your concerns, if any
+    - A `CRITICAL side finding:` line, if you found one
     - The report file path
 
     If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message

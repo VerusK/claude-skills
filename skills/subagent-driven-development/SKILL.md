@@ -203,6 +203,8 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 ### 2. Handle the report
 
+Before handling the status, read **Side findings** in every report, including docs-only and fix reports: ledger each as `Task <N>: side finding (not fixed): <one-liner> — <consequence>`, and show any `CRITICAL side finding:` line to the owner in chat at once, without waiting.
+
 Implementer subagents report one of four statuses. Handle each appropriately:
 
 Every report has a **Not verified and why** part. A report without it is incomplete: send it back and wait for the part before going on. Read the part first: an item that decides whether the task is correct (a test not run, a path nothing covers) is closed — by you, with the check — before review; the rest goes into the ledger as `Not verified:` lines for the final summary.
@@ -338,8 +340,8 @@ build on. It does not re-read the brief or the first review
 package: the findings carry what it verifies. The re-reviewer verdicts
 each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
 diff only. New Critical/Important breakage in the fix diff joins the open
-findings list. Out-of-scope observations go to the ledger as deferred
-minors — they never extend the loop.
+findings list. Out-of-scope observations go to the ledger as side findings
+(critical ones to the owner at once) — they never extend the loop.
 
 **After the round,** append to the ledger:
 `Task <N>: fix round 1/1 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`

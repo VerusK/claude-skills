@@ -115,7 +115,7 @@ Save the reviewed artifact before edits each round (document copy or exact Git r
 
 Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 
-1. The full text of `reviewer.md` from this skill's directory, verbatim. Then `TASK CONTRACT:` the goal, acceptance criteria and exclusions from kickoff, verbatim, in every round (from the plan header or spec, else the owner's request as worded; for path and codebase scope the named scope). The contract is fixed: a later round never rewrites it.
+1. The full text of `reviewer.md` from this skill's directory, verbatim. Then `TASK CONTRACT:` the goal, acceptance criteria and exclusions from kickoff, verbatim, in every round (from the plan header or spec, else the owner's request as worded, complete with its exclusions; for path and codebase scope the named scope goes in the `SCOPE:` line and the owner's request, its criteria and exclusions stay separate in the contract). The contract is fixed: a later round never rewrites it.
 2. A 3–6 line summary, under a scope-appropriate header. Branch scope: `WHAT WAS IMPLEMENTED:`, written from the plan and `git log --oneline BASE..HEAD`. Path and codebase scope: `WHAT IS UNDER REVIEW:`, describing what the files under review are and what they are for — nothing was necessarily "implemented", so do not claim it was.
    Include relevant business rules and their sources from the task or kickoff chat when available, especially for bounded work without a spec. Preserve uncertainties. Use only a short summary, without private examples or a QA corpus. Omit this context when absent.
 3. The scope block, one value per line, so the reviewer knows what it is looking at:
@@ -188,7 +188,7 @@ That keeps the tree clean for the fix wave and stops an untracked report from pu
 
 The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Wait for owner approval even for a single option before applying the automatic rules below. Record the answer and include only authorized actions in the wave. Never put those options to the judge or treat approval as verification.
 
-Before choosing any fix, even a single one, check its link to the [task contract](../../references/runtime.md#task-contract-and-scope): a regression this task introduced, or the minimum an acceptance criterion needs, with a concrete scenario and consequence. A finding without that link, and everything under `## Outside the task`, is a side finding: record it as `Side finding: <one-liner> — <consequence>` with the decisions, fix nothing and block nothing. Show a CRITICAL one to the owner in chat at once and carry on.
+Before choosing any fix, even a single one, check its link to the [task contract](../../references/runtime.md#task-contract-and-scope): a regression this task introduced, or the minimum an acceptance criterion needs, with a concrete scenario and consequence. A finding without that link (a defect of any age that makes an acceptance criterion fail is linked), and everything under `## Outside the task`, is a side finding: record it as `Side finding: <one-liner> — <consequence>` with the decisions, fix nothing and block nothing. Show a CRITICAL one to the owner in chat at once and carry on.
 
 Parse `## Findings (confidence 7+)`. For each finding, in order of severity:
 
@@ -216,7 +216,7 @@ Findings in the Appendix are not acted on; leave them in the report.
 
 Round 3 is triage only. Skip the fixes below, record decisions and deferred actions in the summary, then go to section 5. In rounds 1 and 2 apply at most one wave per round.
 
-In report-only mode skip this section and section 5: print the fix list below as a checklist for the user to apply, close the reviewer session (the block at the start of section 6), escalate confirmed blockers with section 5’s evidence, then stop. Nothing is committed in report-only mode.
+In report-only mode skip this section and section 5: print the fix list below as a checklist for the user to apply, close the reviewer session (the block at the start of section 6), escalate confirmed blockers with section 5’s evidence, give the section-6 summary (side-finding questions included, no hand-off), then stop. Nothing is committed in report-only mode.
 
 The report is already committed by the step at the end of section 2, so the tree is clean here. Find the repo's test command, in this order: the plan's header, `CLAUDE.md` or `AGENTS.md`, then `package.json` scripts / `Makefile` targets / `pyproject.toml`. If none of them names one, say so in the hand-off and skip the suite rather than guessing.
 
