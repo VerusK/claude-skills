@@ -84,7 +84,7 @@ The report path is named on its own line at the end of this prompt. Save the rep
 ## Appendix (confidence below 7)
 <lines in finding format, or "None">
 ## Outside the task
-<defects that predate the task or lie outside its contract, one per line in finding format with the evidence, marked CRITICAL only as defined above; "None" when clean and on rounds 2 and 3>
+<defects that predate the task or lie outside its contract and do not make an acceptance criterion fail, one per line in finding format with the evidence, marked CRITICAL only as defined above; "None" when clean and on rounds 2 and 3>
 ## Section notes
 ### 0. Scope challenge
 ### 1. Requirements

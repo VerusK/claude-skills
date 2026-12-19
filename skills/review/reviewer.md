@@ -39,7 +39,7 @@ where they can change the outcome. For monetary paths, use distinct values
 for available balance, face value, limits and fees to expose substitutions.
 
 On repeats use the pre-fix state from FIX DELTA as the comparison baseline even without a branch base. In round 1, compare the same scenario at BASE and in the reviewed version to distinguish
-regressions from pre-existing defects; a pre-existing defect is not a finding of this review. With no BASE, assess current behavior
+regressions from pre-existing defects; a pre-existing defect is not a finding of this review unless it makes an acceptance criterion fail. With no BASE, assess current behavior
 without claiming a regression. Try to disprove each suspected defect by checking
 upstream guards, downstream corrections and contrary tests. Drop refuted claims.
 
@@ -89,7 +89,7 @@ The report path is named on its own line at the end of this prompt. Save the rep
 ## Appendix (confidence below 7)
 <lines in finding format, or "None">
 ## Outside the task
-<defects that predate the task or lie outside its contract, one per line in finding format with the evidence, marked CRITICAL only as defined above; "None" when clean and on rounds 2 and 3>
+<defects that predate the task or lie outside its contract and do not make an acceptance criterion fail, one per line in finding format with the evidence, marked CRITICAL only as defined above; "None" when clean and on rounds 2 and 3>
 ## Plan alignment notes
 <one short paragraph; "No issues found" when clean, "No plan given" when PLAN and SPEC are both none>
 ## Ledger triage

@@ -105,3 +105,12 @@ test("side findings from workers, re-reviews and report-only runs reach the owne
   assert.match(read("skills/review/SKILL.md"), /give the section-6 summary \(side-finding questions included, no hand-off\)/);
   assert.match(read("skills/spec-review/SKILL.md"), /Entries under `## Outside the task` stay in the report/);
 });
+
+test("no age-based exclusion survives without the acceptance exception, and critical worker findings return at once", () => {
+  assert.match(read("references/runtime.md"), /and do not make an acceptance criterion fail, never block/);
+  assert.match(read("agents/verus-reviewer.md"), /and do not make an acceptance criterion fail, never block/);
+  assert.match(read("skills/review/reviewer.md"), /unless it makes an acceptance criterion fail/);
+  assert.match(read("skills/subagent-driven-development/implementer-prompt.md"), /return at once with status NEEDS_CONTEXT/);
+  assert.match(read("skills/subagent-driven-development/SKILL.md"), /is not a question: show it to the owner at once/);
+  assert.match(read("skills/review/SKILL.md"), /End with the report-only exit of section 4/);
+});

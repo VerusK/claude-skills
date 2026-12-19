@@ -32,8 +32,10 @@ Subagent (verus-worker):
     the task does not need. A defect you notice outside the task, of any
     severity, is not yours to fix: list it in your report under **Side
     findings** (one line: where, what, consequence). If it is critical (loss of
-    data or money, a security hole, an outage in progress), also put one line
-    starting `CRITICAL side finding:` in your final message.
+    data or money, a security hole, an outage in progress), stop at a safe
+    point and return at once with status NEEDS_CONTEXT and one line starting
+    `CRITICAL side finding:`: the controller forwards it to the owner without
+    waiting and resumes you.
 
     ## Before You Begin
 

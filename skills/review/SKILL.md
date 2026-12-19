@@ -105,7 +105,7 @@ fi
 Mode depends on the working tree, ignoring this skill's and the launcher's own artifacts (`docs/reviews/`, `.context/`) — a report left behind by an earlier run must not flip the next run into report-only:
 
 - clean (`MODE=full`) → **full mode**: review, fix wave, re-review, hand-off.
-- dirty (`MODE=report-only`) → **report-only mode**: in branch scope review `git diff BASE` (working tree including uncommitted changes), in path and codebase scope review the working-tree contents of the files, so the skill is usable mid-task; the report title says `(includes uncommitted changes)`; findings are still judged and printed as decision blocks, but no fix subagent is dispatched and nothing is committed. End with the fix list (section 4) for the user to apply, then stop — no hand-off to `finishing-a-development-branch`.
+- dirty (`MODE=report-only`) → **report-only mode**: in branch scope review `git diff BASE` (working tree including uncommitted changes), in path and codebase scope review the working-tree contents of the files, so the skill is usable mid-task; the report title says `(includes uncommitted changes)`; findings are still judged and printed as decision blocks, but no fix subagent is dispatched and nothing is committed. End with the report-only exit of section 4 (the fix list for the user to apply, the session close, the section-6 summary), then stop — no hand-off to `finishing-a-development-branch`.
 
 The block prints the `git status --porcelain` lines that caused `MODE=report-only`; show them to the user so the mode is never a surprise.
 

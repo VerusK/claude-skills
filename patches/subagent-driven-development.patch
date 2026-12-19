@@ -1,6 +1,6 @@
 diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-development/SKILL.md
 --- vendor/subagent-driven-development/SKILL.md	2026-12-19 15:23:36
-+++ skills/subagent-driven-development/SKILL.md	2026-12-19 15:53:20
++++ skills/subagent-driven-development/SKILL.md	2026-12-19 15:54:47
 @@ -32,99 +32,26 @@
  
  ## When to Use
@@ -262,7 +262,8 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 +
  **DONE_WITH_CONCERNS:** The implementer completed the work but flagged doubts. Read the concerns before proceeding. If the concerns are about correctness or scope, address them before review. If they're observations (e.g., "this file is getting large"), note them and proceed to review.
  
- **NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
+-**NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
++**NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch. A `CRITICAL side finding:` line is not a question: show it to the owner at once, then resume the implementer.
  
  **BLOCKED:** The implementer cannot complete the task. Assess the blocker:
  1. If it's a context problem, provide more context and re-dispatch with the same model
@@ -581,8 +582,8 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -```
 diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subagent-driven-development/implementer-prompt.md
 --- vendor/subagent-driven-development/implementer-prompt.md	2026-12-19 15:23:36
-+++ skills/subagent-driven-development/implementer-prompt.md	2026-12-19 15:53:20
-@@ -2,23 +2,39 @@
++++ skills/subagent-driven-development/implementer-prompt.md	2026-12-19 15:54:47
+@@ -2,23 +2,41 @@
  
  Use this template when dispatching an implementer subagent.
  
@@ -620,13 +621,15 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
 +    the task does not need. A defect you notice outside the task, of any
 +    severity, is not yours to fix: list it in your report under **Side
 +    findings** (one line: where, what, consequence). If it is critical (loss of
-+    data or money, a security hole, an outage in progress), also put one line
-+    starting `CRITICAL side finding:` in your final message.
++    data or money, a security hole, an outage in progress), stop at a safe
++    point and return at once with status NEEDS_CONTEXT and one line starting
++    `CRITICAL side finding:`: the controller forwards it to the owner without
++    waiting and resumes you.
 +
      ## Before You Begin
  
      If you have questions about:
-@@ -39,7 +55,11 @@
+@@ -39,7 +57,11 @@
      5. Self-review (see below)
      6. Report back
  
@@ -639,7 +642,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      **While you work:** If you encounter something unexpected or unclear, **ask questions**.
      It's always OK to pause and clarify. Don't guess or make assumptions.
-@@ -47,6 +67,16 @@
+@@ -47,6 +69,16 @@
      While iterating, run the focused test for what you're changing; run the
      full suite once before committing, not after every edit.
  
@@ -656,7 +659,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      ## You Do Not Dispatch Subagents
  
      Do all of this task's work yourself. Never spawn a subagent to
-@@ -69,8 +99,8 @@
+@@ -69,8 +101,8 @@
        it as DONE_WITH_CONCERNS — don't split files on your own without plan guidance
      - If an existing file you're modifying is already large or tangled, work carefully
        and note it as a concern in your report
@@ -667,7 +670,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## When You're in Over Your Head
  
-@@ -86,7 +116,7 @@
+@@ -86,7 +118,7 @@
  
      **How to escalate:** Report back with status BLOCKED or NEEDS_CONTEXT. Describe
      specifically what you're stuck on, what you've tried, and what kind of help you need.
@@ -676,7 +679,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      or break the task into smaller pieces.
  
      ## Before Reporting Back: Self-Review
-@@ -111,7 +141,9 @@
+@@ -111,7 +143,9 @@
      **Testing:**
      - Do tests actually verify behavior (not just mock behavior)?
      - Did I follow TDD if required?
@@ -687,7 +690,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      - Is the test output pristine (no stray warnings or noise)?
  
      If you find issues during self-review, fix them now before reporting.
-@@ -119,11 +151,14 @@
+@@ -119,11 +153,14 @@
      ## After Review Findings
  
      If the task review finds issues, you will be resumed with the findings.
@@ -707,7 +710,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## Report Format
  
-@@ -136,13 +171,21 @@
+@@ -136,13 +173,21 @@
      - Files changed
      - Self-review findings (if any)
      - Any issues or concerns
