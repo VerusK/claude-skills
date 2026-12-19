@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: External engineering review of an implementation plan before any code is written. Launches Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent), routes confidence-7+ findings through the TypeSafe judge, revises the plan, allows up to three rounds and blocks automatic hand-off on unresolved confirmed P0/P1, then shows the user the plan's key architecture decisions and goes on to execution without stopping. Use after writing-plans, when asked to "review the plan", or before subagent-driven-development.
+description: External engineering review of an implementation plan before any code is written. Launches Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent), routes confidence-7+ findings through the TypeSafe judge, revises the plan, allows up to three rounds and blocks automatic hand-off on unresolved confirmed in-scope P0/P1, then shows the user the plan's key architecture decisions and goes on to execution without stopping. Use after writing-plans, when asked to "review the plan", or before subagent-driven-development.
 argument-hint: "<path to plan .md>"
 ---
 
@@ -22,7 +22,7 @@ Save the reviewed artifact before edits each round (document copy or exact Git r
 
 Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 
-1. The full text of `reviewer.md` from this skill's directory.
+1. The full text of `reviewer.md` from this skill's directory, then `TASK CONTRACT:` the goal, acceptance criteria and exclusions from kickoff, verbatim, in every round (the plan header's copy of the task contract, plus the spec's Goal, Acceptance criteria and Non-goals). The contract is fixed: a later round never rewrites it.
 2. Round 1 only: `THE PLAN:` followed by the plan file verbatim inside a fence longer than any backtick run in the plan — use seven backticks unless the plan contains a run of seven or more, then go longer still.
 3. `Referenced source files:` followed by the repo-relative paths mentioned in the plan that are real files: grep the plan for path-like tokens containing `/`, keep those that pass `test -f`, drop anything under `node_modules/` (repo-local `agents/`, `.claude/` and `.codex/` files stay as data), deduplicate and sort, and keep at most 40 entries.
 4. On rounds 2 and 3: `Previous report:` followed by the immediately preceding report verbatim, curator rulings and deferred items. Include `FIX DELTA:` with the actual before/after diff from the preceding reviewed snapshot and a mapping to findings. Append `Verify fixes only and report only regressions caused by the fixes. Mark resolved, still active and unverified items separately.`
@@ -63,11 +63,13 @@ echo "reviewer_exit=$?"
 
 The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Wait for owner approval even for a single option before applying the automatic rules below. Record the answer and include only authorized actions in the wave. Never put those options to the judge or treat approval as verification.
 
+Before choosing any fix, even a single one, check its link to the [task contract](../../references/runtime.md#task-contract-and-scope): a regression this task introduced, or the minimum an acceptance criterion needs, with a concrete scenario and consequence. A finding without that link, and everything under `## Outside the task`, is a side finding: record it as `Side finding: <one-liner> — <consequence>` with the decisions, fix nothing and block nothing. Show a CRITICAL one to the owner in chat at once and carry on.
+
 Parse `## Findings (confidence 7+)`. For each finding, in order of severity:
 
 For confirmed findings decide whether the finding is a real choice.
 
-**One reasonable fix** — for example a reproduced bug with an obvious remedy, or a factual error in a document: do not call the judge. Accept it and print, in place of a decision block:
+**One reasonable fix**, once its link to the contract is checked — for example a reproduced bug with an obvious remedy, or a factual error in a document: do not call the judge. Accept it and print, in place of a decision block:
 
 `accepted without the judge: <finding one-liner> — <the evidence: reproduction, file:line, command output>`
 
@@ -87,11 +89,11 @@ Findings in the Appendix are not acted on; leave them in the report.
 
 Round 3 is triage only. Skip the fixes below, record decisions and deferred actions in the summary, then go to section 5. In rounds 1 and 2 apply at most one wave per round.
 
-Apply to `PLAN` directly (edit tasks, add tests, add steps) the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, and every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the plan. Append to the plan a section:
+Apply to `PLAN` directly (edit tasks, add tests, add steps) the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, and every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the plan. Change only what the findings name; add a test only for changed behavior or an important boundary, not one per finding. Append to the plan a section:
 
 ```
 ## Plan review decisions (round N)
-<one decision block per judged finding, one "accepted without the judge: …" line per finding decided without it, and a "Left as is: <finding> — <argument>" line for each finding the judge or the user chose to leave>
+<one decision block per judged finding, one "accepted without the judge: …" line per finding decided without it, a "Left as is: <finding> — <argument>" line for each finding the judge or the user chose to leave, and a "Side finding: …" line for each finding outside the task>
 ```
 
 Commit only the plan: `git add -- "$PLAN" && git commit -m "docs(plan): apply plan-review round N" -- "$PLAN"`.
@@ -143,5 +145,5 @@ Do not wait for a reply: this is information, not a gate. Say: "Plan review done
 
 - Never start implementation from this skill.
 - Never edit `REPORT`; it is the reviewer's artifact. Decisions go into the plan.
-- Three rounds maximum. In rounds 1 and 2, residual P2/P3 go to the plan's `Plan review decisions (round N)` section as "deferred" — a separate heading from the `Review decisions (round N)` section the `review` skill appends after the code exists, so the two never collide in one plan.
+- Three rounds and two fix waves maximum for this stage; a subtask or restart never resets them. Only confirmed in-scope P0/P1 block; P2/P3 and side findings never start a round. In rounds 1 and 2, residual P2/P3 go to the plan's `Plan review decisions (round N)` section as "deferred" — a separate heading from the `Review decisions (round N)` section the `review` skill appends after the code exists, so the two never collide in one plan.
 - Whenever this skill stops — hand-off, a stop after any round, report-only mode, a red suite — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.

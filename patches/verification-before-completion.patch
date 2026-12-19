@@ -1,0 +1,12 @@
+diff -ruN vendor/verification-before-completion/SKILL.md skills/verification-before-completion/SKILL.md
+--- vendor/verification-before-completion/SKILL.md	2026-12-19 15:23:36
++++ skills/verification-before-completion/SKILL.md	2026-12-19 15:28:25
+@@ -25,7 +25,7 @@
+ BEFORE claiming any status or expressing satisfaction:
+ 
+ 1. IDENTIFY: What command proves this claim?
+-2. RUN: Execute the FULL command (fresh, complete)
++2. RUN: Execute the FULL command (fresh, complete); for "done", check each acceptance criterion of the task contract, not only that the suite is green
+ 3. READ: Full output, check exit code, count failures
+ 4. VERIFY: Does output confirm the claim?
+    - If NO: State actual status with evidence

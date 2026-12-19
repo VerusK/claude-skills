@@ -34,6 +34,7 @@ sources:
     ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71
     license: MIT
     path: skills/verification-before-completion
+    patch: true
   - name: systematic-debugging
     repo: obra/superpowers
     ref: 5bf4e78011075bcfc0dc295f0724994cd123ee71

@@ -1,6 +1,6 @@
 ---
 name: review
-description: External code review by Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent) of a branch diff, a set of paths, or the whole codebase, against the plan and spec when they exist. Routes confidence-7+ findings through the TypeSafe judge, applies accepted fixes with one fix subagent per wave, allows up to three rounds and blocks automatic hand-off on unresolved confirmed P0/P1, then hands off to finishing-a-development-branch. Use at the end of subagent-driven-development, before merge, or when asked to "review the branch", "review these files" or "review the codebase".
+description: External code review by Codex in an Orca terminal beside the session (codex exec only as the launcher's last resort, then a fallback reviewer agent) of a branch diff, a set of paths, or the whole codebase, against the plan and spec when they exist. Routes confidence-7+ findings through the TypeSafe judge, applies accepted fixes with one fix subagent per wave, allows up to three rounds and blocks automatic hand-off on unresolved confirmed in-scope P0/P1, then hands off to finishing-a-development-branch. Use at the end of subagent-driven-development, before merge, or when asked to "review the branch", "review these files" or "review the codebase".
 argument-hint: "[all | <path|glob>... | <base>] — default: branch diff vs main"
 ---
 
@@ -115,7 +115,7 @@ Save the reviewed artifact before edits each round (document copy or exact Git r
 
 Create a temp file outside the repo (under `$TMPDIR`) containing, in order:
 
-1. The full text of `reviewer.md` from this skill's directory, verbatim.
+1. The full text of `reviewer.md` from this skill's directory, verbatim. Then `TASK CONTRACT:` the goal, acceptance criteria and exclusions from kickoff, verbatim, in every round (from the plan header or spec, else the owner's request as worded; for path and codebase scope the named scope). The contract is fixed: a later round never rewrites it.
 2. A 3–6 line summary, under a scope-appropriate header. Branch scope: `WHAT WAS IMPLEMENTED:`, written from the plan and `git log --oneline BASE..HEAD`. Path and codebase scope: `WHAT IS UNDER REVIEW:`, describing what the files under review are and what they are for — nothing was necessarily "implemented", so do not claim it was.
    Include relevant business rules and their sources from the task or kickoff chat when available, especially for bounded work without a spec. Preserve uncertainties. Use only a short summary, without private examples or a QA corpus. Omit this context when absent.
 3. The scope block, one value per line, so the reviewer knows what it is looking at:
@@ -188,11 +188,13 @@ That keeps the tree clean for the fix wave and stops an untracked report from pu
 
 The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Wait for owner approval even for a single option before applying the automatic rules below. Record the answer and include only authorized actions in the wave. Never put those options to the judge or treat approval as verification.
 
+Before choosing any fix, even a single one, check its link to the [task contract](../../references/runtime.md#task-contract-and-scope): a regression this task introduced, or the minimum an acceptance criterion needs, with a concrete scenario and consequence. A finding without that link, and everything under `## Outside the task`, is a side finding: record it as `Side finding: <one-liner> — <consequence>` with the decisions, fix nothing and block nothing. Show a CRITICAL one to the owner in chat at once and carry on.
+
 Parse `## Findings (confidence 7+)`. For each finding, in order of severity:
 
 For confirmed findings decide whether the finding is a real choice.
 
-**One reasonable fix** — for example a reproduced bug with an obvious remedy, or a factual error in a document: do not call the judge. Accept it and print, in place of a decision block:
+**One reasonable fix**, once its link to the contract is checked — for example a reproduced bug with an obvious remedy, or a factual error in a document: do not call the judge. Accept it and print, in place of a decision block:
 
 `accepted without the judge: <finding one-liner> — <the evidence: reproduction, file:line, command output>`
 
@@ -218,7 +220,7 @@ In report-only mode skip this section and section 5: print the fix list below as
 
 The report is already committed by the step at the end of section 2, so the tree is clean here. Find the repo's test command, in this order: the plan's header, `CLAUDE.md` or `AGENTS.md`, then `package.json` scripts / `Makefile` targets / `pyproject.toml`. If none of them names one, say so in the hand-off and skip the suite rather than guessing.
 
-Collect into one fix list the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, plus every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the code and stays off the list. If the list is empty, skip the fix wave and go on to recording the decisions. Otherwise dispatch ONE fix subagent — Claude Code: `subagent_type` = `verus-worker` (`verus-skills:verus-worker` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool. Give it the list, the spec path, the test command you found, the absolute path of the worktree under review and its branch, and the rules "work only in that worktree (`cd <worktree> && …`; before committing check `git -C <worktree> branch --show-current` prints the branch, otherwise commit nothing and report BLOCKED); fix all of them, run the full suite, commit as `fix(review): <summary>`; do not touch anything outside the findings; do not amend or rebase existing commits". Apply [worker routing](../../references/runtime.md#worker-routing) before dispatching the fix worker. Wait for it. Verify the suite yourself with `verification-before-completion` before continuing.
+Collect into one fix list the chosen action of every judged finding, whatever its option letter and whether the judge accepted it, it fell back to your recommendation, or the user chose it, plus every finding accepted without the judge. A "leave it as is" choice is recorded with the decisions but changes nothing in the code and stays off the list. If the list is empty, skip the fix wave and go on to recording the decisions. Otherwise dispatch ONE fix subagent — Claude Code: `subagent_type` = `verus-worker` (`verus-skills:verus-worker` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool. Give it the list, the spec path, the test command you found, the absolute path of the worktree under review and its branch, and the rules "work only in that worktree (`cd <worktree> && …`; before committing check `git -C <worktree> branch --show-current` prints the branch, otherwise commit nothing and report BLOCKED); fix all of them, run the full suite, commit as `fix(review): <summary>`; do not touch anything outside the findings, so no refactoring on the way; add a test only when a fix changes behavior or an important boundary, never one per finding, and never duplicating an existing test; do not amend or rebase existing commits". Include the task contract in its prompt. Apply [worker routing](../../references/runtime.md#worker-routing) before dispatching the fix worker. Wait for it. Verify the suite yourself with `verification-before-completion` before continuing.
 
 If the suite is red after the fix wave, report the failing tests to the user, escalate any unresolved blockers per section 5, close the reviewer session (the block at the start of section 6) and stop — do not start another round and do not hand off to `finishing-a-development-branch`.
 
@@ -228,7 +230,7 @@ Otherwise append to `PLAN`:
 
 ```
 ## Review decisions (round N)
-<one decision block per judged finding, one "accepted without the judge: …" line per finding decided without it, and a "Left as is: <finding> — <argument>" line for each finding the judge or the user chose to leave>
+<one decision block per judged finding, one "accepted without the judge: …" line per finding decided without it, a "Left as is: <finding> — <argument>" line for each finding the judge or the user chose to leave, and a "Side finding: …" line for each finding outside the task>
 ```
 
 Then commit the plan change: `git add "<PLAN>" && git commit -m "docs(plan): apply review round N"`.
@@ -251,7 +253,7 @@ SESSION="<the SESSION printed by section 2>"
 bash "$SKILLS_REPO/scripts/reviewer.sh" --close-session "$SESSION"
 ```
 
-Report to the user: scope reviewed, rounds run, reviewer path used, findings fixed/rejected/asked, path of every report written, suite status, and **Not verified and why** — the last report's section of that name, plus anything this session did not check (a suite not run, a reviewer path that fell back, a fix wave not re-reviewed). Include any round-3 decisions.
+Report to the user: scope reviewed, rounds run, reviewer path used, findings fixed/rejected/asked, path of every report written, suite status, and **Not verified and why** — the last report's section of that name, plus anything this session did not check (a suite not run, a reviewer path that fell back, a fix wave not re-reviewed). Include any round-3 decisions. Branch scope in full mode hands the side findings on to `finishing-a-development-branch`, whose final report asks the questions. Every other ending (path scope, codebase scope, report-only mode, BLOCK) ends this report with them: if the review turned up useful side findings, the short `Завести задачу на <subject>?` questions from [task contract and scope](../../references/runtime.md#task-contract-and-scope), with no waiting, no needs-you and no issue created without the owner's yes.
 
 Before any hand-off, check all rounds. A confirmed P0/P1 at confidence 7+ deferred or left in place means BLOCK. A blocker fix made after the last review or never verified by a subsequent reviewer also means BLOCK. Neither a green suite nor approval alone counts as verification.
 
@@ -268,5 +270,5 @@ In branch scope and full mode, then say: "Review done. Using `finishing-a-develo
 - Exactly one fix subagent per nonempty wave; never one per finding.
 - Report-only mode never commits, never dispatches a fix subagent, never hands off.
 - Path and codebase scope never hand off to `finishing-a-development-branch`.
-- At most two fix waves. In rounds 1 and 2, residual P2/P3 are listed as deferred in the plan section above, so `finishing-a-development-branch` can show them.
+- At most two fix waves and three rounds for this stage; a subtask or restart never resets them. Only confirmed in-scope P0/P1 block; P2/P3 and side findings never start a round. In rounds 1 and 2, residual P2/P3 are listed as deferred in the plan section above, so `finishing-a-development-branch` can show them.
 - Whenever this skill stops — hand-off, a stop after any round, report-only mode, a red suite — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.

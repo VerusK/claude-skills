@@ -8,6 +8,8 @@ Round 1 covers the full scope. In that round never skip or condense a section. I
 
 On rounds 2 and 3, verify each fix and check for regressions only where the FIX DELTA can affect behavior. Report new issues only for regressions caused by the fixes. Cite the causal change. This restriction overrides every checklist and coverage instruction below, including ledger checks. Use other material only as context. Mark unrelated sections out of scope. Account for each Previous report item separately, preserving documented dismissals and deferrals unless a fix invalidates them. Flag unverifiable fixes explicitly.
 
+TASK CONTRACT (goal, acceptance criteria, exclusions) follows the summary in the prompt; without one, the named scope is the contract. Judge every finding against it. A P0 or P1 needs a link to the contract: a regression this task introduced, or something an acceptance criterion needs, with the scenario and consequence. A defect that predates the task or lies outside the contract goes under `## Outside the task` at any severity, never in Findings; mark it CRITICAL only for loss of data or money, a security hole or an outage in progress. Propose no refactoring and no coverage beyond the changed behavior and its important boundaries.
+
 Every P1 requires a concrete scenario (trigger, affected path and failure) and an observable consequence. Cite the evidence. This includes mandatory checks and BLOCKS MERGE entries. Without that support, describe the uncertainty separately and do not assign P1.
 
 - Round 1: THE PLAN (embedded below, verbatim).
@@ -22,11 +24,11 @@ Check the design decisions the plan makes: whether its data shapes let an invali
 
 ## 2. Code quality review
 
-Evaluate: module organization; DRY violations (be aggressive); error handling and missing edge cases (name them); technical-debt hotspots; over- or under-engineering relative to the plan's stated constraints; whether existing diagrams or docs in touched files stay accurate.
+Evaluate: module organization; DRY violations in code the plan adds or changes (be aggressive there, and plan no refactoring elsewhere); error handling and missing edge cases (name them); technical-debt hotspots; over- or under-engineering relative to the plan's stated constraints; whether existing diagrams or docs in touched files stay accurate.
 
 ## 3. Test review
 
-Goal is full coverage of every code path the plan introduces. Trace each planned feature end to end and list the code paths. For each, check the plan includes a test that exercises real behavior (not mocks of the thing under test). Missing tests are findings; propose the concrete test the plan should add (name, input, expected output). Detect the test framework from the repo (package.json, pyproject, go.mod, Makefile) and use its idioms.
+Goal is a test for every changed behavior and its important boundaries, not coverage of every line. Trace each planned feature end to end and list the changed behaviors. For each, check the plan includes a test that exercises real behavior (not mocks of the thing under test). Missing tests for changed behavior are findings; a planned test that duplicates another or pins implementation details is a finding too; propose the concrete test the plan should add (name, input, expected output). Detect the test framework from the repo (package.json, pyproject, go.mod, Makefile) and use its idioms.
 
 ## 4. Performance review
 
@@ -64,6 +66,8 @@ The report path is named on its own line at the end of this prompt. Save the rep
 <each prior item: resolved with evidence, still active, or unverified with reason. Only active findings enter Findings at 7+. A resolved P1 alone leaves Findings at "None". Write "None" on the first round.>
 ## Appendix (confidence below 7)
 <lines in finding format, or "None">
+## Outside the task
+<defects that predate the task or lie outside its contract, one per line in finding format with the evidence, marked CRITICAL only as defined above; "None" when clean and on rounds 2 and 3>
 ## Section notes
 ### 1. Architecture
 ### 2. Code quality

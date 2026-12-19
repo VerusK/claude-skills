@@ -10,6 +10,8 @@ Round 1 covers the full scope. In that round never skip or condense a section. I
 
 On rounds 2 and 3, verify each fix and check for regressions only where the FIX DELTA can affect behavior. Report new issues only for regressions caused by the fixes. Cite the causal change. This restriction overrides every checklist and coverage instruction below, including ledger checks. Use other material only as context. Mark unrelated sections out of scope. Account for each Previous report item separately, preserving documented dismissals and deferrals unless a fix invalidates them. Flag unverifiable fixes explicitly.
 
+TASK CONTRACT (goal, acceptance criteria, exclusions) follows the summary in the prompt; without one, the named scope is the contract. Judge every finding against it. A P0 or P1 needs a link to the contract: a regression this task introduced, or something an acceptance criterion needs, with the scenario and consequence. A defect that predates the task or lies outside the contract goes under `## Outside the task` at any severity, never in Findings; mark it CRITICAL only for loss of data or money, a security hole or an outage in progress. Propose no refactoring and no coverage beyond the changed behavior and its important boundaries.
+
 Every P1 requires a concrete scenario (trigger, affected path and failure) and an observable consequence. Cite the evidence. This includes mandatory checks and BLOCKS MERGE entries. Without that support, describe the uncertainty separately and do not assign P1.
 
 - WHAT WAS IMPLEMENTED (branch scope) or WHAT IS UNDER REVIEW (a named set of files, or the whole codebase): the summary below, under whichever of the two headers the prompt uses. It describes the material, not a claim that all of it is new work.
@@ -37,7 +39,7 @@ where they can change the outcome. For monetary paths, use distinct values
 for available balance, face value, limits and fees to expose substitutions.
 
 On repeats use the pre-fix state from FIX DELTA as the comparison baseline even without a branch base. In round 1, compare the same scenario at BASE and in the reviewed version to distinguish
-regressions from pre-existing defects. With no BASE, assess current behavior
+regressions from pre-existing defects; a pre-existing defect is not a finding of this review. With no BASE, assess current behavior
 without claiming a regression. Try to disprove each suspected defect by checking
 upstream guards, downstream corrections and contrary tests. Drop refuted claims.
 
@@ -45,7 +47,7 @@ upstream guards, downstream corrections and contrary tests. Drop refuted claims.
 
 **Design:** types or structures that let an invalid state be written; outside input validated deep inside instead of parsed once at the boundary, or re-checked after it was; business logic tangled with I/O instead of kept in pure functions; operations that leave a different state when run twice or rerun after a crash halfway; shared mutable state with more than one writer; a new requirement bolted onto a design it does not fit; complexity the change made unnecessary but left in place.
 
-**Tests:** tests verify real behavior, not mocks of the unit under test; a test that would still pass if every function under test returned nothing (null, empty, default) asserts nothing; edge cases covered; integration tests where behavior crosses modules; suite passes (run it if a test command is documented in the repo).
+**Tests:** tests verify real behavior, not mocks of the unit under test; a test that would still pass if every function under test returned nothing (null, empty, default) asserts nothing; edge cases covered; integration tests where behavior crosses modules; tests the task added or changed that duplicate each other or pin implementation details (private calls, call order, internal structure) instead of behavior are P3 at most; suite passes (run it if a test command is documented in the repo).
 
 **Production readiness:** migrations, backward compatibility, docs, secrets, no debug leftovers.
 
@@ -86,6 +88,8 @@ The report path is named on its own line at the end of this prompt. Save the rep
 <each prior item: resolved with evidence, still active, or unverified with reason. Only active findings enter Findings at 7+. A resolved P1 alone leaves Findings at "None". Write "None" on the first round.>
 ## Appendix (confidence below 7)
 <lines in finding format, or "None">
+## Outside the task
+<defects that predate the task or lie outside its contract, one per line in finding format with the evidence, marked CRITICAL only as defined above; "None" when clean and on rounds 2 and 3>
 ## Plan alignment notes
 <one short paragraph; "No issues found" when clean, "No plan given" when PLAN and SPEC are both none>
 ## Ledger triage

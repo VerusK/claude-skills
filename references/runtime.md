@@ -88,14 +88,25 @@ remains the durable record across compaction. Use bounded waits and the
 host's progress cadence; keep users informed while a child or command is
 running. Report the actual exit code and output before proceeding.
 
+## Task contract and scope
+
+Kickoff and every skill after it run on one contract. Every skill that dispatches an implementer, fixer or reviewer, or launches the external reviewer, passes it verbatim.
+
+- **Contract.** Goal, acceptance criteria and exclusions (what must not change), recorded by kickoff: in the chat design for bounded work, in the spec's Goal, Acceptance criteria and Non-goals for architectural work, copied into the plan header. With no kickoff (a standalone review, a direct request) the contract is the owner's request as worded and the scope it names.
+- **Scope.** It grows only on the owner's direct request. A finding, a reviewer's idea or a worker's suggestion is not one.
+- **Choosing a fix.** Before choosing any fix, including when only one exists, check its link to the contract: the finding is a regression this task introduced, or the fix is the minimum an acceptance criterion needs. Both need a concrete scenario (trigger, path, failure) and an observable consequence. A finding with no such link is outside the task, whatever its severity.
+- **Outside the task.** Defects that predate the task or sit outside it never block and are not fixed here, at any severity. A critical one (loss of data or money, a security hole, an outage in progress) is shown to the owner at once in chat, and work goes on without waiting. Fix nothing on the way: no incidental refactoring, no coverage beyond the changed behavior and its important boundaries.
+- **Tests.** Write tests for the changed behavior and its important boundaries, not one per review finding. At the end of the task read every test it added or changed: remove duplicates and tests bound to the implementation (private calls, call order, internal structure), keep the ones that pin behavior, and rerun the suite.
+- **Side findings in the final report.** Collect them from the decision logs, the ledger and the review reports. Only when the task turned up useful ones, end the owner's final report with a short list of unique questions in the form `Завести задачу на <subject>?`, each with the consequence of leaving it. Do not wait for an answer, do not mark the task needs-you, never create the issue without the owner's yes. Skip trivia; with nothing useful, write no such section.
+
 ## External review rounds
 
 Only spec-review, plan-review and review use this table. The per-task
 review limit in subagent-driven-development stays unchanged.
 
-Each stage has its own three rounds and two fix waves. Round 1 covers the full scope. Later rounds verify fixes and only regressions caused by those fixes. The curator documents disputed findings with evidence and reasoning. Only the owner may accept real risk, authorize spending or extend limits.
+Each stage has its own three rounds and two fix waves; a subtask, a fix wave or a worker restart never starts a new budget. Round 1 reviews every change of the task. Later rounds verify fixes and only regressions caused by those fixes. The curator documents disputed findings with evidence and reasoning. Only the owner may accept real risk, authorize spending or extend limits.
 
-After triage, track every confirmed P0/P1 at confidence 7+ across rounds.
+After triage, track every confirmed P0/P1 at confidence 7+ that falls inside the [task contract](#task-contract-and-scope) across rounds. A defect outside the task is a side finding and blocks nothing.
 Include BLOCKS MERGE ledger entries as P1. Check the evidence against the
 current artifact. Record why a false positive was dismissed. A decision to
 leave a real problem in place does not dismiss it. P2/P3 alone never
