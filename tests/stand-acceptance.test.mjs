@@ -137,9 +137,22 @@ test("the rule does not touch the shell safety rails or the local acceptance rul
   assert.match(read("USING.md"), /references\/runtime\.md#local-acceptance/);
 });
 
+const OVERGRANT = /stand acceptance[^.]*\b(includes|allows|covers|permits|lets you) (you to )?(a )?(merg\w*|production|real payments|external sends|taking over|take over|modify\w*|touch\w*|extend\w*|releas\w*)\b[^.]*/i;
+
+test("negative: the over-grant detector flags grants over merges, production, payments and someone else's booking or data", () => {
+  for (const bad of [
+    "Stand acceptance allows taking over someone else's booking.",
+    "Stand acceptance covers production.",
+    "Stand acceptance includes a merge of the PR.",
+    "Stand acceptance allows you to modify another team's data.",
+    "Stand acceptance covers real payments.",
+    "Stand acceptance permits external sends.",
+  ]) assert.match(bad, OVERGRANT, bad);
+  assert.doesNotMatch("Stand acceptance is also not replaced by a local run.", OVERGRANT);
+});
+
 test("negative: no file claims the grant covers merges, production or someone else's resources", () => {
   for (const f of ["references/runtime.md", "USING.md", "agents/verus-worker.md", "skills/kickoff/SKILL.md", "skills/subagent-driven-development/SKILL.md", "skills/subagent-driven-development/implementer-prompt.md", "skills/verification-before-completion/SKILL.md"]) {
-    const t = read(f);
-    assert.doesNotMatch(t, /stand acceptance[^.]*\b(includes|allows|covers) (a )?(merge|production|real payments)/i, f);
+    assert.doesNotMatch(read(f), OVERGRANT, f);
   }
 });
