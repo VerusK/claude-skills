@@ -53,6 +53,28 @@ Subagent (verus-worker):
     mandatory stand acceptance. Full rule:
     references/runtime.md#local-acceptance.
 
+    ## Stand acceptance
+
+    (The controller includes this section only when your task assigns
+    acceptance on a test stand; otherwise it does not apply to you.)
+
+    Within that acceptance, without asking again: check for a free test stand
+    and book it the project's regular way, re-check the booking before each
+    rollout, roll out the branch under test by the project's rules, create
+    marked synthetic companies, users, roles and records, and run and repeat
+    the API and UI checks. A busy stand means wait or pick a free one. Never
+    touch someone else's booking or data, never bypass a check, never touch
+    real data. When the run ends, also after a failure, delete only your own
+    data, verify the cleanup and release your own booking. If your booking is
+    lost, stop all writes at once and report to the controller what you
+    created and where; the controller does the safe cleanup. UI checks use
+    only `orca tab` in a separate temporary profile that you delete
+    afterwards; never the owner's Chrome, a Playwright MCP or a remote
+    debugging port. Real payments, external sends, shared infrastructure,
+    production and merging a PR are not covered and need the owner's separate
+    permission. Project rules and independent acceptance stay in force. Full
+    rule: references/runtime.md#stand-acceptance.
+
     ## Before You Begin
 
     If you have questions about:

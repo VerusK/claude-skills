@@ -32,6 +32,8 @@ stop and ask.
 
 Creating, using and deleting your own disposable local test resources (a temporary database, container, schema or synthetic records) is neither an irreversible or destructive operation nor an outside side effect: do it without asking, under [local acceptance](../../references/runtime.md#local-acceptance). Shared environments, other people's or real data, payments, paid resources, external sends, merges and rollouts stay behind the stops above, and mandatory stand acceptance is never replaced by a local run.
 
+When the plan or the owner assigns acceptance on a test stand, booking a free stand the project's regular way, rolling out the branch under test, creating marked synthetic data and running and repeating the API/UI checks are not stops either: do them without asking, under [stand acceptance](../../references/runtime.md#stand-acceptance), and put that rule's text in the prompt of every implementer and fixer whose task includes it. Project rules and independent acceptance stay. Someone else's booking or data, real payments, external sends, shared infrastructure, production and merging a PR stay behind the stops above. If an implementer reports a lost booking, it has stopped writing: take over the safe cleanup yourself, only of what it created, and verify it.
+
 ## When to Use
 
 Use for a reviewed plan with independent tasks. This is the distro's delegated execution path. For illustrative flow diagrams and a worked

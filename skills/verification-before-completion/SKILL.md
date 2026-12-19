@@ -21,6 +21,8 @@ If you haven't run the verification command in this message, you cannot claim it
 
 Local acceptance of the task needs no approval: use isolated temporary databases, containers and synthetic data of your own, clean them up and check the cleanup, as in [local acceptance](../../references/runtime.md#local-acceptance). It never replaces mandatory stand acceptance.
 
+When the task assigns acceptance on a test stand, run it without asking again as in [stand acceptance](../../references/runtime.md#stand-acceptance): a free stand booked the project's regular way and re-checked before each rollout, the branch rolled out by the project's rules, marked synthetic data, API and UI checks run and repeated. Claim it passed only with the output of those runs, and only after your own data is deleted, the cleanup verified and your booking released. The project's independent acceptance still applies and the grant does not include a merge.
+
 ## The Gate Function
 
 ```
