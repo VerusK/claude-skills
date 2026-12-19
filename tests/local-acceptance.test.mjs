@@ -40,16 +40,16 @@ test("the rule requires checks first, marking, cleanup even on failure, and veri
 test("the rule keeps every other limit and does not replace stand acceptance", () => {
   const s = section();
   for (const re of [
-    /shared environments/,
+    /shared environments/i,
     /other people's or real data/,
     /payments/,
     /paid resources/,
     /external sends/,
     /merges/,
     /rollouts/,
-    /mandatory stand acceptance/,
+    /mandatory stand acceptance/i,
     /never replaced/,
-    /system confirmations/,
+    /system confirmations/i,
   ]) assert.match(s, re);
 });
 
