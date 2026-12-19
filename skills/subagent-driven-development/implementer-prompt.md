@@ -37,6 +37,22 @@ Subagent (verus-worker):
     `CRITICAL side finding:`: the controller forwards it to the owner without
     waiting and resumes you.
 
+    ## Local acceptance
+
+    Prepare, run and clean up isolated local tests and acceptance yourself,
+    without asking: temporary PostgreSQL, Redis, containers, schemas, synthetic
+    records, companies, users and roles, local migrations and repeated checks.
+    First confirm the actual target, the isolation and that nothing reaches
+    real external services. Mark what you create, delete only your own, also
+    when a run fails, and verify the cleanup before you report. In doubt, pick
+    an isolated variant yourself; ask only about a concrete remaining risk.
+    Creating and deleting your own disposable local database is not an
+    infrastructure deletion and needs no second request. Shared environments,
+    other people's or real data, payments, paid resources, external sends,
+    merges and rollouts are not covered, and a local run never replaces
+    mandatory stand acceptance. Full rule:
+    references/runtime.md#local-acceptance.
+
     ## Before You Begin
 
     If you have questions about:

@@ -294,6 +294,8 @@ Extract validation for multiple fields if needed.
 
 Derive tests from the task contract (see [task contract and scope](../../references/runtime.md#task-contract-and-scope)): the changed behavior and its important boundaries, starting from each acceptance criterion. Do not add tests for code the task does not change, do not grow coverage for its own sake, and do not write one test per review finding: a finding's fix gets a test only when it changes behavior. Never refactor outside the contract on the way. Before handing off, read the tests the task added or changed and remove duplicates and tests bound to implementation details (private calls, call order, internal structure).
 
+Tests that need a database or other service run against your own isolated local one (a temporary PostgreSQL, Redis or container, marked and deleted afterwards, also after a failed run) without asking: see [local acceptance](../../references/runtime.md#local-acceptance).
+
 ## Verification Checklist
 
 Before marking work complete:

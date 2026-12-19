@@ -30,6 +30,8 @@ that norms say you ask about first (a merge, a push to a shared branch, a
 publish); and a plan so broken that every path forward is a guess. For those,
 stop and ask.
 
+Creating, using and deleting your own disposable local test resources (a temporary database, container, schema or synthetic records) is neither an irreversible or destructive operation nor an outside side effect: do it without asking, under [local acceptance](../../references/runtime.md#local-acceptance). Shared environments, other people's or real data, payments, paid resources, external sends, merges and rollouts stay behind the stops above, and mandatory stand acceptance is never replaced by a local run.
+
 ## When to Use
 
 Use for a reviewed plan with independent tasks. This is the distro's delegated execution path. For illustrative flow diagrams and a worked
