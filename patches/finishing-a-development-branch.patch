@@ -1,7 +1,7 @@
 diff -ruN vendor/finishing-a-development-branch/SKILL.md skills/finishing-a-development-branch/SKILL.md
---- vendor/finishing-a-development-branch/SKILL.md	2026-12-19 15:23:36
-+++ skills/finishing-a-development-branch/SKILL.md	2026-12-19 15:53:20
-@@ -7,14 +7,16 @@
+--- vendor/finishing-a-development-branch/SKILL.md	2026-12-21 14:10:54.573544071 +0000
++++ skills/finishing-a-development-branch/SKILL.md	2026-12-21 14:10:54.572988702 +0000
+@@ -7,7 +7,7 @@
  
  ## Overview
  
@@ -10,32 +10,38 @@ diff -ruN vendor/finishing-a-development-branch/SKILL.md skills/finishing-a-deve
  
  **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
  
+@@ -28,7 +28,9 @@
+ 
  ## Step 1: Verify Tests
  
 -Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
 +First audit the tests this branch added or changed: `git diff <base>..HEAD` on the test files, where `<base>` is the BASE the `review` hand-off named, else the fork point you confirm in Step 3 (settle it first); touch only tests this branch's own commits added. Skip the audit when none changed. Read each one against the task contract: delete duplicates and tests bound to implementation details (private calls, call order, internal structure), keep those that pin behavior, and commit the removal. Add nothing: no new tests, no coverage growth, no refactoring.
- 
-+Then run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
 +
++Then run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
+ 
  **If tests fail**, report the failures and stop — the menu comes after a green suite:
  
- ```
-@@ -123,6 +125,10 @@
+@@ -162,10 +164,16 @@
  print when you push — following the repo's PR template and conventions if
  present, and report the URL to your human partner.
  
++<<<<<<< ours
 +If an installed skill covers waiting for review on this repository's merge
 +or pull requests (its description says so), invoke it now with the PR/MR
 +URL instead of stopping here; it takes the request through review.
-+
++=======
+ If a plan executor's final message listed deferred minors or parked
+ findings, copy those lines into the PR description under
+ "Deferred items": that is where your human partner reviews, and it
+ outlives the session.
++>>>>>>> upstream
+ 
  Keep the worktree — your human partner iterates on PR feedback there.
  
- ### Option 3: Keep As-Is
-@@ -199,6 +205,26 @@
- 
+@@ -256,6 +264,26 @@
  **Otherwise:** The host environment owns this workspace — leave it in
  place. If your platform provides a workspace-exit tool, use it.
-+
+ 
 +## Final report
 +
 +Whichever option ran, close with a report to your human partner: what was
@@ -55,6 +61,7 @@ diff -ruN vendor/finishing-a-development-branch/SKILL.md skills/finishing-a-deve
 +critical finding was already shown to the owner when it was found. Never wait
 +for an answer, never mark the task needs-you, never create an issue without
 +the owner's yes.
- 
++
  ## Quick Reference
  
+ | Option | Merge | Push | Keep Worktree | Cleanup Branch |

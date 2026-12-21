@@ -1,7 +1,7 @@
 diff -ruN vendor/writing-plans/SKILL.md skills/writing-plans/SKILL.md
---- vendor/writing-plans/SKILL.md	2026-12-19 15:23:36
-+++ skills/writing-plans/SKILL.md	2026-12-19 15:28:10
-@@ -13,15 +13,28 @@
+--- vendor/writing-plans/SKILL.md	2026-12-21 14:10:53.781761775 +0000
++++ skills/writing-plans/SKILL.md	2026-12-21 14:10:53.780981943 +0000
+@@ -11,15 +11,28 @@
  
  **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
  
@@ -32,16 +32,19 @@ diff -ruN vendor/writing-plans/SKILL.md skills/writing-plans/SKILL.md
  ## File Structure
  
  Before defining tasks, map out which files will be created or modified and what each one is responsible for. This is where decomposition decisions get locked in.
-@@ -58,7 +71,7 @@
+@@ -56,7 +69,11 @@
  ```markdown
  # [Feature Name] Implementation Plan
  
--> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
++<<<<<<< ours
 +> **For agentic workers:** REQUIRED SUB-SKILL: Use `subagent-driven-development` (`verus-skills:subagent-driven-development` when installed as a plugin) to implement this plan task-by-task; the plan must have passed plan-review before execution. Steps use checkbox (`- [ ]`) syntax for tracking.
++=======
+ > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
++>>>>>>> upstream
  
  **Goal:** [One sentence describing what this builds]
  
-@@ -69,6 +82,10 @@
+@@ -67,6 +84,10 @@
  **Spec:** [path to the spec/design doc this plan implements — the plan
  argues from the spec, so the spec travels with it; executors read both]
  
@@ -52,7 +55,7 @@ diff -ruN vendor/writing-plans/SKILL.md skills/writing-plans/SKILL.md
  ## Global Constraints
  
  [The spec's project-wide requirements — version floors, dependency limits,
-@@ -78,8 +95,8 @@
+@@ -76,8 +97,8 @@
  
  ## Review Focus
  
@@ -63,16 +66,18 @@ diff -ruN vendor/writing-plans/SKILL.md skills/writing-plans/SKILL.md
  — one line each, naming the input or condition and the behavior a
  reasonable person would expect, most likely first. The spec is a vision
  document: it says what the software must do, not everything it will
-@@ -160,33 +177,16 @@
+@@ -170,7 +191,9 @@
  
  **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
  
 -**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 +**4. Scope and tests:** Does each task serve an acceptance criterion and break no exclusion? Remove tasks and steps that serve neither: no refactoring or cleanup outside the contract. Do the tests cover the changed behavior and its important boundaries, without duplicates or ties to implementation details?
- 
-+**5. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 +
- If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
++**5. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
+ 
+ **5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
+ 
+@@ -178,27 +201,8 @@
  
  ## Execution Handoff
  
@@ -81,11 +86,9 @@ diff -ruN vendor/writing-plans/SKILL.md skills/writing-plans/SKILL.md
 -them to review the plan and confirm it captures what they want; wait for that
 -review before implementation, then use the preserved method. Otherwise, ask
 -them to review the plan and choose an execution method before implementation.
-+After saving the plan, say:
- 
+-
 -**When no execution method has already been supplied:**
-+**"Plan complete and saved to `docs/plans/<filename>.md`. Next step: `plan-review` (external reviewer via Codex), then `subagent-driven-development`."**
- 
+-
 -**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?**
 -
 -- **Subagent-driven** - A fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review.
@@ -96,34 +99,67 @@ diff -ruN vendor/writing-plans/SKILL.md skills/writing-plans/SKILL.md
 -**When an execution method has already been supplied:**
 -
 -**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**
--
++After saving the plan, say:
+ 
 -**If Subagent-driven chosen:**
 -- **REQUIRED SUB-SKILL:** Use superpowers:subagent-driven-development
--
++**"Plan complete and saved to `docs/plans/<filename>.md`. Next step: `plan-review` (external reviewer via Codex), then `subagent-driven-development`."**
+ 
 -**If Native chosen:**
 -- **REQUIRED SUB-SKILL:** Use superpowers:executing-plans
 +Then invoke the `plan-review` (`verus-skills:plan-review` when installed as a plugin) skill with the plan path. Do not start implementation before the plan review reports clean.
 diff -ruN vendor/writing-plans/plan-document-reviewer-prompt.md skills/writing-plans/plan-document-reviewer-prompt.md
---- vendor/writing-plans/plan-document-reviewer-prompt.md	2026-12-19 15:23:36
-+++ skills/writing-plans/plan-document-reviewer-prompt.md	2026-12-19 15:28:10
-@@ -6,8 +6,10 @@
- 
- **Dispatch after:** The complete plan is written.
- 
+--- vendor/writing-plans/plan-document-reviewer-prompt.md	1970-01-01 00:00:00.000000000 +0000
++++ skills/writing-plans/plan-document-reviewer-prompt.md	2026-12-21 14:10:48.109363495 +0000
+@@ -0,0 +1,51 @@
++# Plan Document Reviewer Prompt Template
++
++Use this template when dispatching a plan document reviewer subagent.
++
++**Purpose:** Verify the plan is complete, matches the spec, and has proper task decomposition.
++
++**Dispatch after:** The complete plan is written.
++
 +**Dispatch.** Claude Code: `subagent_type` = `verus-reviewer` (`verus-skills:verus-reviewer` when installed as a plugin), unnamed, in the background, no `model` parameter. For Codex, follow [the runtime adapter](../../references/runtime.md): prepend the matching role body to the task prompt and dispatch in fresh context with the native subagent tool.
 +
- ```
--Subagent (general-purpose):
++```
 +Subagent (verus-reviewer):
-   description: "Review plan document"
-   prompt: |
-     You are a plan document reviewer. Verify this plan is complete and ready for implementation.
-@@ -20,7 +22,7 @@
-     | Category | What to Look For |
-     |----------|------------------|
-     | Completeness | TODOs, placeholders, incomplete tasks, missing steps |
--    | Spec Alignment | Plan covers spec requirements, no major scope creep |
++  description: "Review plan document"
++  prompt: |
++    You are a plan document reviewer. Verify this plan is complete and ready for implementation.
++
++    **Plan to review:** [PLAN_FILE_PATH]
++    **Spec for reference:** [SPEC_FILE_PATH]
++
++    ## What to Check
++
++    | Category | What to Look For |
++    |----------|------------------|
++    | Completeness | TODOs, placeholders, incomplete tasks, missing steps |
 +    | Spec Alignment | Plan covers spec requirements and the task contract (goal, acceptance criteria, exclusions), no scope creep: no task serves neither an acceptance criterion nor a requirement |
-     | Task Decomposition | Tasks have clear boundaries, steps are actionable |
-     | Buildability | Could an engineer follow this plan without getting stuck? |
- 
++    | Task Decomposition | Tasks have clear boundaries, steps are actionable |
++    | Buildability | Could an engineer follow this plan without getting stuck? |
++
++    ## Calibration
++
++    **Only flag issues that would cause real problems during implementation.**
++    An implementer building the wrong thing or getting stuck is an issue.
++    Minor wording, stylistic preferences, and "nice to have" suggestions are not.
++
++    Approve unless there are serious gaps — missing requirements from the spec,
++    contradictory steps, placeholder content, or tasks so vague they can't be acted on.
++
++    ## Output Format
++
++    ## Plan Review
++
++    **Status:** Approved | Issues Found
++
++    **Issues (if any):**
++    - [Task X, Step Y]: [specific issue] - [why it matters for implementation]
++
++    **Recommendations (advisory, do not block approval):**
++    - [suggestions for improvement]
++```
++
++**Reviewer returns:** Status, Issues (if any), Recommendations
