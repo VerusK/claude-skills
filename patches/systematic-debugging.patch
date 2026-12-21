@@ -1,6 +1,6 @@
 diff -ruN vendor/systematic-debugging/SKILL.md skills/systematic-debugging/SKILL.md
---- vendor/systematic-debugging/SKILL.md	2026-12-19 15:23:36
-+++ skills/systematic-debugging/SKILL.md	2026-12-19 15:28:25
+--- vendor/systematic-debugging/SKILL.md	2026-12-21 14:10:55.557316489 +0000
++++ skills/systematic-debugging/SKILL.md	2026-12-21 14:10:55.555641496 +0000
 @@ -174,19 +174,20 @@
     - Automated test if possible
     - One-off test script if no framework
