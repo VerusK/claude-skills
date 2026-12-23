@@ -311,7 +311,7 @@ test("judge throws when sufficiency is missing or out of range", async () => {
 const SCRIPT = fileURLToPath(new URL("../scripts/typesafe-judge.mjs", import.meta.url));
 
 function cliEnv(env = {}, home) {
-  const { TYPESAFE_API_KEY, TYPESAFE_DEFAULT_MODEL, TYPESAFE_BASE_URL, TYPESAFE_LOG_LEVEL, ...clean } = process.env;
+  const { TYPESAFE_API_KEY, TYPESAFE_DEFAULT_MODEL, TYPESAFE_BASE_URL, TYPESAFE_LOG_LEVEL, JEV_AUDIT_BOT, JEV_AUDIT_ITEM, JEV_DECISION_ID, ...clean } = process.env;
   return { ...clean, HOME: home ?? tmp("judge-home-"), ...env };
 }
 
@@ -413,6 +413,7 @@ test("CLI exits 2 when config/judge.json is missing", (t) => {
   // The judge imports ./config.mjs and reads config/models.json; without them it would
   // fail at module loading, before the judge.json read this test is about.
   copyFileSync(path.join(path.dirname(SCRIPT), "config.mjs"), path.join(dir, "scripts", "config.mjs"));
+  copyFileSync(path.join(path.dirname(SCRIPT), "jev-audit.mjs"), path.join(dir, "scripts", "jev-audit.mjs"));
   copyFileSync(path.join(path.dirname(SCRIPT), "..", "config", "models.json"), path.join(dir, "config", "models.json"));
   const r = runCli({ cwd: dir, env: { TYPESAFE_API_KEY: "dummy" } });
   assert.equal(r.status, 2);

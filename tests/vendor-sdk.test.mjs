@@ -50,6 +50,7 @@ test("loadSdk resolves the vendored copy when node_modules is absent", () => {
   mkdirSync(path.join(root, "scripts"), { recursive: true });
   cpSync(path.join(REPO_ROOT, "scripts", "typesafe-judge.mjs"), path.join(root, "scripts", "typesafe-judge.mjs"));
   cpSync(path.join(REPO_ROOT, "scripts", "config.mjs"), path.join(root, "scripts", "config.mjs"));
+  cpSync(path.join(REPO_ROOT, "scripts", "jev-audit.mjs"), path.join(root, "scripts", "jev-audit.mjs"));
   mkdirSync(path.join(root, "config"), { recursive: true });
   cpSync(path.join(REPO_ROOT, "config", "models.json"), path.join(root, "config", "models.json"));
   cpSync(path.join(REPO_ROOT, "vendor-node"), path.join(root, "vendor-node"), { recursive: true });
@@ -100,6 +101,7 @@ test("the judge exits 2 with a judge failed: line when no SDK can be loaded at a
   cpSync(path.join(REPO_ROOT, "config", "judge.json"), path.join(root, "config", "judge.json"));
   // The judge imports ./config.mjs and reads config/models.json before loadSdk().
   cpSync(path.join(REPO_ROOT, "scripts", "config.mjs"), path.join(root, "scripts", "config.mjs"));
+  cpSync(path.join(REPO_ROOT, "scripts", "jev-audit.mjs"), path.join(root, "scripts", "jev-audit.mjs"));
   cpSync(path.join(REPO_ROOT, "config", "models.json"), path.join(root, "config", "models.json"));
   const res = spawnSync(process.execPath, [path.join(root, "scripts", "typesafe-judge.mjs")], {
     encoding: "utf8",

@@ -25,8 +25,9 @@ going. A wrong ruling costs rework your human partner can see and undo; a
 session parked on a question costs their whole day and buys nothing.
 
 Only these stop you: an irreversible or destructive
-operation; a security-sensitive action (security or access); money or spending;
-a significant product decision or scope expansion; an approval separately
+operation; a security-sensitive action that grants or changes access (a local
+security fix inside the task is not one); money or spending in a real financial
+operation; scope expansion; an approval separately
 stipulated; a side effect outside this worktree
 that norms say you ask about first (a merge, a push to a shared branch, a
 publish); and a plan so broken that every path forward is a guess. For those,

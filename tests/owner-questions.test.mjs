@@ -21,7 +21,8 @@ test("the rule covers chat and Orca and looks at the assignment, memory and earl
     /Needs you/,
     /check the assignment, memory and earlier decisions/i,
     /not asked again/,
-    /Reversible technical steps[^.]*decide them yourself/,
+    /local security fixes and reversible decisions inside the task: decide them yourself/,
+    /Never repeat a question without materially new circumstances/,
     /briefly/,
   ]) assert.match(rule(), re);
 });
@@ -29,6 +30,8 @@ test("the rule covers chat and Orca and looks at the assignment, memory and earl
 test("ambiguity goes to Jev without secrets; agreement, disagreement and outage are all settled", () => {
   for (const re of [
     /options and your recommendation/,
+    /security and product questions included/,
+    /do not work around the restriction/,
     /Never put secrets or private data/,
     /Jev agrees\*\* → act/,
     /analyse the reasons/,
@@ -41,8 +44,8 @@ test("ambiguity goes to Jev without secrets; agreement, disagreement and outage 
 test("owner permission stays explicit and Jev grants none", () => {
   const s = rule();
   for (const re of [
-    /money/i, /security/, /access/, /irreversible actions/, /significant product decisions/,
-    /scope expansion/, /separately stipulated/,
+    /real financial operations/, /granting access/, /irreversible actions/,
+    /scope expansion/, /explicitly stipulated/,
     /Jev never grants a permission/,
     /prohibitions and system confirmations stay/i,
     /Pass it, with this link, to every implementer and fixer/,
@@ -99,12 +102,12 @@ test("kickoff does not stop on reversible designs of an ordered task", () => {
   const bounded = between(k, "**Bounded:**", "**Architectural:**");
   assert.match(bounded, /only reversible technical choices/);
   assert.match(bounded, /wait for an explicit yes/);
-  assert.match(between(k, "3. Sort each question.", "4. Run every routine question"), /significant product decision.*scope/);
+  assert.match(between(k, "3. Sort each question.", "4. Run every routine question"), /expands the scope.*security or product topic alone does not make one/);
 });
 
 test("SDD stops include money, product and scope decisions", () => {
   const s = between(read("skills/subagent-driven-development/SKILL.md"), "Only these stop you", "## When to Use");
-  for (const re of [/money or spending/, /significant product decision/, /scope expansion/, /separately stipulated/]) assert.match(s, re);
+  for (const re of [/money or spending/, /grants or changes access/, /scope expansion/, /separately stipulated/]) assert.match(s, re);
 });
 
 test("finishing does not re-ask an integration the assignment already named, and merge needs a grant", () => {
@@ -150,4 +153,35 @@ test("judge.md quotes the verdict the script prints", () => {
   const j = read("skills/kickoff/judge.md");
   assert.doesNotMatch(j, /принята рекомендация/);
   assert.match(j, /Jev не подтвердил рекомендацию <id>/);
+});
+
+test("the audit section documents the contract, both hosts, the withheld mode and the Item link", () => {
+  const s = between(read("references/runtime.md"), "## Jev audit", "## External review rounds");
+  for (const re of [
+    /`~\/\.local\/state\/agent-metrics\/jev-audit\.jsonl`, directory `0700`, file `0600`/,
+    /JEV_AUDIT_BOT/, /JEV_AUDIT_ITEM/, /JEV_DECISION_ID/,
+    /Claude Code \(Bash tool/, /Codex \(shell tool\)/,
+    /--audit-skipped-private/,
+    /`Jev-ID=<uuid>` in the request's `--comment`/,
+    /Failures never block/,
+  ]) assert.match(s, re);
+  for (const f of ["USING.md", "agents/verus-worker.md", "skills/kickoff/judge.md", "skills/subagent-driven-development/implementer-prompt.md"]) {
+    assert.match(read(f), /runtime\.md#jev-audit/, f);
+  }
+});
+
+test("a permission question never falls into judge.md's take-the-recommendation branches", () => {
+  const act = between(read("skills/kickoff/judge.md"), "## Act on the result", "## Rules");
+  assert.match(act, /`owner_permission: true`[^.]*whatever the outcome/);
+  assert.match(act, /do not act until the permission is given/i);
+  assert.ok(act.indexOf("owner_permission: true") < act.indexOf("without asking"));
+  const rules = between(read("skills/kickoff/judge.md"), "## Rules");
+  assert.match(rules, /one real option is not judge-able[^.]*needs the owner's permission is still asked/);
+});
+
+test("a worker briefed with a bot name records consultations with or without a card", () => {
+  for (const f of ["agents/verus-worker.md", "skills/subagent-driven-development/implementer-prompt.md"]) {
+    const s = read(f).replace(/\s+/g, " ");
+    assert.match(s, /names a bot, record each consultation .{0,80}card number only when there is a card/, f);
+  }
 });

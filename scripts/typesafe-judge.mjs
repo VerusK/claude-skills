@@ -1,15 +1,20 @@
 #!/usr/bin/env node
 // Probabilistic judge for multiple-choice questions via TypeSafe (Jev).
-// stdin: {question, options:[{id,label,description?}], context?, recommended}
+// stdin: {question, options:[{id,label,description?}], context?, recommended, owner_permission?}
 //   context is a string or a structured object {goal, decisions, facts, constraints, consequences}.
 //   recommended is Claude's own pick (an option id): it is never sent to the judge, so Jev
 //   cannot echo it; an answer is accepted only when Jev independently lands on the same id.
+//   owner_permission: true marks a question only the owner can permit: it is never accepted.
 // stdout: {choice, probabilities, confidence, threshold, sufficiency, recommended, agreed, accepted, block}
-// exit 0 ok; exit 2 judge unavailable or invalid input (caller must ask the user).
+// exit 0 ok; exit 2 judge unavailable or invalid input (references/runtime.md#owner-questions).
+// Audit: with JEV_AUDIT_BOT and JEV_DECISION_ID (JEV_AUDIT_ITEM optional) each call leaves
+//   one line in the local journal (scripts/jev-audit.mjs).
+// --audit-skipped-private: records that a question was withheld; reads no stdin, key or config.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadLocal, redact, resolveApiKey, resolveJudgeModel } from "./config.mjs";
+import { recordAudit } from "./jev-audit.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, "..");
@@ -51,6 +56,9 @@ export function validate(input) {
   if (ids.size !== input.options.length) throw new Error("option ids must be unique");
   validateContext(input.context);
   if (!ids.has(input.recommended)) throw new Error("input.recommended must be one of the option ids");
+  if (input.owner_permission !== undefined && typeof input.owner_permission !== "boolean") {
+    throw new Error("input.owner_permission must be a boolean");
+  }
 }
 
 export const CONTEXT_LIMIT = 8192;
@@ -122,6 +130,11 @@ function fixed(value, threshold) {
   return value.toFixed(near ? 3 : 2);
 }
 
+// Jev landed on the recommendation with enough confidence; the audit calls this "agree".
+function confirmed(result) {
+  return result.choice === result.recommended && result.confidence >= result.threshold;
+}
+
 export function formatDecision(input, result) {
   const pct = (v) => `${Math.round((v ?? 0) * 100)}%`;
   const width = Math.max(...input.options.map((o) => optionLabel(o).length));
@@ -130,9 +143,12 @@ export function formatDecision(input, result) {
   // recommendation without asking (owner questions rule in references/runtime.md).
   // The tag names why Jev did not confirm it: a different pick, or confidence below threshold.
   const differs = result.choice !== input.recommended;
-  const verdict = result.accepted
-    ? "принято автоматически"
-    : `Jev не подтвердил рекомендацию ${input.recommended} (${differs ? "Jev ≠ рекомендация" : "ниже порога"})`;
+  const declined = `Jev не подтвердил рекомендацию ${input.recommended} (${differs ? "Jev ≠ рекомендация" : "ниже порога"})`;
+  let verdict = result.accepted ? "принято автоматически" : declined;
+  if (input.owner_permission) {
+    const agrees = confirmed(result) ? `Jev согласен с рекомендацией ${input.recommended}` : declined;
+    verdict = `${agrees}; разрешение даёт только владелец`;
+  }
   // A result without a sufficiency reading (a hand-built result) prints dashes rather than throwing.
   const sufficiencyPct = Number.isFinite(result.sufficiency) ? pct(result.sufficiency) : "—";
   return [
@@ -143,6 +159,8 @@ export function formatDecision(input, result) {
     `  Выбрано: ${result.choice}, confidence ${fixed(result.confidence, result.threshold)}, данных ${fixed(result.sufficiency)}, порог ${result.threshold} → ${verdict}`,
   ].join("\n");
 }
+
+const isShare = (v) => Number.isFinite(v) && v >= 0 && v <= 1;
 
 export async function judge(input, { client, choice, noul, threshold, model }) {
   validate(input);
@@ -156,13 +174,13 @@ export async function judge(input, { client, choice, noul, threshold, model }) {
   if (
     !a ||
     typeof a.choice !== "string" ||
-    !Number.isFinite(a.confidence) ||
+    !isShare(a.confidence) ||
     typeof a.probabilities !== "object" ||
     a.probabilities === null ||
+    Array.isArray(a.probabilities) ||
+    !input.options.every((o) => isShare(a.probabilities[o.id])) ||
     !s ||
-    !Number.isFinite(s.noul) ||
-    s.noul < 0 ||
-    s.noul > 1
+    !isShare(s.noul)
   ) {
     throw new Error("unexpected SDK response shape");
   }
@@ -178,8 +196,9 @@ export async function judge(input, { client, choice, noul, threshold, model }) {
     sufficiency: s.noul,
     recommended: input.recommended,
     agreed,
-    accepted: agreed && a.confidence >= threshold,
+    accepted: false,
   };
+  result.accepted = confirmed(result) && !input.owner_permission;
   result.block = formatDecision(input, result);
   return result;
 }
@@ -232,22 +251,58 @@ export function parseNumberArg(args, name) {
 
 export const parseThresholdArg = (args) => parseNumberArg(args, "threshold");
 
+export const SKIP_PRIVATE_FLAG = "--audit-skipped-private";
+
+// Records the outcome and, when an asked-for record could not be written, says so once.
+function audit(status) {
+  const out = recordAudit(status);
+  if (out.reason) console.error(`jev audit: not recorded (${out.reason})`);
+  return out;
+}
+
+function fail(message, status) {
+  console.error(message);
+  audit(status);
+  process.exit(2);
+}
+
+// No stdin, network, key or config: the withheld question never reaches this process.
+function skipPrivate(args) {
+  if (args.length !== 1) {
+    console.error(`judge failed: ${SKIP_PRIVATE_FLAG} takes no other argument`);
+    process.exit(2);
+  }
+  const out = audit("skipped_private");
+  if (!out.recorded) {
+    if (!out.reason) console.error("jev audit: not recorded (JEV_AUDIT_BOT and JEV_DECISION_ID are not set)");
+    process.exit(2);
+  }
+  process.stdout.write(JSON.stringify({ audit: "recorded", status: "skipped_private", decision_id: out.decision_id }) + "\n");
+}
+
+// "unavailable": Jev could not be reached or would not serve us; "error": the call itself failed.
+function failureStatus(err, sdk) {
+  if (!sdk) return "unavailable";
+  if (sdk.APIConnectionError && err instanceof sdk.APIConnectionError) return "unavailable";
+  if ([401, 403, 408, 429].includes(err.status) || err.status >= 500) return "unavailable";
+  return "error";
+}
+
 async function main() {
+  const args = process.argv.slice(2);
+  if (args.includes(SKIP_PRIVATE_FLAG)) return skipPrivate(args);
   let threshold;
   try {
-    const rawThreshold = parseThresholdArg(process.argv.slice(2));
+    const rawThreshold = parseThresholdArg(args);
     threshold = rawThreshold === null ? loadConfig().threshold : rawThreshold.trim() === "" ? Number.NaN : Number(rawThreshold);
   } catch (err) {
-    console.error(`judge failed: ${err.message}`);
-    process.exit(2);
+    fail(`judge failed: ${err.message}`, "error");
   }
   if (!Number.isFinite(threshold)) {
-    console.error("invalid threshold (flag or config/judge.json)");
-    process.exit(2);
+    fail("invalid threshold (flag or config/judge.json)", "error");
   }
   if (!(threshold > 0 && threshold <= 1)) {
-    console.error("threshold must be in (0,1]");
-    process.exit(2);
+    fail("threshold must be in (0,1]", "error");
   }
   let apiKey;
   let model;
@@ -259,37 +314,35 @@ async function main() {
     apiKey = resolveApiKey(process.env);
     model = resolveJudgeModel(process.env);
   } catch (err) {
-    console.error(`judge failed: ${err.message}`); // config.mjs errors never carry values
-    process.exit(2);
+    fail(`judge failed: ${err.message}`, "unavailable"); // config.mjs errors never carry values
   }
   if (!apiKey) {
-    console.error("TypeSafe API key not found (TYPESAFE_API_KEY or ~/.verus-skills/config.json); judge unavailable");
-    process.exit(2);
+    fail("TypeSafe API key not found (TYPESAFE_API_KEY or ~/.verus-skills/config.json); judge unavailable", "unavailable");
   }
   let input;
   try {
     input = JSON.parse(readFileSync(0, "utf8"));
   } catch {
-    console.error("stdin must be a JSON object");
-    process.exit(2);
+    fail("stdin must be a JSON object", "error");
   }
+  let sdk;
   try {
-    const { TypeSafeClient, choice, noul } = await loadSdk();
+    sdk = await loadSdk();
+    const { TypeSafeClient, choice, noul } = sdk;
     // SDK logging is off unless TYPESAFE_LOG_LEVEL asks for it; then it goes to stderr, redacted.
     // Its default logger would write info/debug to stdout (breaking the JSON) and debug-logs error bodies.
     const logLevel = process.env.TYPESAFE_LOG_LEVEL?.trim() || "off";
     const client = new TypeSafeClient({ apiKey, logLevel, logger: redactingLogger(apiKey) });
     const result = await judge(input, { client, choice, noul, threshold, model });
+    audit(confirmed(result) ? "agree" : "disagree");
     process.stdout.write(JSON.stringify(result) + "\n");
   } catch (err) {
-    console.error(failureMessage(err, apiKey));
-    process.exit(2);
+    fail(failureMessage(err, apiKey), failureStatus(err, sdk));
   }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
-    console.error(`judge failed: ${err.message}`);
-    process.exit(2);
+    fail(`judge failed: ${err.message}`, "error");
   });
 }
