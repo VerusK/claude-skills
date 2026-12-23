@@ -160,6 +160,8 @@ export function formatDecision(input, result) {
   ].join("\n");
 }
 
+const isShare = (v) => Number.isFinite(v) && v >= 0 && v <= 1;
+
 export async function judge(input, { client, choice, noul, threshold, model }) {
   validate(input);
   const response = await client.systemOne({
@@ -172,13 +174,12 @@ export async function judge(input, { client, choice, noul, threshold, model }) {
   if (
     !a ||
     typeof a.choice !== "string" ||
-    !Number.isFinite(a.confidence) ||
+    !isShare(a.confidence) ||
     typeof a.probabilities !== "object" ||
     a.probabilities === null ||
+    !input.options.every((o) => isShare(a.probabilities[o.id])) ||
     !s ||
-    !Number.isFinite(s.noul) ||
-    s.noul < 0 ||
-    s.noul > 1
+    !isShare(s.noul)
   ) {
     throw new Error("unexpected SDK response shape");
   }

@@ -64,6 +64,8 @@ JEV_AUDIT_BOT="<bot name>" JEV_AUDIT_ITEM="<card number, or leave empty>" JEV_DE
 
 ## Act on the result
 
+**A question that needs the owner's permission** (`owner_permission: true`) comes first, whatever the outcome (the script never accepts it, the judge may be out, or only one option may be viable): print the block and ask the owner; a dispatched worker returns it to its controller. Do not act until the permission is given. The bullets below are for decisions within your own authority.
+
 An answer is accepted only when Jev, without seeing `recommended`, picks the same option with confidence at or above the threshold. Sufficiency (`Данных достаточно`) is printed for the reader and does not gate.
 
 - `judge_exit=0` and `"accepted": true` → the decision is made. Print the `block` field to the user verbatim, record the decision (see the calling skill), continue without waiting.
@@ -83,4 +85,4 @@ An answer is accepted only when Jev, without seeing `recommended`, picks the sam
 - Total `context` must stay under 8 KB serialised; the script rejects more. Trim excerpts, not facts.
 - Escape `"` and `\` inside the JSON strings; write multi-line strings as `\n` — a parse error makes the judge look unavailable when the input was yours.
 - Questions that need the owner's permission (real financial operations, granting access, irreversible actions, scope expansion, separately stipulated approvals) are judged before you ask, with `"owner_permission": true` in the input: the script then never accepts the answer. In kickoff these are the owner questions (kickoff § 3): judge them, then ask whatever the judge says. Jev grants no permission. Security and product questions that need none of these are settled like any other. Taste in details — naming, defaults, minor options — is a routine question: judge it.
-- Every option must be one a reasonable engineer could pick. Never pad a question with an unargued "reject" or "do nothing": a "leave it as is" option carries its strongest argument in `description`, or it is left out. A question left with only one real option is not judge-able — decide it yourself and state the evidence.
+- Every option must be one a reasonable engineer could pick. Never pad a question with an unargued "reject" or "do nothing": a "leave it as is" option carries its strongest argument in `description`, or it is left out. A question left with only one real option is not judge-able — decide it yourself and state the evidence (one that needs the owner's permission is still asked).

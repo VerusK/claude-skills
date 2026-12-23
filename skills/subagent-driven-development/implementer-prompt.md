@@ -49,8 +49,9 @@ Subagent (verus-worker):
     permission (a real financial operation, granting access, an irreversible
     action, scope expansion, a stipulated approval) or for a missing decision
     or fact you cannot establish. Jev grants no permission; missing data is
-    never a check. When your brief names a bot and a card, record each
-    consultation as references/runtime.md#jev-audit says.
+    never a check. When your brief names a bot, record each consultation as
+    references/runtime.md#jev-audit says, with the card number only when
+    there is a card.
     Full rule: references/runtime.md#owner-questions.
 
     ## Local acceptance

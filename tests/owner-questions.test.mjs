@@ -169,3 +169,19 @@ test("the audit section documents the contract, both hosts, the withheld mode an
     assert.match(read(f), /runtime\.md#jev-audit/, f);
   }
 });
+
+test("a permission question never falls into judge.md's take-the-recommendation branches", () => {
+  const act = between(read("skills/kickoff/judge.md"), "## Act on the result", "## Rules");
+  assert.match(act, /`owner_permission: true`[^.]*whatever the outcome/);
+  assert.match(act, /do not act until the permission is given/i);
+  assert.ok(act.indexOf("owner_permission: true") < act.indexOf("without asking"));
+  const rules = between(read("skills/kickoff/judge.md"), "## Rules");
+  assert.match(rules, /one real option is not judge-able[^.]*needs the owner's permission is still asked/);
+});
+
+test("a worker briefed with a bot name records consultations with or without a card", () => {
+  for (const f of ["agents/verus-worker.md", "skills/subagent-driven-development/implementer-prompt.md"]) {
+    const s = read(f).replace(/\s+/g, " ");
+    assert.match(s, /names a bot, record each consultation .{0,80}card number only when there is a card/, f);
+  }
+});

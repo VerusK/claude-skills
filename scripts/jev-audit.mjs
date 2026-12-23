@@ -1,7 +1,7 @@
 // Local audit of Jev decisions: the shared v1 contract, read by agent-metrics.
 // One JSONL line per call: v, ts, bot, item, decision_id, status. No texts, no
 // paths, nothing sensitive. Recording never throws and never blocks the caller.
-import { chmodSync, closeSync, constants, fchmodSync, fstatSync, lstatSync, mkdirSync, openSync, writeSync } from "node:fs";
+import { chmodSync, closeSync, constants, fchmodSync, fstatSync, lstatSync, mkdirSync, openSync, readSync, writeSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -42,13 +42,17 @@ function append(file, line) {
   const d = lstatSync(dir);
   if (!d.isDirectory() || !own(d)) throw refuse("unsafe state directory");
   if ((d.mode & 0o777) !== 0o700) chmodSync(dir, 0o700);
-  const { O_WRONLY, O_APPEND, O_CREAT, O_NOFOLLOW = 0, O_NONBLOCK = 0 } = constants;
-  const fd = openSync(file, O_WRONLY | O_APPEND | O_CREAT | O_NOFOLLOW | O_NONBLOCK, 0o600);
+  const { O_RDWR, O_APPEND, O_CREAT, O_NOFOLLOW = 0, O_NONBLOCK = 0 } = constants;
+  const fd = openSync(file, O_RDWR | O_APPEND | O_CREAT | O_NOFOLLOW | O_NONBLOCK, 0o600);
   try {
     const f = fstatSync(fd);
     if (!f.isFile() || !own(f)) throw refuse("unsafe journal file");
     if ((f.mode & 0o777) !== 0o600) fchmodSync(fd, 0o600);
-    if (writeSync(fd, line) !== Buffer.byteLength(line)) throw refuse("short write");
+    // An interrupted write leaves a line without its newline: close it off, or both records are lost.
+    const last = Buffer.alloc(1);
+    const cut = f.size > 0 && readSync(fd, last, 0, 1, f.size - 1) === 1 && last[0] !== 0x0a;
+    const data = cut ? `\n${line}` : line;
+    if (writeSync(fd, data) !== Buffer.byteLength(data)) throw refuse("short write");
   } finally {
     closeSync(fd);
   }

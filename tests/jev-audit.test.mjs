@@ -46,6 +46,13 @@ function reply(choice = "A", confidence = 0.9) {
   };
 }
 
+// A valid reply with some fields of the answer replaced.
+function patched(fields) {
+  const out = reply();
+  Object.assign(out.json.answers.answer, fields);
+  return out;
+}
+
 async function fakeTypeSafe(t, answer = reply()) {
   const seen = [];
   const server = createServer((req, res) => {
@@ -125,6 +132,11 @@ const FAILURES = [
   ["a malformed answer", "error", { answer: { status: 200, json: { answers: {} } } }],
   ["an unknown choice", "error", { answer: reply("Z") }],
   ["unreadable input", "error", { stdin: "not json" }],
+  ["a confidence above one", "error", { answer: reply("A", 2) }],
+  ["a negative confidence", "error", { answer: reply("A", -1) }],
+  ["an empty probability map", "error", { answer: patched({ probabilities: {} }) }],
+  ["probabilities as a list", "error", { answer: patched({ probabilities: [0.9, 0.1] }) }],
+  ["a probability above one", "error", { answer: patched({ probabilities: { A: 1.5, B: 0.1 } }) }],
 ];
 for (const [label, status, { key, answer, stdin }] of FAILURES) {
   test(`${label} is recorded as ${status}, never as an answer`, async (t) => {
@@ -207,6 +219,18 @@ test("records are appended and loose permissions are tightened", async () => {
   assert.equal(records(home).length, 2);
   assert.equal(mode(stateDir(home)), 0o700);
   assert.equal(mode(journal(home)), 0o600);
+});
+
+test("a partial last line is closed off, so the new record stays readable", async () => {
+  const home = tmpHome();
+  mkdirSync(stateDir(home), { recursive: true });
+  writeFileSync(journal(home), '{"v":1,"ts":"2026');
+  await run({ home, args: SKIP, env: AUDIT });
+  await run({ home, args: SKIP, env: AUDIT });
+  const lines = readFileSync(journal(home), "utf8").split("\n");
+  assert.equal(lines.length, 4);
+  assert.equal(lines[0], '{"v":1,"ts":"2026');
+  assert.deepEqual(lines.slice(1, 3).map((l) => JSON.parse(l).status), ["skipped_private", "skipped_private"]);
 });
 
 // Each entry leaves the journal unwritable and returns what must stay untouched.
