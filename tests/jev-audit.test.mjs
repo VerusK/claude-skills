@@ -233,6 +233,17 @@ test("a partial last line is closed off, so the new record stays readable", asyn
   assert.deepEqual(lines.slice(1, 3).map((l) => JSON.parse(l).status), ["skipped_private", "skipped_private"]);
 });
 
+// Ids "0" and "1" are also array indices, so only the shape can tell a list from a map.
+test("with numeric option ids a probability list is still an error and a keyed map an answer", async (t) => {
+  const stdin = JSON.stringify({ ...INPUT, options: [{ id: "0", label: "a" }, { id: "1", label: "b" }], recommended: "0" });
+  const home = tmpHome();
+  for (const probabilities of [[0.9, 0.1], { 0: 0.9, 1: 0.1 }]) {
+    const api = await fakeTypeSafe(t, patched({ choice: "0", probabilities }));
+    await run({ home, url: api.url, env: AUDIT, stdin });
+  }
+  assert.deepEqual(records(home).map((x) => x.status), ["error", "agree"]);
+});
+
 // Each entry leaves the journal unwritable and returns what must stay untouched.
 const BROKEN = [
   ["the state directory is a file", (home) => {

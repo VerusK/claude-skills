@@ -177,6 +177,7 @@ export async function judge(input, { client, choice, noul, threshold, model }) {
     !isShare(a.confidence) ||
     typeof a.probabilities !== "object" ||
     a.probabilities === null ||
+    Array.isArray(a.probabilities) ||
     !input.options.every((o) => isShare(a.probabilities[o.id])) ||
     !s ||
     !isShare(s.noul)
