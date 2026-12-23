@@ -1,6 +1,6 @@
 diff -ruN vendor/writing-plans/SKILL.md skills/writing-plans/SKILL.md
---- vendor/writing-plans/SKILL.md	2026-12-19 15:23:36
-+++ skills/writing-plans/SKILL.md	2026-12-19 15:28:10
+--- vendor/writing-plans/SKILL.md	2026-12-23 16:51:41
++++ skills/writing-plans/SKILL.md	2026-12-23 16:51:41
 @@ -13,15 +13,28 @@
  
  **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
@@ -104,8 +104,8 @@ diff -ruN vendor/writing-plans/SKILL.md skills/writing-plans/SKILL.md
 -- **REQUIRED SUB-SKILL:** Use superpowers:executing-plans
 +Then invoke the `plan-review` (`verus-skills:plan-review` when installed as a plugin) skill with the plan path. Do not start implementation before the plan review reports clean.
 diff -ruN vendor/writing-plans/plan-document-reviewer-prompt.md skills/writing-plans/plan-document-reviewer-prompt.md
---- vendor/writing-plans/plan-document-reviewer-prompt.md	2026-12-19 15:23:36
-+++ skills/writing-plans/plan-document-reviewer-prompt.md	2026-12-19 15:28:10
+--- vendor/writing-plans/plan-document-reviewer-prompt.md	2026-12-23 16:51:41
++++ skills/writing-plans/plan-document-reviewer-prompt.md	2026-12-23 16:51:41
 @@ -6,8 +6,10 @@
  
  **Dispatch after:** The complete plan is written.

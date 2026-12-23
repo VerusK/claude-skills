@@ -1,7 +1,7 @@
 diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-development/SKILL.md
---- vendor/subagent-driven-development/SKILL.md	2026-12-23 09:22:16
-+++ skills/subagent-driven-development/SKILL.md	2026-12-23 10:12:48
-@@ -14,117 +14,51 @@
+--- vendor/subagent-driven-development/SKILL.md	2026-12-23 16:51:41
++++ skills/subagent-driven-development/SKILL.md	2026-12-23 17:10:37
+@@ -14,117 +14,52 @@
  **Narration:** between tool calls, narrate at most one short line — the
  ledger and the tool results carry the record.
  
@@ -21,8 +21,9 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -Four things stop you, and only these: an irreversible or destructive
 -operation; a security-sensitive action; a side effect outside this worktree
 +Only these stop you: an irreversible or destructive
-+operation; a security-sensitive action (security or access); money or spending;
-+a significant product decision or scope expansion; an approval separately
++operation; a security-sensitive action that grants or changes access (a local
++security fix inside the task is not one); money or spending in a real financial
++operation; scope expansion; an approval separately
 +stipulated; a side effect outside this worktree
  that norms say you ask about first (a merge, a push to a shared branch, a
  publish); and a plan so broken that every path forward is a guess. For those,
@@ -148,7 +149,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  Never start implementation on a main/master branch without your human
  partner's explicit consent.
  
-@@ -141,8 +75,8 @@
+@@ -141,8 +76,8 @@
  - Check for this plan's ledger at `<workspace>/progress.md`. If its first
    line names your plan file, tasks with a `Task <N>: complete` line are DONE
    — do not re-dispatch them; resume at the first task without one. A task
@@ -159,7 +160,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
    ledger at the old flat path `.superpowers/sdd/progress.md` — is another
    plan's progress: leave it in place and start your own, fresh.
  - Create the ledger with its identity as the first line:
-@@ -153,11 +87,16 @@
+@@ -153,11 +88,16 @@
  - `git clean -fdx` will destroy the workspace (it's git-ignored scratch); if
    that happens, recover from `git log`.
  
@@ -178,7 +179,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  
  Before dispatching Task 1, scan the plan once for conflicts, writing down
  what you checked as you check it:
-@@ -183,41 +122,21 @@
+@@ -183,41 +123,21 @@
  
  ## Model Selection
  
@@ -232,7 +233,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  ## The Task Loop
  
  **Batch small same-shape work.** When the plan lists several tasks that are
-@@ -236,8 +155,7 @@
+@@ -236,8 +156,7 @@
  short timeouts, and never sit in one silent, open-ended wait either.
  While you have local work — ledger updates, packaging the next review,
  reading reports — keep working; child results arrive on their own.
@@ -242,7 +243,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  line of status and reconcile your live children: list them, and chase
  any that finished without reporting. A bounded stretch keeps nearly
  all of a long wait's efficiency while guaranteeing a stuck or lost
-@@ -249,15 +167,22 @@
+@@ -249,15 +168,22 @@
  and fix-round diffs need it.
  
  - **Task brief:** before dispatching an implementer, run this skill's
@@ -268,7 +269,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
    magic strings, signatures, test cases) appear only in the brief. Never
    make a subagent read the whole plan file.
  - **Report file:** name the implementer's report file after the brief
-@@ -278,28 +203,32 @@
+@@ -278,28 +204,32 @@
  - If an earlier task parked a finding in the area this task touches, carry
    a pointer to that ledger entry in the dispatch.
  - Record the implementer's agent identity from the dispatch result —
@@ -307,7 +308,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  
  If the implementer asks questions — before starting or mid-task — answer
  clearly and completely, provide additional context if needed, and don't
-@@ -308,23 +237,33 @@
+@@ -308,23 +238,33 @@
  ### 3. Review the task
  
  Per-task reviews are task-scoped gates. The broad review happens once, at the
@@ -348,7 +349,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  - The global-constraints block you hand the reviewer is its attention
    lens. Copy the binding requirements verbatim from the plan's Global
    Constraints section or the spec: exact values, exact formats, and the
-@@ -356,8 +295,15 @@
+@@ -356,8 +296,15 @@
  The loop triggers when the review reports spec ❌, any Critical or Important
  finding, or a ⚠️ item you confirmed as a real gap.
  
@@ -365,7 +366,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  - Record Minor findings in the progress ledger as you go
    (`Task <N>: minor (deferred): <one-liner>`), and point the final
    whole-branch review at that list so it can triage which must be fixed
-@@ -369,47 +315,56 @@
+@@ -369,47 +316,56 @@
    ledger the ruling before you act on it. Do not dismiss the finding because
    the plan mandates it, and do not dispatch a fix that contradicts the plan
    without a recorded ruling.
@@ -445,7 +446,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  the cross-task context the reviewer lacks:
  
  - **The reviewer is wrong, or the point is contestable:** park it —
-@@ -424,14 +379,16 @@
+@@ -424,14 +380,16 @@
    silently lets every dependent task build on it. Stop only when the defect
    leaves every path forward a guess.
  
@@ -465,7 +466,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  message as your other bookkeeping:
  
  - `Task <N>: complete (commits <base7>..<head7>, review clean)`
-@@ -440,33 +397,16 @@
+@@ -440,33 +398,16 @@
  
  Then mark the todo complete and move on. Never move to the next task while
  the review has open Critical/Important issues that are neither fixed nor
@@ -505,7 +506,7 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
  
  ## Finish
  
-@@ -479,90 +419,35 @@
+@@ -479,90 +420,35 @@
  whatever you got wrong. A ruling that dies with the workspace was a decision
  made in secret.
  
@@ -617,9 +618,9 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -Done! Using superpowers:finishing-a-development-branch.
 -```
 diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subagent-driven-development/implementer-prompt.md
---- vendor/subagent-driven-development/implementer-prompt.md	2026-12-23 09:22:16
-+++ skills/subagent-driven-development/implementer-prompt.md	2026-12-23 09:42:09
-@@ -2,23 +2,91 @@
+--- vendor/subagent-driven-development/implementer-prompt.md	2026-12-23 16:51:41
++++ skills/subagent-driven-development/implementer-prompt.md	2026-12-23 17:10:37
+@@ -2,23 +2,95 @@
  
  Use this template when dispatching an implementer subagent.
  
@@ -665,14 +666,18 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
 +    ## Owner questions
 +
 +    Never ask the owner yourself. Check your brief, the task contract and the
-+    decisions in this dispatch first. Decide reversible technical steps inside
-+    the task yourself and note the choice and why in your report. Return
-+    NEEDS_CONTEXT to the controller for what needs the owner's permission
-+    (money, security, access, an irreversible action, a significant product
-+    decision, scope expansion, a stipulated approval) or for significant
-+    uncertainty that remains. When options are unclear you may consult Jev as
-+    skills/kickoff/judge.md says; never send secrets or private data; Jev
-+    grants no permission. Full rule: references/runtime.md#owner-questions.
++    decisions in this dispatch first. Decide the tests, local security fixes
++    and reversible technical steps inside the task yourself and note the choice
++    and why in your report. Before returning a question, consult Jev as
++    skills/kickoff/judge.md says, security and product questions included, with
++    no secrets or private data; if it may not be sent or Jev is unavailable,
++    say why. Return NEEDS_CONTEXT to the controller for what needs the owner's
++    permission (a real financial operation, granting access, an irreversible
++    action, scope expansion, a stipulated approval) or for a missing decision
++    or fact you cannot establish. Jev grants no permission; missing data is
++    never a check. When your brief names a bot and a card, record each
++    consultation as references/runtime.md#jev-audit says.
++    Full rule: references/runtime.md#owner-questions.
 +
 +    ## Local acceptance
 +
@@ -715,7 +720,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      ## Before You Begin
  
      If you have questions about:
-@@ -27,7 +95,7 @@
+@@ -27,7 +99,7 @@
      - Dependencies or assumptions
      - Anything unclear in the task description
  
@@ -724,7 +729,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## Your Job
  
-@@ -39,14 +107,29 @@
+@@ -39,14 +111,29 @@
      5. Self-review (see below)
      6. Report back
  
@@ -757,7 +762,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      ## You Do Not Dispatch Subagents
  
      Do all of this task's work yourself. Never spawn a subagent to
-@@ -69,8 +152,8 @@
+@@ -69,8 +156,8 @@
        it as DONE_WITH_CONCERNS — don't split files on your own without plan guidance
      - If an existing file you're modifying is already large or tangled, work carefully
        and note it as a concern in your report
@@ -768,7 +773,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## When You're in Over Your Head
  
-@@ -86,7 +169,7 @@
+@@ -86,7 +173,7 @@
  
      **How to escalate:** Report back with status BLOCKED or NEEDS_CONTEXT. Describe
      specifically what you're stuck on, what you've tried, and what kind of help you need.
@@ -777,7 +782,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      or break the task into smaller pieces.
  
      ## Before Reporting Back: Self-Review
-@@ -111,7 +194,9 @@
+@@ -111,7 +198,9 @@
      **Testing:**
      - Do tests actually verify behavior (not just mock behavior)?
      - Did I follow TDD if required?
@@ -788,7 +793,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      - Is the test output pristine (no stray warnings or noise)?
  
      If you find issues during self-review, fix them now before reporting.
-@@ -119,11 +204,14 @@
+@@ -119,11 +208,14 @@
      ## After Review Findings
  
      If the task review finds issues, you will be resumed with the findings.
@@ -808,7 +813,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## Report Format
  
-@@ -136,13 +224,21 @@
+@@ -136,13 +228,21 @@
      - Files changed
      - Self-review findings (if any)
      - Any issues or concerns
@@ -831,8 +836,8 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message
 diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent-driven-development/re-review-prompt.md
---- vendor/subagent-driven-development/re-review-prompt.md	2026-12-23 09:22:16
-+++ skills/subagent-driven-development/re-review-prompt.md	2026-12-23 09:22:16
+--- vendor/subagent-driven-development/re-review-prompt.md	2026-12-23 16:51:41
++++ skills/subagent-driven-development/re-review-prompt.md	2026-12-23 16:51:41
 @@ -7,35 +7,43 @@
  **Purpose:** Verify each finding from the previous review was addressed, and
  that the fix itself broke nothing.
@@ -934,8 +939,8 @@ diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent
  - `[HEAD_SHA]` — current commit
  - `[DIFF_FILE]` — the path `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` printed
 diff -ruN vendor/subagent-driven-development/scripts/review-package skills/subagent-driven-development/scripts/review-package
---- vendor/subagent-driven-development/scripts/review-package	2026-12-23 09:22:16
-+++ skills/subagent-driven-development/scripts/review-package	2026-12-23 09:22:16
+--- vendor/subagent-driven-development/scripts/review-package	2026-12-23 16:51:41
++++ skills/subagent-driven-development/scripts/review-package	2026-12-23 16:51:41
 @@ -1,17 +1,33 @@
  #!/usr/bin/env bash
 -# Generate a review package: commit list, stat summary, and the net
@@ -1068,8 +1073,8 @@ diff -ruN vendor/subagent-driven-development/scripts/review-package skills/subag
 +fi
 +echo "wrote ${out}: ${n} commit(s), $(wc -c < "$out" | tr -d ' ') bytes${kind}"
 diff -ruN vendor/subagent-driven-development/scripts/sdd-workspace skills/subagent-driven-development/scripts/sdd-workspace
---- vendor/subagent-driven-development/scripts/sdd-workspace	2026-12-23 09:22:16
-+++ skills/subagent-driven-development/scripts/sdd-workspace	2026-12-23 09:22:16
+--- vendor/subagent-driven-development/scripts/sdd-workspace	2026-12-23 16:51:41
++++ skills/subagent-driven-development/scripts/sdd-workspace	2026-12-23 16:51:41
 @@ -27,11 +27,21 @@
  # Single source of truth for the workspace location, so task-brief and
  # review-package cannot drift to different directories.
@@ -1123,8 +1128,8 @@ diff -ruN vendor/subagent-driven-development/scripts/sdd-workspace skills/subage
  # True when the workspace at $1 is (or becomes) this plan's: an existing
  # marker must name this plan; a missing marker means a new workspace or a
 diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-driven-development/scripts/task-brief
---- vendor/subagent-driven-development/scripts/task-brief	2026-12-23 09:22:16
-+++ skills/subagent-driven-development/scripts/task-brief	2026-12-23 09:22:16
+--- vendor/subagent-driven-development/scripts/task-brief	2026-12-23 16:51:41
++++ skills/subagent-driven-development/scripts/task-brief	2026-12-23 16:51:41
 @@ -1,14 +1,23 @@
  #!/usr/bin/env bash
 -# Extract one task's full text from an implementation plan into a file the
@@ -1239,8 +1244,8 @@ diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-
 +
 +echo "wrote ${out}: pointer brief, $(wc -c < "$out" | tr -d ' ') bytes (task text ${size} bytes in ${plan} lines ${first}-${last})"
 diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/subagent-driven-development/task-reviewer-prompt.md
---- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-12-23 09:22:16
-+++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-23 09:22:16
+--- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-12-23 16:51:41
++++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-23 16:51:41
 @@ -7,11 +7,11 @@
  **Purpose:** Verify one task's implementation matches its requirements (nothing
  more, nothing less) and is well-built (clean, tested, maintainable)
@@ -1376,7 +1381,7 @@ diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/suba
    and stated relationships between components (not process rules — those
 diff -ruN vendor/subagent-driven-development/workflow-examples.md skills/subagent-driven-development/workflow-examples.md
 --- vendor/subagent-driven-development/workflow-examples.md	1970-01-01 07:00:00
-+++ skills/subagent-driven-development/workflow-examples.md	2026-12-23 09:22:16
++++ skills/subagent-driven-development/workflow-examples.md	2026-12-23 16:51:41
 @@ -0,0 +1,149 @@
 +# SDD illustrations
 +

@@ -81,10 +81,10 @@ test("an unaccepted judge answer falls back to the recommendation instead of ask
   assert.doesNotMatch(read("kickoff/SKILL.md"), /Unaccepted questions: ask them/);
 });
 
-test("kickoff never asks routine questions, even with the judge down, and asks owner questions unjudged", () => {
+test("kickoff never asks routine questions, even with the judge down, and judges owner questions before asking them", () => {
   const kickoff = read("kickoff/SKILL.md");
-  assert.match(kickoff, /An \*\*owner question\*\* is asked, never judged/);
-  for (const reason of ["irreversible", "costs money", "security or access", "significant product decision", "expands the scope"]) {
+  assert.match(kickoff, /An \*\*owner question\*\* is judged first and then asked whatever the judge says/);
+  for (const reason of ["irreversible", "costs money", "grants or changes access", "expands the scope", "separately stipulated"]) {
     assert.ok(kickoff.includes(reason), `kickoff owner questions miss: ${reason}`);
   }
   assert.match(kickoff, /\*\*routine question\*\* and is never asked: naming, defaults, minor options/);
@@ -93,5 +93,5 @@ test("kickoff never asks routine questions, even with the judge down, and asks o
   const act = read("kickoff/judge.md").split("## Act on the result")[1].split("## Rules")[0];
   assert.match(act, /Take the grounded safe option within your authority/);
   const rules = read("kickoff/judge.md").split("## Rules")[1];
-  assert.match(rules, /owner questions \(kickoff § 3[^\n]*are never judged: skip the judge and ask/);
+  assert.match(rules, /owner questions \(kickoff § 3\): judge them, then ask whatever the judge says/);
 });

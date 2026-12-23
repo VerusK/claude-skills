@@ -124,19 +124,69 @@ The owner's standing rule for acceptance on test stands, in addition to [local a
 
 ## Owner questions
 
-The owner's standing rule for every question to the owner: in chat, through the host's question tool (`AskUserQuestion`), or in Orca (`orca orchestration ask`, an escalation, a decision gate, a Needs you status). It applies to every skill of this distro and overrides older "ask the user" wording. Pass it, with this link, to every implementer and fixer.
+The owner's standing rule for every question to the owner: in chat, through the host's question tool (`AskUserQuestion`), or in Orca (`orca orchestration ask`, an escalation, a decision gate, a Needs you status). It applies to every skill of this distro and overrides older "ask the user" wording and any older sorting of questions by topic. Pass it, with this link, to every implementer and fixer.
 
-- **Look first.** Before asking, check the assignment, memory and earlier decisions (spec, plan, ledger, review reports, this conversation). A permission already given within the same bounds is not asked again.
-- **Reversible technical steps** inside the task: decide them yourself.
-- **Owner permission.** An explicit permission from the owner is needed for: money and spending; security; access; irreversible actions; significant product decisions; scope expansion; and approvals separately stipulated (by the owner, the task, the project rules or a gate a skill states). Such a question is never judged and Jev never grants a permission. Existing prohibitions and system confirmations stay as they are.
-- **Ambiguity** otherwise: write the options and your recommendation and consult Jev (TypeSafe) as `skills/kickoff/judge.md` says. Never put secrets or private data (credentials, tokens, personal or customer data, private correspondence) into the question, options or context; a question that cannot be put without them is not sent.
-- **Jev agrees** → act.
-- **Jev disagrees or is below the threshold** → analyse the reasons against the facts. Keep your recommendation unless the analysis names a concrete missed fact that shows it is wrong (record the fact); Jev's confidence alone changes nothing. Ask only if significant uncertainty remains.
-- **Jev unavailable** (no key, no network, an error, or a question that is not sent) → take the grounded safe option within your authority: reversible, inside the task, backed by a fact you can cite. The outage is neither a reason to ask nor a permission. With no such option the uncertainty is significant: ask.
+- **Look first.** Before asking, check the assignment, memory and earlier decisions (spec, plan, ledger, review reports, this conversation) and the questions already open. A permission already given within the same bounds is not asked again. Never repeat a question without materially new circumstances; merge related decisions into one.
+- **Yours to decide.** Choosing the executor, tests, local security fixes and reversible decisions inside the task: decide them yourself, on Jev's agreement, or with stated grounds when Jev is unavailable. A security or product topic alone does not make a question the owner's.
+- **Jev before any escalation**, security and product questions included: write the options and your recommendation and consult Jev (TypeSafe) as `skills/kickoff/judge.md` says, with a depersonalized description. Never put secrets or private data (credentials, tokens, personal or customer data, private correspondence) into the question, options or context. When it cannot be described without them, or sending it is forbidden, do not work around the restriction: do not send it, record the reason and, for an audited session, the `skipped_private` mark ([Jev audit](#jev-audit)).
+- **Owner permission.** An explicit permission from the owner is needed for: real financial operations (money actually spent or moved, spending or limit increases); granting access; irreversible actions; scope expansion; and approvals explicitly stipulated (by the owner, the task, the project rules or a gate a skill states). Jev is consulted with `owner_permission: true`, its answer is advice, and you ask whatever it says: Jev never grants a permission. Existing prohibitions and system confirmations stay as they are.
+- **Jev agrees** → act, unless the question needs the owner's permission.
+- **Jev disagrees or is below the threshold** → resolve it yourself: analyse the reasons against the facts. Keep your recommendation unless the analysis names a concrete missed fact that shows it is wrong (record the fact); Jev's confidence alone changes nothing. Ask only if significant uncertainty remains: a decision or a fact is missing that you cannot establish yourself.
+- **Jev unavailable** (no key, no network, an error, or a question that is not sent) → record the reason and take the grounded safe option within your authority: reversible, inside the task, backed by a fact you can cite. The outage is neither a reason to ask nor a permission. With no such option the uncertainty is significant: ask.
+- **No data is not a check.** A missing answer, record or result is reported as unknown, never as verified or agreed.
 - **Network in a sandbox.** The judge needs network access. A sandbox without it (Codex `workspace-write` by default, so also `codex exec` and the external reviewer) ends the judge with `judge failed: Connection error: fetch failed`, exit 2. Where the host allows escalation for one command, run the judge call with it; otherwise treat Jev as unavailable. Never change Codex or Claude settings to get around it.
 - **Record** the choice and its basis briefly in the report: the decision block, the ledger or the final message.
 - **Executors** (implementers, fixers, dispatched workers) take what this rule leaves open to their controller or coordinator, not to the owner.
 - **Review limit.** After a stage has used its rounds and fix waves, the curator decides on one more targeted fix and its check: see the post-limit fix under [external review rounds](#external-review-rounds).
+
+## Jev audit
+
+The standard Jev client, `scripts/typesafe-judge.mjs`, keeps a local record of each consultation. Every consultation for a decision goes through it: a direct SDK or HTTP call leaves no record. The record is made only for a session that is an Orca bot, or a worker whose brief names the bot it works for.
+
+**Contract (v1).** `~/.local/state/agent-metrics/jev-audit.jsonl`, directory `0700`, file `0600`, one JSON object per line with exactly `v` (1), `ts` (UTC ISO), `bot` (Orca bot name), `item` (card number or `null`), `decision_id` (random UUIDv4), `status`. No texts, paths or sensitive data. Only the client writes it; never edit or imitate a record.
+
+| `status` | Meaning |
+|---|---|
+| `agree` | a valid answer: Jev picked the recommendation at or above the threshold |
+| `disagree` | a valid answer: another pick, or below the threshold |
+| `unavailable` | Jev could not be reached or would not serve: no key, no network, timeout, 401/403/429, 5xx |
+| `error` | the call failed otherwise: bad input, rejected request, unusable answer |
+| `skipped_private` | the question was not sent because of private data; not a consultation |
+
+**Call it** with the variables set on that one command, never exported:
+
+- `JEV_AUDIT_BOT`: the Orca bot name (`orca bot list`). Never invent one; without it there is no record.
+- `JEV_AUDIT_ITEM`: the card number, digits only; leave it unset for a chat with no card (it counts in totals only).
+- `JEV_DECISION_ID`: a new random UUIDv4 per decision (`node -e 'console.log(crypto.randomUUID())'`). A rerun of the same decision (fixed input) keeps it; another decision never reuses it.
+
+Claude Code (Bash tool; the judge needs the network, so run it with `dangerouslyDisableSandbox` where the sandbox is on):
+
+```bash
+ID=$(node -e 'console.log(crypto.randomUUID())'); echo "Jev-ID=$ID"
+JEV_AUDIT_BOT="CuratorXX" JEV_AUDIT_ITEM=17 JEV_DECISION_ID="$ID" \
+  node "$SKILLS_REPO/scripts/typesafe-judge.mjs" < "$Q"; echo "judge_exit=$?"
+```
+
+Codex (shell tool): the same command. `workspace-write` blocks both the network and writes under `~/.local/state`, so request escalation for this one command; without it the call ends `unavailable` and may leave no record.
+
+```bash
+ID=$(node -e 'console.log(crypto.randomUUID())'); echo "Jev-ID=$ID"
+env JEV_AUDIT_BOT="CuratorXX" JEV_DECISION_ID="$ID" \
+  node "$SKILLS_REPO/scripts/typesafe-judge.mjs" < "$Q"; echo "judge_exit=$?"
+```
+
+**Withheld question** (private data, nothing to send): no stdin, no network, no key.
+
+```bash
+JEV_AUDIT_BOT="CuratorXX" JEV_AUDIT_ITEM=17 JEV_DECISION_ID="$(node -e 'console.log(crypto.randomUUID())')" \
+  node "$SKILLS_REPO/scripts/typesafe-judge.mjs" --audit-skipped-private
+```
+
+Only exit 0 with `{"audit":"recorded",...}` confirms the mark. Anything else (an older client answers `unknown option`) means no record: still send nothing private and report the consultation as unknown.
+
+**Link to the request.** When the owner is asked through an Orca Item, write `Jev-ID=<uuid>` in the request's `--comment` (its context), never in the question or its options. A group of questions carries one id per question, in the questions' order. Use only an id you passed to the client. A chat with no card needs no link.
+
+**Failures never block.** `jev audit: not recorded (<reason>)` on stderr leaves the judge's answer as it is; do not claim the consultation was recorded. A coordinator passes its bot name and the card number in a worker's brief when the worker's consultations are to be counted.
 
 ## External review rounds
 

@@ -40,14 +40,18 @@ Subagent (verus-worker):
     ## Owner questions
 
     Never ask the owner yourself. Check your brief, the task contract and the
-    decisions in this dispatch first. Decide reversible technical steps inside
-    the task yourself and note the choice and why in your report. Return
-    NEEDS_CONTEXT to the controller for what needs the owner's permission
-    (money, security, access, an irreversible action, a significant product
-    decision, scope expansion, a stipulated approval) or for significant
-    uncertainty that remains. When options are unclear you may consult Jev as
-    skills/kickoff/judge.md says; never send secrets or private data; Jev
-    grants no permission. Full rule: references/runtime.md#owner-questions.
+    decisions in this dispatch first. Decide the tests, local security fixes
+    and reversible technical steps inside the task yourself and note the choice
+    and why in your report. Before returning a question, consult Jev as
+    skills/kickoff/judge.md says, security and product questions included, with
+    no secrets or private data; if it may not be sent or Jev is unavailable,
+    say why. Return NEEDS_CONTEXT to the controller for what needs the owner's
+    permission (a real financial operation, granting access, an irreversible
+    action, scope expansion, a stipulated approval) or for a missing decision
+    or fact you cannot establish. Jev grants no permission; missing data is
+    never a check. When your brief names a bot and a card, record each
+    consultation as references/runtime.md#jev-audit says.
+    Full rule: references/runtime.md#owner-questions.
 
     ## Local acceptance
 
