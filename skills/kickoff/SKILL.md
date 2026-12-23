@@ -9,8 +9,9 @@ Turn an idea into a spec through a decision-tree interview. Routine questions
 with concrete options are judged by TypeSafe first; where the judge is not
 confident, confidently picks a different option than your recommendation, or
 is unavailable, your recommendation is taken without asking. Only owner
-questions (irreversible, money, security or access, low-confidence) and
-open-ended ones reach the user.
+questions (irreversible, money, security or access, product, scope) and
+significant remaining uncertainty reach the user, as the
+[owner questions rule](../../references/runtime.md#owner-questions) says.
 
 **Announce at start:** "Using kickoff to scope this task."
 
@@ -21,9 +22,11 @@ and proceed to `test-driven-development`
 repeating the interview. Honor the user's authorized scope throughout.
 
 <HARD-GATE>
-Do not write code, scaffold, or invoke implementation skills until the user has
-approved the design (bounded, spike), or until the written spec has passed
-`spec-review` (architectural).
+Do not write code, scaffold, or invoke implementation skills until the design
+is approved (bounded, spike), or until the written spec has passed
+`spec-review` (architectural). For bounded and spike work, a task that already
+orders the implementation or the probe is that approval when the design holds
+only reversible technical choices (section 4).
 </HARD-GATE>
 
 ## 1. Classify
@@ -56,7 +59,7 @@ differences between available balance, face value, limits and fees.
 
 ## 2a. Task contract
 
-Fix the contract before the tree and keep it to the owner's words: **Goal** (one sentence), **Acceptance criteria** (observable checks that say the work is done) and **Exclusions** (what must not change). Take them from the request, the ticket and the repo; ask the owner only for a criterion or exclusion that no source gives. Scope grows only on the owner's direct request: an idea or a finding of yours is not one, so record it as a side finding instead of designing it in. The contract travels verbatim to every implementer and reviewer (see [task contract and scope](../../references/runtime.md#task-contract-and-scope)); the judge gets it in `constraints`.
+Fix the contract before the tree and keep it to the owner's words: **Goal** (one sentence), **Acceptance criteria** (observable checks that say the work is done) and **Exclusions** (what must not change). Take them from the request, the ticket and the repo; ask the owner only for a criterion or exclusion that no source gives (memory and earlier decisions are sources). Scope grows only on the owner's direct request: an idea or a finding of yours is not one, so record it as a side finding instead of designing it in. The contract travels verbatim to every implementer and reviewer (see [task contract and scope](../../references/runtime.md#task-contract-and-scope)); the judge gets it in `constraints`.
 
 ## 2b. Is it worth doing? (architectural, and bounded work bigger than about a day)
 
@@ -85,10 +88,10 @@ Work in **rounds**. Each round:
 
 1. List the frontier. A question that depends on another open question waits for the next round.
 2. For each frontier question write 2–6 options with one-line trade-offs and your recommendation.
-3. Sort each question. An **owner question** is asked, never judged: its answer is irreversible or expensive to undo once shipped (deleting or migrating data, a public API, schema, file format or published name others will depend on), it costs money (a paid service, new infrastructure, licences), it touches security or access (credentials, permissions, secrets, who can reach what), or your recommendation is low-confidence — you cannot name the repo fact or user rule that decides it. Your own disposable local test resources (a temporary database, container, schema or synthetic records for tests and acceptance; [local acceptance](../../references/runtime.md#local-acceptance)) are none of these and never an owner question; shared environments, other people's or real data, payments and paid resources stay owner questions. The one exception: booking a free test stand, rolling out the branch and running synthetic-data checks on it for acceptance the task itself assigns ([stand acceptance](../../references/runtime.md#stand-acceptance)) is not an owner question either; interfering with someone else's booking or data, real payments, external sends, shared infrastructure and production still are. Everything else is a **routine question** and is never asked: naming, defaults, minor options, taste in internal details, and design choices that a later commit can reverse. The user's rule: they pick the recommended option anyway.
-4. Run every routine question through the judge (open-ended questions with no sensible options are asked directly) — read `judge.md` in this skill's directory and follow it exactly. Build `context` as a structured object, not prose: `goal` (one sentence), `decisions` (everything settled in earlier rounds), `facts` (repo evidence with file paths and short excerpts), `constraints` (the user's rules and the task contract's acceptance criteria and exclusions), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language; a map detailed only for some options is a defect, rewrite the question before judging). Your recommendation goes in `recommended` and is never part of `context` — the judge must not see your pick.
+3. Sort each question. An **owner question** is asked, never judged: its answer is irreversible or expensive to undo once shipped (deleting or migrating data, a public API, schema, file format or published name others will depend on), it costs money (a paid service, new infrastructure, licences), it touches security or access (credentials, permissions, secrets, who can reach what), it is a significant product decision or expands the scope, or an approval of it was separately stipulated. First check the assignment, memory and earlier decisions: what they already settle or permit is not asked again. Your own disposable local test resources (a temporary database, container, schema or synthetic records for tests and acceptance; [local acceptance](../../references/runtime.md#local-acceptance)) are none of these and never an owner question; shared environments, other people's or real data, payments and paid resources stay owner questions. The one exception: booking a free test stand, rolling out the branch and running synthetic-data checks on it for acceptance the task itself assigns ([stand acceptance](../../references/runtime.md#stand-acceptance)) is not an owner question either; interfering with someone else's booking or data, real payments, external sends, shared infrastructure and production still are. Everything else is a **routine question** and is never asked: naming, defaults, minor options, taste in internal details, and design choices that a later commit can reverse, a low-confidence one included. The user's rule: they pick the recommended option anyway.
+4. Run every routine question through the judge (an open-ended question with no sensible options is asked directly only when it is an owner question or the facts leave significant uncertainty; otherwise decide it and state why) — read `judge.md` in this skill's directory and follow it exactly. Build `context` as a structured object, not prose: `goal` (one sentence), `decisions` (everything settled in earlier rounds), `facts` (repo evidence with file paths and short excerpts), `constraints` (the user's rules and the task contract's acceptance criteria and exclusions), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language; a map detailed only for some options is a defect, rewrite the question before judging). Your recommendation goes in `recommended` and is never part of `context` — the judge must not see your pick.
 5. Accepted questions: print their decision blocks, add them to the running **Decisions** list (question, options with percentages, choice, confidence, sufficiency).
-6. Unaccepted routine questions, and routine questions the judge could not answer: take your recommendation without asking. Print each decision block — when the judge was unavailable, the question in the format below with the line `TypeSafe judge unavailable: <stderr line>` in place of the judge's block — followed by `➡️ Recommended: <id>, because <reason>`, and add it to the **Decisions** list marked `recommended`. Never re-run a question to get it accepted. Owner questions and open-ended ones are asked all in one message, numbered, each with its options, your recommendation and the reason it is the user's call (`irreversible`, `money`, `security/access`, `low confidence`); wait for the answers.
+6. Unaccepted routine questions, and routine questions the judge could not answer: take your recommendation without asking (after the analysis of `judge.md`; ask only about significant remaining uncertainty). Print each decision block — when the judge was unavailable, the question in the format below with the line `TypeSafe judge unavailable: <stderr line>` in place of the judge's block — followed by `➡️ Recommended: <id>, because <reason>`, and add it to the **Decisions** list marked `recommended`. Never re-run a question to get it accepted. Owner questions and open-ended ones are asked all in one message, numbered, each with its options, your recommendation and the reason it is the user's call (`irreversible`, `money`, `security/access`, `product`, `scope`, `stipulated approval`, `significant uncertainty`); wait for the answers.
 7. Recompute the frontier and repeat. The interview ends when the frontier is empty.
 
 Format for questions shown to the user:
@@ -105,9 +108,9 @@ Open-ended questions (no sensible options) are asked directly, one per message, 
 
 ## 4. Paths
 
-**Spike:** frame the question and the probe in 2–3 sentences, get a nod, investigate as cheaply as correctness allows, report a recommendation. Anything built is labeled throwaway. Stop.
+**Spike:** frame the question and the probe in 2–3 sentences, get a nod unless the task already orders the probe and it involves only reversible technical choices, investigate as cheaply as correctness allows, report a recommendation. Anything built is labeled throwaway. Stop.
 
-**Bounded:** after the tree is settled, present a short design in chat (the task contract, worth-doing answers when the task is bigger than about a day, approach, files touched, how to test: tests for the changed behavior and its important boundaries, not for every line) plus the Decisions list. STOP and wait for an explicit yes. Then hand off to `test-driven-development` (`verus-skills:test-driven-development` when installed as a plugin) for the change itself, carrying the contract; no plan document.
+**Bounded:** after the tree is settled, present a short design in chat (the task contract, worth-doing answers when the task is bigger than about a day, approach, files touched, how to test: tests for the changed behavior and its important boundaries, not for every line) plus the Decisions list. When the task already orders the implementation and the design holds only reversible technical choices, go straight on. Otherwise — an owner question is open, the task did not order implementation (a design or feasibility session) or the owner asked to approve the design — STOP and wait for an explicit yes. Then hand off to `test-driven-development` (`verus-skills:test-driven-development` when installed as a plugin) for the change itself, carrying the contract; no plan document.
 
 **Architectural:** after the tree is settled:
 
@@ -134,11 +137,12 @@ one line. The Decisions section of the spec is the durable copy.
 | "Naming and defaults are the user's taste, I'll ask" | They are routine. The user picks the recommendation anyway: take it, print the block. |
 | "The judge would accept this security choice" | Owner questions are never judged. Ask. |
 | "Routine, so no need to print it" | Every decision is printed and recorded, routine ones included. |
-| "Jev is 0.99 sure of another option, I'll switch my recommendation" | Then nothing independent agreed. Keep your pick, record it as `recommended`; both picks are in the block. |
-| "Jev disagreed, I'd better ask the user" | The user's rule: take the recommendation, print the block, keep going. |
+| "Jev is 0.99 sure of another option, I'll switch my recommendation" | Confidence alone changes nothing. Switch only on a concrete missed fact; otherwise keep your pick, record it as `recommended`; both picks are in the block. |
+| "Jev disagreed, I'd better ask the user" | Analyse why. Unless significant uncertainty remains, take the recommendation, print the block, keep going. |
+| "It is reversible, but I am not sure, I'll ask" | Write the options, consult Jev; ask only about significant remaining uncertainty. |
 | "It's obviously worth it, skip the three questions" | Architectural and day-plus work answers them every time, with facts. A "yes" you cannot back with a fact is a "no". |
 | "Every answer is no, but the user asked for it" | Say so and propose the cheapest option before the tree; the user decides. Do not silently build it. |
 | "Nothing like this exists, skip the search" | Architectural work searches every time. Nothing found is an answer only with the queries written in Prior art. |
-| "Too simple to need approval" | Simple means a short design, not no design. |
+| "Too simple to design" | Simple means a short design, not no design. |
 | "I'll show this design section and ask before the next one" | Architectural designs are drafted straight through; the Codex spec review checks them and the user approves once, after it. |
 | "I'll batch the accepted decisions later" | Print each block as it happens. |

@@ -208,7 +208,7 @@ You MUST complete each phase before proceeding to the next.
    - Are we "sticking with it through sheer inertia"?
    - Should we refactor architecture vs. continue fixing symptoms?
 
-   **Discuss with your human partner before attempting more fixes**
+   **Settle the architecture question before attempting more fixes** under the [owner questions rule](../../references/runtime.md#owner-questions): a reversible technical redesign inside the task you decide yourself and record; a significant product decision or scope expansion goes to your human partner.
 
    This is NOT a failed hypothesis - this is a wrong architecture.
 

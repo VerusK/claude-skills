@@ -48,11 +48,17 @@ This determines which menu to show and how cleanup works:
 ## Step 3: Determine Base Branch
 
 The base branch is whatever this work forked from — usually named in the
-plan, the conversation, or the branch's upstream. If it is not already
-known, ask: "This branch split from <your best guess> - is that correct?"
-Confirm before merging: merging into the wrong base is expensive to undo.
+plan, the conversation, or the branch's upstream. If those and the merge
+base leave real doubt, ask: "This branch split from <your best guess> - is
+that correct?" Confirm before merging: merging into the wrong base is
+expensive to undo.
 
 ## Step 4: Present Options
+
+When the assignment or an earlier decision already names the integration (open
+a PR, keep the branch, merge), take that option without showing the menu; merge
+only when it explicitly grants the merge. See the
+[owner questions rule](../../references/runtime.md#owner-questions).
 
 **Normal repo and named-branch worktree — present exactly these 3 options:**
 

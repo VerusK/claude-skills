@@ -72,7 +72,7 @@ test("an unaccepted judge answer falls back to the recommendation instead of ask
   const act = read("kickoff/judge.md").split("## Act on the result")[1].split("## Rules")[0];
   assert.match(act, /"accepted": false` → take your `recommended` option without asking/);
   assert.match(act, /marked `recommended`/);
-  assert.match(act, /`judge_exit` is anything other than 0[^\n]*→ ask the user/);
+  assert.match(act, /`judge_exit` is anything other than 0[^\n]*→ do not ask the user because of the outage/);
   for (const f of ["review/SKILL.md", "plan-review/SKILL.md", "spec-review/SKILL.md"]) {
     const body = read(f);
     assert.match(body, /unaccepted → take your `recommended` option without asking/, f);
@@ -84,14 +84,14 @@ test("an unaccepted judge answer falls back to the recommendation instead of ask
 test("kickoff never asks routine questions, even with the judge down, and asks owner questions unjudged", () => {
   const kickoff = read("kickoff/SKILL.md");
   assert.match(kickoff, /An \*\*owner question\*\* is asked, never judged/);
-  for (const reason of ["irreversible", "costs money", "security or access", "low-confidence"]) {
+  for (const reason of ["irreversible", "costs money", "security or access", "significant product decision", "expands the scope"]) {
     assert.ok(kickoff.includes(reason), `kickoff owner questions miss: ${reason}`);
   }
   assert.match(kickoff, /\*\*routine question\*\* and is never asked: naming, defaults, minor options/);
   assert.match(kickoff, /routine questions the judge could not answer: take your recommendation without asking/);
   assert.doesNotMatch(kickoff, /Judge down means ask the user/);
   const act = read("kickoff/judge.md").split("## Act on the result")[1].split("## Rules")[0];
-  assert.match(act, /Exception — a kickoff routine question or routine fix in spec-review, plan-review or review: take your `recommended` option without asking/);
+  assert.match(act, /Take the grounded safe option within your authority/);
   const rules = read("kickoff/judge.md").split("## Rules")[1];
   assert.match(rules, /owner questions \(kickoff § 3[^\n]*are never judged: skip the judge and ask/);
 });
