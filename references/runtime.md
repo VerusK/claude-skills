@@ -122,12 +122,28 @@ The owner's standing rule for acceptance on test stands, in addition to [local a
 - **Browser.** UI checks use only the Orca embedded browser (`orca tab`) in a separate temporary profile made for the attempt. Close your tabs and delete that profile afterwards, also after a failure. Never use the owner's personal Chrome, a Playwright or Chrome automation MCP of the owner, or a remote debugging port. If the Orca browser is unavailable, report the blocker.
 - **Not covered.** Interfering with someone else's booking or data, real payments, external sends (real mail, webhooks, messages), changes to shared infrastructure and production each need a separate permission from the owner. The grant does not include merging a PR. Every other limit stays as it is; stand acceptance is also not replaced by a local run.
 
+## Owner questions
+
+The owner's standing rule for every question to the owner: in chat, through the host's question tool (`AskUserQuestion`), or in Orca (`orca orchestration ask`, an escalation, a decision gate, a Needs you status). It applies to every skill of this distro and overrides older "ask the user" wording. Pass it, with this link, to every implementer and fixer.
+
+- **Look first.** Before asking, check the assignment, memory and earlier decisions (spec, plan, ledger, review reports, this conversation). A permission already given within the same bounds is not asked again.
+- **Reversible technical steps** inside the task: decide them yourself.
+- **Owner permission.** An explicit permission from the owner is needed for: money and spending; security; access; irreversible actions; significant product decisions; scope expansion; and approvals separately stipulated (by the owner, the task, the project rules or a gate a skill states). Such a question is never judged and Jev never grants a permission. Existing prohibitions and system confirmations stay as they are.
+- **Ambiguity** otherwise: write the options and your recommendation and consult Jev (TypeSafe) as `skills/kickoff/judge.md` says. Never put secrets or private data (credentials, tokens, personal or customer data, private correspondence) into the question, options or context; a question that cannot be put without them is not sent.
+- **Jev agrees** → act.
+- **Jev disagrees or is below the threshold** → analyse the reasons against the facts. Keep your recommendation unless the analysis names a concrete missed fact that shows it is wrong (record the fact); Jev's confidence alone changes nothing. Ask only if significant uncertainty remains.
+- **Jev unavailable** (no key, no network, an error, or a question that is not sent) → take the grounded safe option within your authority: reversible, inside the task, backed by a fact you can cite. The outage is neither a reason to ask nor a permission. With no such option the uncertainty is significant: ask.
+- **Network in a sandbox.** The judge needs network access. A sandbox without it (Codex `workspace-write` by default, so also `codex exec` and the external reviewer) ends the judge with `judge failed: Connection error: fetch failed`, exit 2. Where the host allows escalation for one command, run the judge call with it; otherwise treat Jev as unavailable. Never change Codex or Claude settings to get around it.
+- **Record** the choice and its basis briefly in the report: the decision block, the ledger or the final message.
+- **Executors** (implementers, fixers, dispatched workers) take what this rule leaves open to their controller or coordinator, not to the owner.
+- **Review limit.** After a stage has used its rounds and fix waves, the curator decides on one more targeted fix and its check: see the post-limit fix under [external review rounds](#external-review-rounds).
+
 ## External review rounds
 
 Only spec-review, plan-review and review use this table. The per-task
 review limit in subagent-driven-development stays unchanged.
 
-Each stage has its own three rounds and two fix waves; a subtask, a fix wave or a worker restart never starts a new budget. Round 1 reviews every change of the task. Later rounds verify fixes and only regressions caused by those fixes. The curator documents disputed findings with evidence and reasoning. Only the owner may accept real risk, authorize spending or extend limits.
+Each stage has its own three rounds and two fix waves (plus at most one post-limit fix, below); a subtask, a fix wave or a worker restart never starts a new budget. Round 1 reviews every change of the task. Later rounds verify fixes and only regressions caused by those fixes. The curator documents disputed findings with evidence and reasoning. Only the owner may accept real risk, authorize spending or extend limits; the one post-limit fix below is the curator's decision.
 
 After triage, track every confirmed P0/P1 at confidence 7+ that falls inside the [task contract](#task-contract-and-scope) across rounds. A defect outside the task is a side finding and blocks nothing.
 Include BLOCKS MERGE ledger entries as P1. Check the evidence against the
@@ -161,3 +177,19 @@ and stops automatic progression. Give the coordinator or owner each open
 finding, severity, confidence, location, evidence, attempted fix, remaining
 risk, test results, report paths and the decision needed. Wait for explicit
 resolution before proceeding. Never reset the budget to bypass a stop.
+
+**Post-limit fix.** When BLOCK comes from the limit, with a confirmed
+in-scope P0/P1 still open or its fix unverified, the curator (the agent
+coordinating the task; a dispatched worker takes it to its coordinator)
+decides whether to allow one additional targeted fix and its check, and
+records the justification. With no curator over it, the session leading the
+task decides. It is used at most once per stage and covers only
+the named P0/P1. The check is not a new round of the table: the same
+external reviewer gets a repeat-round prompt with the fix diff and those
+findings, writes its own report on a fresh path (it never overwrites an
+earlier report) and verifies that fix and the regressions it caused. An unverified fix that needs no change gets the check alone. All
+named findings resolved and nothing new at P0/P1 → FINISH. Anything still
+open, a new P0/P1 or a check that cannot run → BLOCK and go to the owner.
+No confirmed P0/P1 is skipped: the curator never turns an open blocker into
+FINISH. Spending, accepting real risk and any further budget remain the
+owner's.

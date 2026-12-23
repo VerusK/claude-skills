@@ -70,9 +70,9 @@ test("kickoff does not turn disposable local test resources into owner questions
   for (const re of [/deleting or migrating data/, /new infrastructure/, /credentials, permissions, secrets/]) assert.match(q, re);
 });
 
-test("SDD keeps the four stops but excludes own local test resources from two of them", () => {
+test("SDD keeps its stops but excludes own local test resources from two of them", () => {
   const sdd = read("skills/subagent-driven-development/SKILL.md");
-  const s = sdd.slice(sdd.indexOf("Four things stop you"), sdd.indexOf("## When to Use"));
+  const s = sdd.slice(sdd.indexOf("Only these stop you"), sdd.indexOf("## When to Use"));
   assert.match(s, new RegExp(LINK.replace(/[.#/]/g, "\\$&")));
   assert.match(s, /own disposable local test resources/);
   for (const re of [/irreversible or destructive/, /security-sensitive action/, /a merge, a push to a shared branch/, /so broken that every path forward is a guess/]) assert.match(s, re);

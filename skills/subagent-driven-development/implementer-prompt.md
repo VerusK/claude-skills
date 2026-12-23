@@ -37,6 +37,18 @@ Subagent (verus-worker):
     `CRITICAL side finding:`: the controller forwards it to the owner without
     waiting and resumes you.
 
+    ## Owner questions
+
+    Never ask the owner yourself. Check your brief, the task contract and the
+    decisions in this dispatch first. Decide reversible technical steps inside
+    the task yourself and note the choice and why in your report. Return
+    NEEDS_CONTEXT to the controller for what needs the owner's permission
+    (money, security, access, an irreversible action, a significant product
+    decision, scope expansion, a stipulated approval) or for significant
+    uncertainty that remains. When options are unclear you may consult Jev as
+    skills/kickoff/judge.md says; never send secrets or private data; Jev
+    grants no permission. Full rule: references/runtime.md#owner-questions.
+
     ## Local acceptance
 
     Prepare, run and clean up isolated local tests and acceptance yourself,
@@ -83,7 +95,7 @@ Subagent (verus-worker):
     - Dependencies or assumptions
     - Anything unclear in the task description
 
-    **Ask them now.** Raise any concerns before starting work.
+    **Ask the controller now** about what the Owner questions rule above leaves open. Raise any concerns before starting work.
 
     ## Your Job
 
@@ -101,8 +113,9 @@ Subagent (verus-worker):
     `git -C [WORKTREE] branch --show-current` prints [BRANCH]; if it does not,
     commit nothing and report BLOCKED.
 
-    **While you work:** If you encounter something unexpected or unclear, **ask questions**.
-    It's always OK to pause and clarify. Don't guess or make assumptions.
+    **While you work:** If you encounter something unexpected or significantly unclear, **ask
+    the controller**. It's always OK to pause and clarify what the Owner questions rule leaves
+    open. Don't invent requirements.
 
     While iterating, run the focused test for what you're changing; run the
     full suite once before committing, not after every edit.

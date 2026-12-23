@@ -181,7 +181,7 @@ test("judge falls back to the recommendation when a confident pick differs", asy
   assert.equal(r.choice, "B");
   assert.equal(r.agreed, false);
   assert.equal(r.accepted, false);
-  assert.match(r.block, /Выбрано: B, .*→ принята рекомендация A \(Jev ≠ рекомендация\)$/m);
+  assert.match(r.block, /Выбрано: B, .*→ Jev не подтвердил рекомендацию A \(Jev ≠ рекомендация\)$/m);
 });
 
 test("judge sends a state without the recommendation end to end", async () => {
@@ -211,7 +211,7 @@ test("judge falls back to the recommendation, tagged below threshold, when an ag
   );
   assert.equal(r.agreed, true);
   assert.equal(r.accepted, false);
-  assert.match(r.block, /→ принята рекомендация A \(ниже порога\)$/m);
+  assert.match(r.block, /→ Jev не подтвердил рекомендацию A \(ниже порога\)$/m);
 });
 
 test("formatDecision lists every option with percent", () => {

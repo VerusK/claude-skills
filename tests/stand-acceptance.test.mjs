@@ -107,7 +107,7 @@ test("kickoff does not make assigned stand acceptance an owner question, but kee
 
 test("SDD keeps its stops, lets assigned stand acceptance through and takes over cleanup on a lost booking", () => {
   const sdd = read("skills/subagent-driven-development/SKILL.md");
-  const s = sdd.slice(sdd.indexOf("Four things stop you"), sdd.indexOf("## When to Use"));
+  const s = sdd.slice(sdd.indexOf("Only these stop you"), sdd.indexOf("## When to Use"));
   assert.match(s, LINK_RE);
   assert.match(s, /not stops either/);
   assert.match(s, /lost booking/);

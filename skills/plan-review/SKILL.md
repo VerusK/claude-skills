@@ -61,7 +61,7 @@ echo "reviewer_exit=$?"
 
 ## 3. Triage findings
 
-The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases. Wait for owner approval even for a single option before applying the automatic rules below. Record the answer and include only authorized actions in the wave. Never put those options to the judge or treat approval as verification.
+The curator resolves disputes before choosing fixes. Check the scenario and consequence of every P1 against the artifact, including contrary evidence. Record the finding, evidence, ruling and rationale in the decisions and summary. Supply missing evidence if available. Dismiss unsupported claims with reasons, keeping confirmed unresolved blockers open across rounds. Only confirmed items proceed below. Only the owner can change explicit decisions, accept real risk, authorize spending or approve limit increases (the post-limit fix of section 5 is the curator's call). For what needs the owner's permission under the [owner questions rule](../../references/runtime.md#owner-questions): Wait for owner approval even for a single option before applying the automatic rules below; a permission already given within the same bounds is not asked again. Record the answer and include only authorized actions in the wave. Never put those options to the judge or treat approval as verification.
 
 Before choosing any fix, even a single one, check its link to the [task contract](../../references/runtime.md#task-contract-and-scope): a regression this task introduced, or the minimum an acceptance criterion needs, with a concrete scenario and consequence. A finding without that link (a defect of any age that makes an acceptance criterion fail is linked), and everything under `## Outside the task`, is a side finding: record it as `Side finding: <one-liner> — <consequence>` with the decisions, fix nothing and block nothing. Show a CRITICAL one to the owner in chat at once and carry on.
 
@@ -81,7 +81,7 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (what the plan delivers, one sentence), `decisions` (findings already triaged in this round), `facts` (the plan's Goal and Architecture lines, the spec's relevant constraint, the finding verbatim, and the relevant plan excerpt), `constraints` (the user's rules and the plan's hard limits), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → take your `recommended` option without asking and record it for section 4; any non-zero judge exit → document the outage and use the evidence-based recommendation for routine fixes per the judge exception. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → analyse the difference as `judge.md` says, then take your `recommended` option without asking, or the option a named missed fact shows to be right (that option goes to the fix list; record the recommendation, the fact and the choice), and ask only if significant uncertainty remains; record it for section 4; any non-zero judge exit → document the outage and take the grounded safe recommendation as `judge.md` says. Print every decision block in chat as it happens.
 
 Findings in the Appendix are not acted on; leave them in the report.
 
@@ -100,9 +100,11 @@ Commit only the plan: `git add -- "$PLAN" && git commit -m "docs(plan): apply pl
 
 ## 5. Decide the next step
 
-Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status.
+Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status. Before a BLOCK that comes from the limit is escalated, the curator decides on the one [post-limit fix](../../references/runtime.md#external-review-rounds) and its check; justification goes with the decisions.
 
 Before each relaunch, copy the current report to `<REPORT>.round1.md` after round 1 or `<REPORT>.round2.md` after round 2. Verify the copy before the launcher deletes REPORT. Preserve any pre-existing archives with unique suffixes and track their actual paths. If the copy or verification fails before round 2 or 3, preserve REPORT and go directly to section 6 with BLOCK. Include the failed operation and any pending blocker in the escalation.
+
+The post-limit check is not such a relaunch: give it its own output path `<REPORT>.postlimit.md` (a unique suffix when it exists), leave REPORT untouched, end its prompt with that path, launch with `ROUND` = 3 and the same SESSION, and add the new report to `ARCHIVES` so the hand-off commits both. Its verdict is then the last run's.
 
 On REPEAT, archive as above, increment `ROUND` and repeat sections 1–5 with the same SESSION and updated inputs.
 
@@ -120,7 +122,7 @@ bash "$SKILLS_REPO/scripts/reviewer.sh" --close-session "$SESSION"
 
 Report to the user: rounds run, reviewer path used, findings accepted/rejected/asked, paths of all reports including archives. Include any round-3 decisions.
 
-Before any hand-off, check all rounds. A confirmed P0/P1 at confidence 7+ deferred or left in place means BLOCK. A blocker fix made after the last review or never verified by a subsequent reviewer also means BLOCK. Neither a green suite nor approval alone counts as verification.
+Before any hand-off, check all rounds. A confirmed P0/P1 at confidence 7+ deferred or left in place means BLOCK. A blocker fix made after the last review or never verified by a subsequent reviewer also means BLOCK. Neither a green suite nor approval alone counts as verification; the post-limit check does.
 
 On BLOCK, escalate with the evidence required by section 5 and stop before any hand-off. Only FINISH continues below.
 
@@ -145,5 +147,5 @@ Do not wait for a reply: this is information, not a gate. Say: "Plan review done
 
 - Never start implementation from this skill.
 - Never edit `REPORT`; it is the reviewer's artifact. Decisions go into the plan.
-- Three rounds and two fix waves maximum for this stage; a subtask or restart never resets them. Only confirmed in-scope P0/P1 block; P2/P3 and side findings never start a round. In rounds 1 and 2, residual P2/P3 go to the plan's `Plan review decisions (round N)` section as "deferred" — a separate heading from the `Review decisions (round N)` section the `review` skill appends after the code exists, so the two never collide in one plan.
+- Three rounds and two fix waves maximum for this stage, plus at most one post-limit fix and check; a subtask or restart never resets them. Only confirmed in-scope P0/P1 block; P2/P3 and side findings never start a round. In rounds 1 and 2, residual P2/P3 go to the plan's `Plan review decisions (round N)` section as "deferred" — a separate heading from the `Review decisions (round N)` section the `review` skill appends after the code exists, so the two never collide in one plan.
 - Whenever this skill stops — hand-off, a stop after any round, report-only mode, a red suite — first run `reviewer.sh --close-session "$SESSION"` (section 6), so review terminals never pile up.

@@ -1,6 +1,6 @@
 diff -ruN vendor/systematic-debugging/SKILL.md skills/systematic-debugging/SKILL.md
---- vendor/systematic-debugging/SKILL.md	2026-12-19 15:23:36
-+++ skills/systematic-debugging/SKILL.md	2026-12-19 15:28:25
+--- vendor/systematic-debugging/SKILL.md	2026-12-23 09:22:16
++++ skills/systematic-debugging/SKILL.md	2026-12-23 09:42:09
 @@ -174,19 +174,20 @@
     - Automated test if possible
     - One-off test script if no framework
@@ -24,3 +24,12 @@ diff -ruN vendor/systematic-debugging/SKILL.md skills/systematic-debugging/SKILL
  
  4. **If Fix Doesn't Work**
     - STOP
+@@ -207,7 +208,7 @@
+    - Are we "sticking with it through sheer inertia"?
+    - Should we refactor architecture vs. continue fixing symptoms?
+ 
+-   **Discuss with your human partner before attempting more fixes**
++   **Settle the architecture question before attempting more fixes** under the [owner questions rule](../../references/runtime.md#owner-questions): a reversible technical redesign inside the task you decide yourself and record; a significant product decision or scope expansion goes to your human partner.
+ 
+    This is NOT a failed hypothesis - this is a wrong architecture.
+ 

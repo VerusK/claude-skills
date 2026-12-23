@@ -126,12 +126,13 @@ export function formatDecision(input, result) {
   const pct = (v) => `${Math.round((v ?? 0) * 100)}%`;
   const width = Math.max(...input.options.map((o) => optionLabel(o).length));
   const lines = input.options.map((o) => `  ${optionLabel(o).padEnd(width)}  ${pct(result.probabilities[o.id])}`);
-  // Not accepted → the skill takes Claude's recommendation without asking (user rule).
+  // Not accepted → the agent analyses the difference and normally keeps Claude's
+  // recommendation without asking (owner questions rule in references/runtime.md).
   // The tag names why Jev did not confirm it: a different pick, or confidence below threshold.
   const differs = result.choice !== input.recommended;
   const verdict = result.accepted
     ? "принято автоматически"
-    : `принята рекомендация ${input.recommended} (${differs ? "Jev ≠ рекомендация" : "ниже порога"})`;
+    : `Jev не подтвердил рекомендацию ${input.recommended} (${differs ? "Jev ≠ рекомендация" : "ниже порога"})`;
   // A result without a sufficiency reading (a hand-built result) prints dashes rather than throwing.
   const sufficiencyPct = Number.isFinite(result.sufficiency) ? pct(result.sufficiency) : "—";
   return [
