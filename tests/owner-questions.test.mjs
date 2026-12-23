@@ -112,3 +112,42 @@ test("finishing does not re-ask an integration the assignment already named, and
   assert.match(s, /already names the integration/);
   assert.match(s, /merge only when[^.]*explicitly/);
 });
+
+test("a pending or stipulated approval is checked before kickoff's shortcut", () => {
+  const k = read("skills/kickoff/SKILL.md");
+  const bounded = between(k, "**Bounded:**", "**Architectural:**");
+  assert.match(bounded, /asked for or separately stipulated[^.]*STOP and wait for an explicit yes, even when the task orders/);
+  assert.ok(bounded.indexOf("separately stipulated") < bounded.indexOf("go straight on"));
+  assert.match(between(k, "<HARD-GATE>", "</HARD-GATE>"), /no approval is asked for, stipulated or pending/);
+  assert.match(between(k, "**Spike:**", "**Bounded:**"), /asked for or stipulated[^.]*even when the task orders the probe/);
+});
+
+test("routine open-ended details stay out of the owner queue", () => {
+  const k = read("skills/kickoff/SKILL.md").replace(/\s+/g, " ");
+  assert.doesNotMatch(k, /Owner questions and open-ended ones are asked/);
+  assert.doesNotMatch(k, /Open-ended questions \(no sensible options\) are asked directly, one per message/);
+  assert.match(k, /a routine one you decide yourself/);
+});
+
+test("the post-limit check never overwrites an earlier report", () => {
+  for (const n of ["spec-review", "plan-review"]) {
+    const s5 = between(read(`skills/${n}/SKILL.md`), "## 5. Decide the next step", "## 6.");
+    assert.match(s5, /post-limit[^#]*<REPORT>\.postlimit\.md[^#]*leave REPORT untouched[^#]*ARCHIVES/, n);
+  }
+  assert.match(between(read("skills/review/SKILL.md"), "## 5. Decide the next step", "## 6."), /post-limit check also takes a fresh `REPORT`/);
+  assert.match(between(read("references/runtime.md"), "**Post-limit fix.**", "\n## "), /never overwrites an earlier report/);
+});
+
+test("triage feeds the choice reached after analysis into the fix list", () => {
+  for (const n of ["review", "spec-review", "plan-review"]) {
+    const s3 = between(read(`skills/${n}/SKILL.md`), "## 3.", "## 4.");
+    assert.match(s3, /or the option a named missed fact shows to be right/, n);
+    assert.match(s3, /significant uncertainty remains/, n);
+  }
+});
+
+test("judge.md quotes the verdict the script prints", () => {
+  const j = read("skills/kickoff/judge.md");
+  assert.doesNotMatch(j, /принята рекомендация/);
+  assert.match(j, /Jev не подтвердил рекомендацию <id>/);
+});

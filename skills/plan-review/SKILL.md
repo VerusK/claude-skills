@@ -81,7 +81,7 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (what the plan delivers, one sentence), `decisions` (findings already triaged in this round), `facts` (the plan's Goal and Architecture lines, the spec's relevant constraint, the finding verbatim, and the relevant plan excerpt), `constraints` (the user's rules and the plan's hard limits), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → take your `recommended` option without asking and record it for section 4; any non-zero judge exit → document the outage and take the grounded safe recommendation as `judge.md` says. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision for section 4; unaccepted → analyse the difference as `judge.md` says, then take your `recommended` option without asking, or the option a named missed fact shows to be right (that option goes to the fix list; record the recommendation, the fact and the choice), and ask only if significant uncertainty remains; record it for section 4; any non-zero judge exit → document the outage and take the grounded safe recommendation as `judge.md` says. Print every decision block in chat as it happens.
 
 Findings in the Appendix are not acted on; leave them in the report.
 
@@ -103,6 +103,8 @@ Commit only the plan: `git add -- "$PLAN" && git commit -m "docs(plan): apply pl
 Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status. Before a BLOCK that comes from the limit is escalated, the curator decides on the one [post-limit fix](../../references/runtime.md#external-review-rounds) and its check; justification goes with the decisions.
 
 Before each relaunch, copy the current report to `<REPORT>.round1.md` after round 1 or `<REPORT>.round2.md` after round 2. Verify the copy before the launcher deletes REPORT. Preserve any pre-existing archives with unique suffixes and track their actual paths. If the copy or verification fails before round 2 or 3, preserve REPORT and go directly to section 6 with BLOCK. Include the failed operation and any pending blocker in the escalation.
+
+The post-limit check is not such a relaunch: give it its own output path `<REPORT>.postlimit.md` (a unique suffix when it exists), leave REPORT untouched, end its prompt with that path, launch with `ROUND` = 3 and the same SESSION, and add the new report to `ARCHIVES` so the hand-off commits both. Its verdict is then the last run's.
 
 On REPEAT, archive as above, increment `ROUND` and repeat sections 1–5 with the same SESSION and updated inputs.
 

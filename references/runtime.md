@@ -186,8 +186,8 @@ records the justification. With no curator over it, the session leading the
 task decides. It is used at most once per stage and covers only
 the named P0/P1. The check is not a new round of the table: the same
 external reviewer gets a repeat-round prompt with the fix diff and those
-findings, writes its own report and verifies that fix and the regressions it
-caused. An unverified fix that needs no change gets the check alone. All
+findings, writes its own report on a fresh path (it never overwrites an
+earlier report) and verifies that fix and the regressions it caused. An unverified fix that needs no change gets the check alone. All
 named findings resolved and nothing new at P0/P1 → FINISH. Anything still
 open, a new P0/P1 or a check that cannot run → BLOCK and go to the owner.
 No confirmed P0/P1 is skipped: the curator never turns an open blocker into

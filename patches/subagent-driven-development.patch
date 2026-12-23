@@ -1,8 +1,12 @@
 diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-development/SKILL.md
 --- vendor/subagent-driven-development/SKILL.md	2026-12-23 09:22:16
-+++ skills/subagent-driven-development/SKILL.md	2026-12-23 09:42:09
-@@ -17,114 +17,48 @@
- **Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are the four named below, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
++++ skills/subagent-driven-development/SKILL.md	2026-12-23 10:12:48
+@@ -14,117 +14,51 @@
+ **Narration:** between tool calls, narrate at most one short line — the
+ ledger and the tool results carry the record.
+ 
+-**Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are the four named below, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
++**Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are those named below, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
  
  **Rulings, not stalls.** A running plan does not wait on a human. Conflicts,
 -ambiguities, plan defects, a cap you would have asked to exceed — decide

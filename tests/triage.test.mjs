@@ -75,7 +75,7 @@ test("an unaccepted judge answer falls back to the recommendation instead of ask
   assert.match(act, /`judge_exit` is anything other than 0[^\n]*→ do not ask the user because of the outage/);
   for (const f of ["review/SKILL.md", "plan-review/SKILL.md", "spec-review/SKILL.md"]) {
     const body = read(f);
-    assert.match(body, /unaccepted → take your `recommended` option without asking/, f);
+    assert.match(body, /unaccepted → analyse the difference as `judge\.md` says, then take your `recommended` option without asking/, f);
     assert.doesNotMatch(body, /unaccepted or any non-zero judge exit → ask the user/, f);
   }
   assert.doesNotMatch(read("kickoff/SKILL.md"), /Unaccepted questions: ask them/);

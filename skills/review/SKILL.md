@@ -206,7 +206,7 @@ Record that line with the decisions (section 4).
 - `context`: a structured object — `goal` (what the branch delivers, one sentence), `decisions` (findings already triaged in this round), `facts` (the summary from step 1.2, the finding verbatim, the relevant spec or plan constraint, and the code excerpt the finding points at), `constraints` (the user's rules and the spec's hard limits), `consequences` (one entry per option id, each naming what concretely happens or breaks — file, behaviour, test — if that option is chosen; equal specificity and length for every id, no comparative or preference language). Facts only — a stranger reading `facts` alone must be able to pick.
 - `recommended`: your pick. It is shown to the user and never sent to the judge.
 
-Run the judge exactly as `judge.md` says. Accepted → record the decision; unaccepted → take your `recommended` option without asking and record it the same way; any non-zero judge exit → document the outage and take the grounded safe recommendation as `judge.md` says. Print every decision block in chat as it happens.
+Run the judge exactly as `judge.md` says. Accepted → record the decision; unaccepted → analyse the difference as `judge.md` says, then take your `recommended` option without asking, or the option a named missed fact shows to be right (that option goes to the fix list; record the recommendation, the fact and the choice), and ask only if significant uncertainty remains; record it the same way; any non-zero judge exit → document the outage and take the grounded safe recommendation as `judge.md` says. Print every decision block in chat as it happens.
 
 `## Ledger triage` lines marked BLOCKS MERGE are treated as P1 findings and go through the same triage.
 
@@ -238,6 +238,8 @@ Then commit the plan change: `git add "<PLAN>" && git commit -m "docs(plan): app
 ## 5. Decide the next step
 
 Apply the [external review table](../../references/runtime.md#external-review-rounds) after every round. FINISH and BLOCK go to section 6 with that status. Before a BLOCK that comes from the limit is escalated, the curator decides on the one [post-limit fix](../../references/runtime.md#external-review-rounds) and its check; justification goes with the decisions.
+
+The post-limit check also takes a fresh `REPORT` from that suffix loop, with `ROUND` = 3 and the same SESSION; it is committed like any round's report.
 
 On REPEAT, save the previous path and compute a fresh `REPORT` with the suffix loop in section 0. Collect the fix diff since the previous reviewed revision, excluding generated reports and decision logs. Increment `ROUND` and repeat sections 1–5 with the same SESSION. Commit each report per section 2. On either findings-driven re-review, the Claude fallback reviewer in section 2 uses `model` = `sonnet` (the exception to its initial dispatch).
 
