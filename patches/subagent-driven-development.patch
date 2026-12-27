@@ -1,6 +1,6 @@
 diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-development/SKILL.md
---- vendor/subagent-driven-development/SKILL.md	2026-12-23 16:51:41
-+++ skills/subagent-driven-development/SKILL.md	2026-12-23 17:10:37
+--- vendor/subagent-driven-development/SKILL.md	2026-12-27 06:33:28
++++ skills/subagent-driven-development/SKILL.md	2026-12-27 06:33:28
 @@ -14,117 +14,52 @@
  **Narration:** between tool calls, narrate at most one short line — the
  ledger and the tool results carry the record.
@@ -618,9 +618,9 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -Done! Using superpowers:finishing-a-development-branch.
 -```
 diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subagent-driven-development/implementer-prompt.md
---- vendor/subagent-driven-development/implementer-prompt.md	2026-12-23 16:51:41
-+++ skills/subagent-driven-development/implementer-prompt.md	2026-12-23 17:27:07
-@@ -2,23 +2,96 @@
+--- vendor/subagent-driven-development/implementer-prompt.md	2026-12-27 06:33:28
++++ skills/subagent-driven-development/implementer-prompt.md	2026-12-27 06:49:15
+@@ -2,23 +2,101 @@
  
  Use this template when dispatching an implementer subagent.
  
@@ -711,9 +711,14 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
 +    data, verify the cleanup and release your own booking. If your booking is
 +    lost, stop all writes at once and report to the controller what you
 +    created and where; the controller does the safe cleanup. UI checks use
-+    only `orca tab` in a separate temporary profile that you delete
-+    afterwards; never the owner's Chrome, a Playwright MCP or a remote
-+    debugging port. Real payments, external sends, shared infrastructure,
++    only `orca tab` in the `default` profile (the owner's logins and
++    extensions are there): create no profile; never log out, clear cookies,
++    change settings or extensions or delete `default`; close only your own
++    tabs, also after a failure; the owner's login is no permission to act in
++    their name. Only a check that must log in as a test user gets a separate
++    isolated profile, which you delete even after a failure. Never the
++    owner's Chrome, a Playwright MCP or a remote debugging port.
++    Real payments, external sends, shared infrastructure,
 +    production and merging a PR are not covered and need the owner's separate
 +    permission. Project rules and independent acceptance stay in force. Full
 +    rule: references/runtime.md#stand-acceptance.
@@ -721,7 +726,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      ## Before You Begin
  
      If you have questions about:
-@@ -27,7 +100,7 @@
+@@ -27,7 +105,7 @@
      - Dependencies or assumptions
      - Anything unclear in the task description
  
@@ -730,7 +735,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## Your Job
  
-@@ -39,14 +112,29 @@
+@@ -39,14 +117,29 @@
      5. Self-review (see below)
      6. Report back
  
@@ -763,7 +768,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      ## You Do Not Dispatch Subagents
  
      Do all of this task's work yourself. Never spawn a subagent to
-@@ -69,8 +157,8 @@
+@@ -69,8 +162,8 @@
        it as DONE_WITH_CONCERNS — don't split files on your own without plan guidance
      - If an existing file you're modifying is already large or tangled, work carefully
        and note it as a concern in your report
@@ -774,7 +779,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## When You're in Over Your Head
  
-@@ -86,7 +174,7 @@
+@@ -86,7 +179,7 @@
  
      **How to escalate:** Report back with status BLOCKED or NEEDS_CONTEXT. Describe
      specifically what you're stuck on, what you've tried, and what kind of help you need.
@@ -783,7 +788,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      or break the task into smaller pieces.
  
      ## Before Reporting Back: Self-Review
-@@ -111,7 +199,9 @@
+@@ -111,7 +204,9 @@
      **Testing:**
      - Do tests actually verify behavior (not just mock behavior)?
      - Did I follow TDD if required?
@@ -794,7 +799,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      - Is the test output pristine (no stray warnings or noise)?
  
      If you find issues during self-review, fix them now before reporting.
-@@ -119,11 +209,14 @@
+@@ -119,11 +214,14 @@
      ## After Review Findings
  
      If the task review finds issues, you will be resumed with the findings.
@@ -814,7 +819,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## Report Format
  
-@@ -136,13 +229,21 @@
+@@ -136,13 +234,21 @@
      - Files changed
      - Self-review findings (if any)
      - Any issues or concerns
@@ -837,8 +842,8 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message
 diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent-driven-development/re-review-prompt.md
---- vendor/subagent-driven-development/re-review-prompt.md	2026-12-23 16:51:41
-+++ skills/subagent-driven-development/re-review-prompt.md	2026-12-23 16:51:41
+--- vendor/subagent-driven-development/re-review-prompt.md	2026-12-27 06:33:28
++++ skills/subagent-driven-development/re-review-prompt.md	2026-12-27 06:33:28
 @@ -7,35 +7,43 @@
  **Purpose:** Verify each finding from the previous review was addressed, and
  that the fix itself broke nothing.
@@ -940,8 +945,8 @@ diff -ruN vendor/subagent-driven-development/re-review-prompt.md skills/subagent
  - `[HEAD_SHA]` — current commit
  - `[DIFF_FILE]` — the path `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` printed
 diff -ruN vendor/subagent-driven-development/scripts/review-package skills/subagent-driven-development/scripts/review-package
---- vendor/subagent-driven-development/scripts/review-package	2026-12-23 16:51:41
-+++ skills/subagent-driven-development/scripts/review-package	2026-12-23 16:51:41
+--- vendor/subagent-driven-development/scripts/review-package	2026-12-27 06:33:28
++++ skills/subagent-driven-development/scripts/review-package	2026-12-27 06:33:28
 @@ -1,17 +1,33 @@
  #!/usr/bin/env bash
 -# Generate a review package: commit list, stat summary, and the net
@@ -1074,8 +1079,8 @@ diff -ruN vendor/subagent-driven-development/scripts/review-package skills/subag
 +fi
 +echo "wrote ${out}: ${n} commit(s), $(wc -c < "$out" | tr -d ' ') bytes${kind}"
 diff -ruN vendor/subagent-driven-development/scripts/sdd-workspace skills/subagent-driven-development/scripts/sdd-workspace
---- vendor/subagent-driven-development/scripts/sdd-workspace	2026-12-23 16:51:41
-+++ skills/subagent-driven-development/scripts/sdd-workspace	2026-12-23 16:51:41
+--- vendor/subagent-driven-development/scripts/sdd-workspace	2026-12-27 06:33:28
++++ skills/subagent-driven-development/scripts/sdd-workspace	2026-12-27 06:33:28
 @@ -27,11 +27,21 @@
  # Single source of truth for the workspace location, so task-brief and
  # review-package cannot drift to different directories.
@@ -1129,8 +1134,8 @@ diff -ruN vendor/subagent-driven-development/scripts/sdd-workspace skills/subage
  # True when the workspace at $1 is (or becomes) this plan's: an existing
  # marker must name this plan; a missing marker means a new workspace or a
 diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-driven-development/scripts/task-brief
---- vendor/subagent-driven-development/scripts/task-brief	2026-12-23 16:51:41
-+++ skills/subagent-driven-development/scripts/task-brief	2026-12-23 16:51:41
+--- vendor/subagent-driven-development/scripts/task-brief	2026-12-27 06:33:28
++++ skills/subagent-driven-development/scripts/task-brief	2026-12-27 06:33:28
 @@ -1,14 +1,23 @@
  #!/usr/bin/env bash
 -# Extract one task's full text from an implementation plan into a file the
@@ -1245,8 +1250,8 @@ diff -ruN vendor/subagent-driven-development/scripts/task-brief skills/subagent-
 +
 +echo "wrote ${out}: pointer brief, $(wc -c < "$out" | tr -d ' ') bytes (task text ${size} bytes in ${plan} lines ${first}-${last})"
 diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/subagent-driven-development/task-reviewer-prompt.md
---- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-12-23 16:51:41
-+++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-23 16:51:41
+--- vendor/subagent-driven-development/task-reviewer-prompt.md	2026-12-27 06:33:28
++++ skills/subagent-driven-development/task-reviewer-prompt.md	2026-12-27 06:33:28
 @@ -7,11 +7,11 @@
  **Purpose:** Verify one task's implementation matches its requirements (nothing
  more, nothing less) and is well-built (clean, tested, maintainable)
@@ -1381,8 +1386,8 @@ diff -ruN vendor/subagent-driven-development/task-reviewer-prompt.md skills/suba
    the plan's Global Constraints section or the spec: exact values, formats,
    and stated relationships between components (not process rules — those
 diff -ruN vendor/subagent-driven-development/workflow-examples.md skills/subagent-driven-development/workflow-examples.md
---- vendor/subagent-driven-development/workflow-examples.md	1970-01-01 07:00:00
-+++ skills/subagent-driven-development/workflow-examples.md	2026-12-23 16:51:41
+--- vendor/subagent-driven-development/workflow-examples.md	1970-01-01 03:00:00
++++ skills/subagent-driven-development/workflow-examples.md	2026-12-27 06:33:28
 @@ -0,0 +1,149 @@
 +# SDD illustrations
 +

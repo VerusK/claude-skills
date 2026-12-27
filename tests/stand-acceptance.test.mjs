@@ -56,16 +56,31 @@ test("a lost booking stops writes and hands the safe cleanup to the curator", ()
   assert.match(s, /the curator\) takes over the safe cleanup/);
 });
 
-test("browser checks only through orca tab in a temporary profile, never the personal Chrome", () => {
+test("browser checks only through orca tab in the default profile, never the personal Chrome", () => {
   const s = section();
   for (const re of [
-    /Orca embedded browser \(`orca tab`\)/,
-    /separate temporary profile/,
-    /delete that profile afterwards, also after a failure/,
+    /Orca embedded browser \(`orca tab`\) in the `default` profile/,
+    /create no new profile/,
+    /never log out, clear cookies, change settings or extensions, or delete the profile/,
+    /close only your own tabs, also after a failure/,
+    /grants no permission to act in their name/,
     /personal Chrome/,
     /remote debugging port/,
     /report the blocker/,
   ]) assert.match(s, re);
+});
+
+test("a separate profile only for a check that logs in as a test user, deleted even after a failure", () => {
+  assert.match(section(), /only exception is a check that must log in as a test user: make a separate isolated profile for the attempt and delete it, also after a failure/);
+});
+
+test("every file that carries the browser rule names the default profile, the exception and no temporary profile", () => {
+  for (const f of ["references/runtime.md", "USING.md", "agents/verus-worker.md", "skills/subagent-driven-development/implementer-prompt.md", "patches/subagent-driven-development.patch"]) {
+    // the patch record keeps the added lines behind "+"; the prompt wraps them
+    const t = read(f).replace(/^\+/gm, "").replace(/\s+/g, " ");
+    for (const re of [/`orca tab`\)? in the `default` profile/, /never log out/i, /close only your own tabs/i, /log in as a test user/]) assert.match(t, re, `${f} ${re}`);
+    assert.doesNotMatch(t, /temporary (isolated |browser )?profile/i, f);
+  }
 });
 
 test("the grant keeps every limit outside the exception and excludes merging", () => {
