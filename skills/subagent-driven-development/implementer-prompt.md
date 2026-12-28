@@ -15,9 +15,15 @@ Subagent (verus-worker):
     ## Task Description
 
     Read your task brief first: [BRIEF_FILE]
+<<<<<<< ours
     It contains the task text from the plan — or, for a task over the 10 KB
     brief cap, a pointer brief: the task's intro and each step's line range
     in the plan. Read each step's range when you reach it, once.
+=======
+    It opens with the plan header, whose Global Constraints bind you; the
+    rest of the header is background. Your task is the Task section after
+    the line of dashes, with its full text from the plan.
+>>>>>>> upstream
 
     ## Context
 
