@@ -56,31 +56,66 @@ test("a lost booking stops writes and hands the safe cleanup to the curator", ()
   assert.match(s, /the curator\) takes over the safe cleanup/);
 });
 
-test("browser checks only through orca tab in the default profile, never the personal Chrome", () => {
+test("browser checks without the owner's login run in an own headless browser, cleaned up even after a failure", () => {
   const s = section();
   for (const re of [
-    /Orca embedded browser \(`orca tab`\) in the `default` profile/,
-    /create no new profile/,
-    /never log out, clear cookies, change settings or extensions, or delete the profile/,
-    /close only your own tabs, also after a failure/,
-    /grants no permission to act in their name/,
-    /personal Chrome/,
-    /remote debugging port/,
-    /report the blocker/,
+    /every browser check/,
+    /on a stand or local/,
+    /own headless browser/,
+    /project's Playwright or `chrome-headless-shell` from `~\/Library\/Caches\/ms-playwright`/,
+    /touches, clicks, scrolling, keyboard, focus or viewport changes/,
+    /Never show a window \(`--headed`, `headless: false`/,
+    /fresh temporary profile outside the repo per attempt, signing in as a test user included/,
+    /CDP or Playwright may drive only this browser of your own/,
+    /also after a failure, end your own browser processes and delete the profile/,
   ]) assert.match(s, re);
 });
 
-test("a separate profile only for a check that logs in as a test user, deleted even after a failure", () => {
-  assert.match(section(), /only exception is a check that must log in as a test user: make a separate isolated profile for the attempt and delete it, also after a failure/);
+test("orca tab in the default profile only for the owner's login or extensions, never the personal Chrome", () => {
+  const s = section();
+  for (const re of [
+    /Orca embedded browser \(`orca tab`\) in the `default` profile only when the owner's login or extensions/,
+    /never run touch, scroll or keyboard tests in it/,
+    /create no new profile/,
+    /never log out, clear cookies, change settings or extensions, or delete `default`/,
+    /close only your own tabs, also after a failure/,
+    /grants no permission to act in their name/,
+    /personal Chrome/,
+    /Playwright or Chrome automation MCP/,
+    /remote debugging port/,
+  ]) assert.match(s, re);
 });
 
-test("every file that carries the browser rule names the default profile, the exception and no temporary profile", () => {
+test("headless that cannot do a check is a blocker, not a silent switch to Orca", () => {
+  assert.match(section(), /headless cannot do the check and the owner's login is not needed, report the blocker with the reason; never switch silently to an Orca tab/);
+});
+
+test("every file that carries the browser rule names the headless browser, the Orca limits and no test-user profile", () => {
   for (const f of ["references/runtime.md", "USING.md", "agents/verus-worker.md", "skills/subagent-driven-development/implementer-prompt.md", "patches/subagent-driven-development.patch"]) {
     // the patch record keeps the added lines behind "+"; the prompt wraps them
     const t = read(f).replace(/^\+/gm, "").replace(/\s+/g, " ");
-    for (const re of [/`orca tab`\)? in the `default` profile/, /never log out/i, /close only your own tabs/i, /log in as a test user/]) assert.match(t, re, `${f} ${re}`);
-    assert.doesNotMatch(t, /temporary (isolated |browser )?profile/i, f);
+    for (const re of [
+      /own headless browser/,
+      /`chrome-headless-shell` from `~\/Library\/Caches\/ms-playwright`/,
+      /temporary profile/,
+      /(end|kill) (your own )?(its |browser )?processes/i,
+      /report (the|a) blocker/,
+      /`orca tab`\)? in the `default` profile only when the owner's login or extensions/,
+      /never log out/i,
+      /close only your own tabs/i,
+      /Chrome/,
+      /remote debugging port/,
+      /`browser\.close\(\)`( in `finally`)? or (by )?the saved PID/,
+      /never (with )?`pkill -f` or `killall`/,
+      /by a (path you have checked is non-empty|checked non-empty path)/,
+    ]) assert.match(t, re, `${f} ${re}`);
+    assert.doesNotMatch(t, /separate isolated profile|log in as a test user|checks? use(s)? only `?orca tab|checks? go through `orca tab/i, f);
   }
+});
+
+test("the worker role states the browser rule outside the stand grant, for local checks too", () => {
+  const w = read("agents/verus-worker.md");
+  assert.match(w, /^Browser checks \(on a stand or local\):/m);
 });
 
 test("the grant keeps every limit outside the exception and excludes merging", () => {
