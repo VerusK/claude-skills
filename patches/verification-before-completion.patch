@@ -1,6 +1,6 @@
 diff -ruN vendor/verification-before-completion/SKILL.md skills/verification-before-completion/SKILL.md
---- vendor/verification-before-completion/SKILL.md	2026-12-23 16:51:41
-+++ skills/verification-before-completion/SKILL.md	2026-12-23 16:51:41
+--- vendor/verification-before-completion/SKILL.md	2026-12-28 15:31:17.814700523 +0000
++++ skills/verification-before-completion/SKILL.md	2026-12-28 15:31:08.512083993 +0000
 @@ -19,13 +19,17 @@
  
  If you haven't run the verification command in this message, you cannot claim it passes.
