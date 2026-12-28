@@ -108,6 +108,9 @@ test("every file that carries the browser rule names the headless browser, the O
       /`browser\.close\(\)`( in `finally`)? or (by )?the saved PID/,
       /never (with )?`pkill -f` or `killall`/,
       /by a (path you have checked is non-empty|checked non-empty path)/,
+      /own headless browser[^.]*? whenever the owner's login or extensions are not needed, and always for checks with touches, clicks, scrolling, keyboard, focus or viewport changes/,
+      /keep actions there minimal/i,
+      /(never run|no) touch, scroll or keyboard tests/,
     ]) assert.match(t, re, `${f} ${re}`);
     assert.doesNotMatch(t, /separate isolated profile|log in as a test user|checks? use(s)? only `?orca tab|checks? go through `orca tab/i, f);
   }

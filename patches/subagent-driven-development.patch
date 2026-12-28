@@ -619,8 +619,8 @@ diff -ruN vendor/subagent-driven-development/SKILL.md skills/subagent-driven-dev
 -```
 diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subagent-driven-development/implementer-prompt.md
 --- vendor/subagent-driven-development/implementer-prompt.md	2026-12-28 11:25:52
-+++ skills/subagent-driven-development/implementer-prompt.md	2026-12-28 11:38:10
-@@ -2,23 +2,109 @@
++++ skills/subagent-driven-development/implementer-prompt.md	2026-12-28 11:55:21
+@@ -2,23 +2,110 @@
  
  Use this template when dispatching an implementer subagent.
  
@@ -711,21 +711,22 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
 +    data, verify the cleanup and release your own booking. If your booking is
 +    lost, stop all writes at once and report to the controller what you
 +    created and where; the controller does the safe cleanup. Browser checks
-+    that do not need the owner's login or extensions run in your own headless
-+    browser (the project's Playwright or `chrome-headless-shell` from
-+    `~/Library/Caches/ms-playwright`), with no window and a fresh temporary
-+    profile outside the repo per attempt, test-user logins included; end its
-+    processes and delete the profile, also after a failure: only
-+    `browser.close()` in `finally` or the saved PID of your own process, never
-+    `pkill -f` or `killall`; delete the directory only by a checked non-empty
-+    path. If headless cannot do the check, report a blocker instead of
-+    switching browsers. Use `orca tab` in the `default` profile only when the
-+    owner's login or extensions are needed, or the owner asks to see a page: no
-+    touch, scroll or keyboard tests there; create no profile; never log out,
-+    clear cookies, change settings or extensions or delete `default`; close
-+    only your own tabs, also after a failure; the owner's login is no
-+    permission to act in their name. Never the owner's Chrome, its Playwright
-+    MCP or a remote debugging port to it.
++    run in your own headless browser (the project's Playwright or
++    `chrome-headless-shell` from `~/Library/Caches/ms-playwright`) whenever the
++    owner's login or extensions are not needed, and always for checks with
++    touches, clicks, scrolling, keyboard, focus or viewport changes: no window
++    and a fresh temporary profile outside the repo per attempt, test-user
++    logins included; end its processes and delete the profile, also after a
++    failure: only `browser.close()` in `finally` or the saved PID of your own
++    process, never `pkill -f` or `killall`; delete the directory only by a
++    checked non-empty path. If headless cannot do the check, report a blocker
++    instead of switching browsers. Use `orca tab` in the `default` profile only
++    when the owner's login or extensions are needed, or the owner asks to see a
++    page: keep actions there minimal, no touch, scroll or keyboard tests there;
++    create no profile; never log out, clear cookies, change settings or
++    extensions or delete `default`; close only your own tabs, also after a
++    failure; the owner's login is no permission to act in their name. Never the
++    owner's Chrome, its Playwright MCP or a remote debugging port to it.
 +    Real payments, external sends, shared infrastructure,
 +    production and merging a PR are not covered and need the owner's separate
 +    permission. Project rules and independent acceptance stay in force. Full
@@ -734,7 +735,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      ## Before You Begin
  
      If you have questions about:
-@@ -27,7 +113,7 @@
+@@ -27,7 +114,7 @@
      - Dependencies or assumptions
      - Anything unclear in the task description
  
@@ -743,7 +744,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## Your Job
  
-@@ -39,14 +125,29 @@
+@@ -39,14 +126,29 @@
      5. Self-review (see below)
      6. Report back
  
@@ -776,7 +777,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      ## You Do Not Dispatch Subagents
  
      Do all of this task's work yourself. Never spawn a subagent to
-@@ -69,8 +170,8 @@
+@@ -69,8 +171,8 @@
        it as DONE_WITH_CONCERNS — don't split files on your own without plan guidance
      - If an existing file you're modifying is already large or tangled, work carefully
        and note it as a concern in your report
@@ -787,7 +788,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## When You're in Over Your Head
  
-@@ -86,7 +187,7 @@
+@@ -86,7 +188,7 @@
  
      **How to escalate:** Report back with status BLOCKED or NEEDS_CONTEXT. Describe
      specifically what you're stuck on, what you've tried, and what kind of help you need.
@@ -796,7 +797,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      or break the task into smaller pieces.
  
      ## Before Reporting Back: Self-Review
-@@ -111,7 +212,9 @@
+@@ -111,7 +213,9 @@
      **Testing:**
      - Do tests actually verify behavior (not just mock behavior)?
      - Did I follow TDD if required?
@@ -807,7 +808,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
      - Is the test output pristine (no stray warnings or noise)?
  
      If you find issues during self-review, fix them now before reporting.
-@@ -119,11 +222,14 @@
+@@ -119,11 +223,14 @@
      ## After Review Findings
  
      If the task review finds issues, you will be resumed with the findings.
@@ -827,7 +828,7 @@ diff -ruN vendor/subagent-driven-development/implementer-prompt.md skills/subage
  
      ## Report Format
  
-@@ -136,13 +242,21 @@
+@@ -136,13 +243,21 @@
      - Files changed
      - Self-review findings (if any)
      - Any issues or concerns

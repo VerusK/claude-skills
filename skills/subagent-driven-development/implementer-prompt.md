@@ -85,21 +85,22 @@ Subagent (verus-worker):
     data, verify the cleanup and release your own booking. If your booking is
     lost, stop all writes at once and report to the controller what you
     created and where; the controller does the safe cleanup. Browser checks
-    that do not need the owner's login or extensions run in your own headless
-    browser (the project's Playwright or `chrome-headless-shell` from
-    `~/Library/Caches/ms-playwright`), with no window and a fresh temporary
-    profile outside the repo per attempt, test-user logins included; end its
-    processes and delete the profile, also after a failure: only
-    `browser.close()` in `finally` or the saved PID of your own process, never
-    `pkill -f` or `killall`; delete the directory only by a checked non-empty
-    path. If headless cannot do the check, report a blocker instead of
-    switching browsers. Use `orca tab` in the `default` profile only when the
-    owner's login or extensions are needed, or the owner asks to see a page: no
-    touch, scroll or keyboard tests there; create no profile; never log out,
-    clear cookies, change settings or extensions or delete `default`; close
-    only your own tabs, also after a failure; the owner's login is no
-    permission to act in their name. Never the owner's Chrome, its Playwright
-    MCP or a remote debugging port to it.
+    run in your own headless browser (the project's Playwright or
+    `chrome-headless-shell` from `~/Library/Caches/ms-playwright`) whenever the
+    owner's login or extensions are not needed, and always for checks with
+    touches, clicks, scrolling, keyboard, focus or viewport changes: no window
+    and a fresh temporary profile outside the repo per attempt, test-user
+    logins included; end its processes and delete the profile, also after a
+    failure: only `browser.close()` in `finally` or the saved PID of your own
+    process, never `pkill -f` or `killall`; delete the directory only by a
+    checked non-empty path. If headless cannot do the check, report a blocker
+    instead of switching browsers. Use `orca tab` in the `default` profile only
+    when the owner's login or extensions are needed, or the owner asks to see a
+    page: keep actions there minimal, no touch, scroll or keyboard tests there;
+    create no profile; never log out, clear cookies, change settings or
+    extensions or delete `default`; close only your own tabs, also after a
+    failure; the owner's login is no permission to act in their name. Never the
+    owner's Chrome, its Playwright MCP or a remote debugging port to it.
     Real payments, external sends, shared infrastructure,
     production and merging a PR are not covered and need the owner's separate
     permission. Project rules and independent acceptance stay in force. Full
